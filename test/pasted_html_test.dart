@@ -64,4 +64,30 @@ void main() {
     expect(saved('<p data-path-to-node="1"><b>מודגש</b> ורגיל</p>\n<p data-path-to-node="2">שני</p>'),
         '<p><strong>מודגש</strong> ורגיל</p><p>שני</p>');
   });
+
+  // WhatsApp copies plain text with its own marks (the client, 27 Nov).
+  group('WhatsApp text', () {
+    test('bold and italic marks become bold and italic', () {
+      const text = '*הודעה חשובה* לתושבים\nהכביש ייסגר _מחר_ בבוקר';
+      expect(hasWhatsAppMarks(text), isTrue);
+      expect(saved(cleanPastedHtml(whatsAppTextToHtml(text))),
+          '<p><strong>הודעה חשובה</strong> לתושבים</p><p>הכביש ייסגר <em>מחר</em> בבוקר</p>');
+    });
+
+    test('blank lines are dropped; bold italic together', () {
+      expect(saved(cleanPastedHtml(whatsAppTextToHtml('ראשון\n\n*_שניהם_* כאן'))),
+          '<p>ראשון</p><p><strong><em>שניהם</em></strong> כאן</p>');
+    });
+
+    test('asterisks and underscores that are not marks stay as typed', () {
+      for (final t in ['file_name_2.pdf', '5*3*2 = 30', 'a * b * c', '* not bold*', 'ללא סימנים']) {
+        expect(hasWhatsAppMarks(t), isFalse, reason: t);
+      }
+    });
+
+    test('text is escaped, not read as HTML', () {
+      expect(saved(cleanPastedHtml(whatsAppTextToHtml('*<b>x</b>* & y'))),
+          '<p><strong>&lt;b&gt;x&lt;&#47;b&gt;</strong> &amp; y</p>');
+    });
+  });
 }

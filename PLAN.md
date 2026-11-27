@@ -6255,6 +6255,45 @@ live table  →  model (fromJson)  →  repository  →  provider  →  screen
   `ShimmerLoading`, `ErrorRetry` and `EmptyState` from `lib/shared/widgets/`.
   `RefreshIndicator` calling `ref.invalidate(...)`.
 
+### The article editor: toolbar, double-click, pasting from WhatsApp — 27 Nov
+
+**Why.** The client (27 Nov): the article page is not convenient — the
+toolbar with Bold is left behind at the top of a long article, a
+double-click does not select, and bold pasted from WhatsApp arrives as
+asterisks. All three are in `admin_rich_editor.dart`, so every page that uses
+the editor (articles, information pages) has them.
+
+- **The toolbar follows the page.** The page scrolls, not the editor, so the
+  toolbar is moved down by as much as the editor's top has gone out of view,
+  with a shadow while it is, and stops at the editor's end. The editor box is
+  laid out from the bottom so the toolbar is painted over the text. It
+  listens to the page's scroll position and compares that position on each
+  change: Flutter replaces it now and then, and the first try listened to the
+  old one and never moved.
+- **Double-click.** flutter_quill counts two clicks as a double-click only
+  within 300 ms; Windows allows 500 by default and macOS can be set slower.
+  In the browser, a 250 ms double-click selected the word and a 400 ms one
+  only placed the cursor. Two mouse clicks within 500 ms at the same place
+  now select the word under them (letters and digits, and a quote mark
+  between letters, so רס"ן is one word). Two clicks 700 ms apart still only
+  place the cursor.
+- **Pasting.** In a browser, Ctrl+V / Cmd+V never reached the editor's paste
+  handling: the browser puts the clipboard's plain text into Flutter's hidden
+  field and the editor takes it as typed. So WhatsApp's `*bold*` stayed
+  asterisks, and — found on the way — the Google Docs formatting kept since
+  23 Oct (`cleanPastedHtml`) was not kept on Ctrl+V either. The editor now
+  listens to the browser's paste event (`browser_paste.dart`, web only)
+  while it has the keyboard: HTML is tidied and pasted as before; plain text
+  with WhatsApp's marks gets `*bold*` and `_italic_` as bold and italic
+  (`whatsAppTextToHtml`; `file_name_2` and `5*3*2` stay as typed);
+  strikethrough and monospace are left as typed, as the article page draws
+  neither. Anything else goes to the browser's ordinary paste. A paste no
+  longer ends with a paragraph break of its own, which split a sentence it
+  was pasted into.
+- Checked in the browser on a local build of the panel with a temporary
+  admin: a long published article opened and not saved, and a new article
+  never saved.
+
 ### Schema mismatches to watch for
 
 The models in the repo were written against an imagined schema, not the live

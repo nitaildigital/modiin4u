@@ -1,9 +1,13 @@
 import 'dart:convert' show HtmlEscape;
+import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryMouseButton;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard;
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/internal.dart' show ClipboardServiceProvider;
+import 'package:flutter_quill/quill_delta.dart' show Delta;
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
@@ -11,6 +15,7 @@ import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 import '../../../core/supabase/supabase_config.dart';
 import '../admin_language.dart';
 import '../ui/admin_kit.dart';
+import 'browser_paste.dart';
 import 'editor_html.dart';
 import 'pasted_html.dart';
 
@@ -64,6 +69,27 @@ class _AdminRichEditorState extends State<AdminRichEditor> {
   /// edit.
   bool _loading = true;
 
+  /// The toolbar follows the page down a long article (the client, 27 Nov:
+  /// scrolling back up for Bold each time). The page itself scrolls, not the
+  /// editor, so the toolbar is moved down by as much as the editor's top has
+  /// gone above the page's visible area, and stops at the editor's end.
+  final _toolbar = GlobalKey();
+  final _toolbarShift = ValueNotifier<double>(0);
+  ScrollableState? _page;
+
+  /// The page's scroll position, listened to. A Scrollable replaces its
+  /// position now and then (a new window size, theme), so it is compared on
+  /// each change, not the Scrollable.
+  ScrollPosition? _pagePosition;
+
+  /// When and where the last mouse click went down, for [_onPointerDown].
+  Duration? _lastClickAt;
+  Offset? _lastClickPos;
+  bool _selectWordOnUp = false;
+
+  /// Removes the browser paste listener (browser_paste.dart).
+  late final void Function() _stopBrowserPaste;
+
   @override
   void initState() {
     super.initState();
@@ -71,22 +97,103 @@ class _AdminRichEditorState extends State<AdminRichEditor> {
       document: _documentFrom(widget.initialHtml),
       selection: const TextSelection.collapsed(offset: 0),
       config: QuillControllerConfig(
-        clipboardConfig: QuillClipboardConfig(onClipboardPaste: _pasteHtml),
+        clipboardConfig: QuillClipboardConfig(onClipboardPaste: _pasteFromClipboard),
       ),
     );
     _source = TextEditingController(text: widget.initialHtml);
     _controller.addListener(_onEdit);
     _loading = false;
+    _stopBrowserPaste = listenToBrowserPaste(_onBrowserPaste);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _page = Scrollable.maybeOf(context);
+    final position = _page?.position;
+    if (position != _pagePosition) {
+      _pagePosition?.removeListener(_followPage);
+      _pagePosition = position?..addListener(_followPage);
+    }
   }
 
   @override
   void dispose() {
+    _stopBrowserPaste();
+    _pagePosition?.removeListener(_followPage);
+    _toolbarShift.dispose();
     _controller.removeListener(_onEdit);
     _controller.dispose();
     _source.dispose();
     _focus.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _followPage() {
+    if (!mounted) return;
+    final editor = context.findRenderObject() as RenderBox?;
+    final view = _page?.context.findRenderObject() as RenderBox?;
+    final bar = _toolbar.currentContext?.findRenderObject() as RenderBox?;
+    if (editor == null || view == null || bar == null || !editor.attached || !view.attached || !bar.hasSize) {
+      return;
+    }
+    final top = editor.localToGlobal(Offset.zero, ancestor: view).dy;
+    final room = math.max(0.0, editor.size.height - bar.size.height);
+    _toolbarShift.value = (-top).clamp(0.0, room);
+  }
+
+  /// A double-click selects the word under it. The editor counts two clicks
+  /// as one double-click only within 300 ms; Windows allows 500 by default,
+  /// and macOS can be set slower, so a double-click at an ordinary pace only
+  /// placed the cursor (the client, 27 Nov). Two clicks within 500 ms at the
+  /// same place select the word here, once the editor has handled the second
+  /// click as a single one.
+  void _onPointerDown(PointerDownEvent e) {
+    if (e.kind != PointerDeviceKind.mouse || e.buttons != kPrimaryMouseButton) return;
+    final last = _lastClickAt;
+    final second = last != null &&
+        e.timeStamp - last <= const Duration(milliseconds: 500) &&
+        (e.position - _lastClickPos!).distance < 8;
+    _selectWordOnUp = second;
+    _lastClickAt = second ? null : e.timeStamp;
+    _lastClickPos = e.position;
+  }
+
+  void _onPointerUp(PointerUpEvent e) {
+    if (!_selectWordOnUp) return;
+    _selectWordOnUp = false;
+    // After the editor's own handling of this click, which placed the cursor.
+    Future(_selectWordAtCursor);
+  }
+
+  void _selectWordAtCursor() {
+    if (!mounted || _showSource) return;
+    final sel = _controller.selection;
+    // The editor's own (quick) double-click has already selected it.
+    if (!sel.isValid || !sel.isCollapsed) return;
+    final text = _controller.document.toPlainText();
+    var start = sel.baseOffset.clamp(0, text.length);
+    var end = start;
+    while (start > 0 && _inWord(text, start - 1)) {
+      start--;
+    }
+    while (end < text.length && _inWord(text, end)) {
+      end++;
+    }
+    if (start == end) return;
+    _controller.updateSelection(TextSelection(baseOffset: start, extentOffset: end), ChangeSource.local);
+  }
+
+  static final _letter = RegExp(r'[\p{L}\p{N}\p{M}_]', unicode: true);
+
+  /// A letter or digit, or a quote mark between two letters — Hebrew's
+  /// abbreviations (רס"ן, ת״א) and English's (don't) are one word.
+  static bool _inWord(String text, int i) {
+    final c = text[i];
+    if (_letter.hasMatch(c)) return true;
+    if (!'\'"׳״’'.contains(c)) return false;
+    return i > 0 && i < text.length - 1 && _letter.hasMatch(text[i - 1]) && _letter.hasMatch(text[i + 1]);
   }
 
   /// Plain text from before (paragraphs split by blank lines) reads as
@@ -114,26 +221,70 @@ class _AdminRichEditorState extends State<AdminRichEditor> {
 
   /// A paste that carries formatting (Google Docs, Word, a web page): its
   /// HTML tidied first (cleanPastedHtml), so its headings, bold and italic
-  /// arrive as they were instead of one bold paragraph. Plain text, or a
-  /// browser that will not hand over the HTML, falls to the editor's own
-  /// paste (false).
-  Future<bool> _pasteHtml() async {
-    final html = await ClipboardServiceProvider.instance.getHtmlText();
-    if (html == null || html.trim().isEmpty) return false;
+  /// arrive as they were instead of one bold paragraph.
+  ///
+  /// Text from WhatsApp comes as plain text with its own marks, `*bold*` and
+  /// `_italic_`, which reached the article as asterisks (the client, 27 Nov);
+  /// such text is pasted with the marks turned into bold and italic, unless
+  /// its HTML already carries the bold.
+  ///
+  /// Anything else — plain text — is left to the ordinary paste (false).
+  bool _paste(String? html, String? text) {
+    final String source;
+    if (text != null && hasWhatsAppMarks(text) && (html == null || !_formatted.hasMatch(html))) {
+      source = whatsAppTextToHtml(text);
+    } else if (html != null && html.trim().isNotEmpty) {
+      source = cleanPastedHtml(html);
+    } else {
+      return false;
+    }
     try {
-      final delta = editorDelta(cleanPastedHtml(html));
+      final delta = _withoutClosingBreak(editorDelta(source));
       if (delta.isEmpty) return false;
       final sel = _controller.selection;
-      _controller.replaceText(
-        sel.start,
-        sel.end - sel.start,
-        delta,
-        TextSelection.collapsed(offset: sel.start + delta.length),
-      );
+      final at = sel.isValid ? sel.start : _controller.document.length - 1;
+      final replaced = sel.isValid ? sel.end - sel.start : 0;
+      _controller.replaceText(at, replaced, delta, TextSelection.collapsed(offset: at + delta.length));
       return true;
     } catch (_) {
       return false;
     }
+  }
+
+  /// What is read from HTML ends its last paragraph with a line break; pasted
+  /// into a sentence, that break split the sentence in two. A plain last
+  /// paragraph is pasted without it; a heading or list item keeps it, as the
+  /// break is where its kind is kept.
+  static Delta _withoutClosingBreak(Delta delta) {
+    final ops = delta.toList();
+    if (ops.isEmpty) return delta;
+    final last = ops.last;
+    final data = last.data;
+    if (!last.isInsert || data is! String || !data.endsWith('\n') || (last.attributes?.isNotEmpty ?? false)) {
+      return delta;
+    }
+    final trimmed = Delta();
+    for (final op in ops.take(ops.length - 1)) {
+      trimmed.push(op);
+    }
+    if (data.length > 1) trimmed.insert(data.substring(0, data.length - 1));
+    return trimmed;
+  }
+
+  static final _formatted = RegExp(r'<(b|strong|i|em)\b|font-weight|font-style', caseSensitive: false);
+
+  /// In a browser, while this editor has the keyboard (see browser_paste.dart).
+  bool _onBrowserPaste(String? html, String? text) {
+    if (!_focus.hasFocus || _showSource) return false;
+    return _paste(html, text);
+  }
+
+  /// The editor's own paste, which a browser's Ctrl+V does not reach: the
+  /// toolbar's Paste, and the app away from the web.
+  Future<bool> _pasteFromClipboard() async {
+    final html = await ClipboardServiceProvider.instance.getHtmlText();
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+    return _paste(html, text);
   }
 
   String _toHtml() {
@@ -237,16 +388,24 @@ class _AdminRichEditorState extends State<AdminRichEditor> {
   @override
   Widget build(BuildContext context) {
     final k = AdminKit.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: k.border),
-        borderRadius: BorderRadius.circular(k.radius),
+    // The text may have grown or the window changed: the toolbar's place
+    // follows.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _followPage());
+    final toolbar = ValueListenableBuilder<double>(
+      valueListenable: _toolbarShift,
+      builder: (context, shift, child) => Transform.translate(
+        offset: Offset(0, shift),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            boxShadow: shift > 0
+                ? const [BoxShadow(color: Color(0x1F000000), blurRadius: 8, offset: Offset(0, 2))]
+                : const [],
+          ),
+          child: child,
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
+      child: Container(
+            key: _toolbar,
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             decoration: BoxDecoration(
               color: k.subtle,
@@ -319,7 +478,23 @@ class _AdminRichEditorState extends State<AdminRichEditor> {
               ],
             ),
           ),
-          ConstrainedBox(
+    );
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: k.border),
+        borderRadius: BorderRadius.circular(k.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        // Laid out from the bottom so the toolbar, listed last, sits on top
+        // and is painted over the text when it follows the page down.
+        verticalDirection: VerticalDirection.up,
+        children: [
+          Listener(
+            onPointerDown: _onPointerDown,
+            onPointerUp: _onPointerUp,
+            child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: widget.minHeight),
             child: _showSource
                 ? TextField(
@@ -357,7 +532,9 @@ class _AdminRichEditorState extends State<AdminRichEditor> {
                       ),
                     ),
                   ),
+            ),
           ),
+          toolbar,
         ],
       ),
     );

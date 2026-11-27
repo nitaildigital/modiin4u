@@ -1,3 +1,5 @@
+import 'dart:convert' show HtmlEscape, HtmlEscapeMode;
+
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
@@ -67,6 +69,29 @@ String cleanPastedHtml(String html) {
   }
 
   return body.innerHtml;
+}
+
+/// WhatsApp's own marks: `*bold*` and `_italic_`, each opening before and
+/// closing after a non-space, on one line, and not inside a word — so
+/// `file_name_2` or `5*3*2` stay as they are. Strikethrough (`~…~`) and
+/// monospace are left as typed: the article page draws neither.
+final _waBold = RegExp(r'(?<![\p{L}\p{N}*])\*(?=\S)([^*\n]*?\S)\*(?![\p{L}\p{N}*])', unicode: true);
+final _waItalic = RegExp(r'(?<![\p{L}\p{N}_])_(?=\S)([^_\n]*?\S)_(?![\p{L}\p{N}_])', unicode: true);
+
+bool hasWhatsAppMarks(String text) => _waBold.hasMatch(text) || _waItalic.hasMatch(text);
+
+/// Plain text copied from WhatsApp as HTML for the editor: its marks as
+/// `<strong>` and `<em>`, each line a paragraph (the editor has no line break
+/// inside a paragraph), blank lines dropped.
+String whatsAppTextToHtml(String text) {
+  const escape = HtmlEscape(HtmlEscapeMode.element);
+  return text.split(RegExp(r'\r?\n')).where((line) => line.trim().isNotEmpty).map((line) {
+    final marked = escape
+        .convert(line.trim())
+        .replaceAllMapped(_waBold, (m) => '<strong>${m[1]}</strong>')
+        .replaceAllMapped(_waItalic, (m) => '<em>${m[1]}</em>');
+    return '<p>$marked</p>';
+  }).join();
 }
 
 Map<String, String> _styles(String? style) {
