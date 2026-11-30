@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { ArrowLeft2, ArrowRight2, Building3, Calendar1, DocumentText, SearchNormal1, SearchStatus, Shop, TicketDiscount } from 'iconsax-react';
+import { ArrowLeft2, ArrowRight2, Building3, Calendar1, Category, DocumentText, SearchNormal1, SearchStatus, Shop, TicketDiscount } from 'iconsax-react';
 import type { Lang } from '@/lib/i18n';
-import type { Hit, HitKind } from '@/lib/data/search';
+import type { CategoryHit, Hit, HitKind } from '@/lib/data/search';
 import { ownPhoto } from '@/lib/photos';
 
 const ICON: Record<HitKind, typeof Shop> = { business: Shop, event: Calendar1, deal: TicketDiscount, listing: Building3, news: DocumentText };
@@ -18,9 +18,29 @@ export function kindLabel(kind: HitKind, lang: Lang, plural = false): string {
   }
 }
 
+/** The categories that answer the words, each leading to its whole list. */
+export function CategoryLinks({ categories, lang, className = '' }: { categories: CategoryHit[]; lang: Lang; className?: string }) {
+  if (!categories.length) return null;
+  return (
+    <nav aria-label={lang === 'he' ? 'קטגוריות' : 'Categories'} className={className}>
+      <ul className="flex flex-wrap gap-2">
+        {categories.map((c) => (
+          <li key={c.href}>
+            <Link prefetch={false} href={c.href} className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-medium text-ink hover:border-midblue">
+              <Category size={18} color="#123A72" className="shrink-0" />
+              <span dir="auto">{c.name}</span>
+              <span className="text-xs font-normal text-gray-meta">{c.count}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** The hit's photo, or the tinted square with its kind's glyph, at the same
  *  size either way. */
-function HitImage({ hit, size, radius, iconSize }: { hit: Hit; size: number; radius: number; iconSize: number }) {
+export function HitImage({ hit, size, radius, iconSize }: { hit: Hit; size: number; radius: number; iconSize: number }) {
   const Icon = ICON[hit.kind];
   return hit.image
     ? <img src={ownPhoto(hit.image, size * 2) ?? hit.image} alt="" loading="lazy" className="shrink-0 object-cover" style={{ width: size, height: size, borderRadius: radius }} />

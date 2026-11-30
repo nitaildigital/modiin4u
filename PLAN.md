@@ -6366,6 +6366,42 @@ as possible.
   Runner target's Active Compilation Conditions (or drop the `#if` lines).
   The pedometer override can stay.
 
+### Search as you type, beside the AI chat — 30 Nov (website)
+
+The client: "we should also have a regular general search and not just this
+redirect to AI, but in addition – because some people might want an instant
+search." Agreed with him: **the bar searches, the Ask button opens the AI**,
+with an "Ask the AI" option under the results; categories are matched; jobs
+join the search later. This replaces the 8 Oct choice (the phone's bar opened
+the chat and the search hid behind its magnifier). The website first; the app
+after the 1.0.0 (12) builds are done, so the search cannot get into them.
+
+- **What is seen.** Results from the second letter: up to three categories
+  with their counts, a few businesses, events, deals, listings and articles,
+  then "All N results" and "Ask the AI". On a desktop they drop down under
+  the home page's bar and the results page's (arrow keys, Enter, Escape; the
+  bar moves up on a short window). On a phone the bar opens a full-screen
+  search: Back closes it, and Back from a result returns to it as it was.
+  Before typing, the categories with the most businesses; nothing found says
+  so and offers them again.
+- **Matching** (`site/src/lib/search-match.ts`). Done in memory rather than
+  with the database's `ilike`: every word, in any order; Hebrew final letters
+  as ordinary ones ("מוסך" finds "מוסכים"); singular and plural against
+  category names; "במודיעין" / "in Modiin" ignored beside other words and at
+  the end of category names; a word found only inside another ("שבת" in
+  "תושבת") ranks below a whole one.
+- **Order.** A running promotion first, as before; then name, category,
+  description; then those with a picture. Articles the better match, then the
+  newest.
+- **Categories kept out of the menus** (`in_menus` off: "Businesses on the
+  Site", the two war-time lists, "Open on Shabbat") are neither suggested nor
+  matched. Switching one on in the panel brings it in.
+- **Data** (`site/src/lib/data/search-index.ts`). Everything searched is
+  read at most once in two minutes (about 1.3 MB) and held by the server, so
+  typing costs the database nothing. `/api/search/` answers the bar; the
+  results page uses the same matching, so their counts agree.
+- **"Ask the AI" only opens the chat**: the typed words are not passed to it.
+
 ## 9. How the data layer is built
 
 The pattern established in A1. Everything else follows it.

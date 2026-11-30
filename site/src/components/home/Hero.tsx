@@ -22,8 +22,8 @@ const ART: [string, number, number, number, number][] = [
  *  heading. Desktop (web_home_screen.dart, _buildHeroWithNotice): 700 of
  *  blue with the city drawn along its foot, the headline, the search bar,
  *  the quick chips, and the site notice across its lower edge. Phone
- *  (home_screen.dart, _buildHeader): the greeting, the search bar that asks
- *  the chat, the ☰ — then the notice under it.
+ *  (home_screen.dart, _buildHeader): the greeting, the search bar with its
+ *  Ask button, the ☰ — then the notice under it.
  *
  *  The H1 is WordPress's for the address, set small over the headline:
  *  Google has always read it there, and the design's own headline stays as
@@ -47,11 +47,13 @@ export async function Hero({ h1, lang, notice, underBar = false }: { h1: string;
     // The block is as tall with or without a notice, so what follows sits
     // where the design puts it either way.
     <div className={`relative ${underBar ? 'desk:h-[699px]' : 'desk:h-[779px]'}`}>
-      <section className={`relative overflow-hidden bg-[linear-gradient(180deg,#010A36,#0058B5)] desk:bg-[linear-gradient(182deg,#010A36_9.1%,#0058B5_100%)] ${underBar ? 'desk:h-[620px]' : 'desk:h-[700px]'}`}>
+      {/* The drawings are clipped to the blue, not the section: the search's
+          results drop down past its foot. */}
+      <section className={`relative bg-[linear-gradient(180deg,#010A36,#0058B5)] desk:bg-[linear-gradient(182deg,#010A36_9.1%,#0058B5_100%)] ${underBar ? 'desk:h-[620px]' : 'desk:h-[700px]'}`}>
         {/* The palms, the reeds, the stadium and the torch at half strength,
             where the 1920 frame puts them across whatever width the window
             has. A drawing of the city, so it does not mirror. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 hidden desk:block" dir="ltr">
+        <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden desk:block" dir="ltr">
           {ART.map(([name, x, top, w, h]) => (
             <img key={name} src={`/web/home/hero_${name}.png`} alt="" width={w} height={h}
               className="absolute max-w-none opacity-50" style={{ left: `${(x / 1920) * 100}%`, top: top - (underBar ? 80 : 0), width: w, height: h }} />
@@ -76,8 +78,7 @@ export async function Hero({ h1, lang, notice, underBar = false }: { h1: string;
             <p className="mt-1.5 text-sm leading-[1.21] text-white">{t('מה אתה מחפש היום?', 'What are you looking for today?')}</p>
           </div>
           <div className="mt-[22px] desk:hidden">
-            <PhoneSearch placeholder={t('שאל או חפש במודיעין...', 'Ask or search in Modiin…')} ask={t('שאל', 'Ask')}
-              searchLabel={t('חיפוש', 'Search')} closeLabel={t('סגירה', 'Close')} />
+            <PhoneSearch lang={lang} placeholder={t('חיפוש במודיעין...', 'Search in Modiin…')} ask={t('שאל', 'Ask')} />
           </div>
 
           {/* Desktop: the headline, the line under it, the bar, the chips. */}
@@ -89,7 +90,7 @@ export async function Hero({ h1, lang, notice, underBar = false }: { h1: string;
               {t('עסקים, חדשות, אירועים, נדל״ן ועוד — הכל בפלטפורמה עירונית חכמה אחת.', 'Businesses, news, events, real estate and more — all in one smart city platform.')}
             </p>
             <div className="mt-[38px]">
-              <HeroSearch placeholder={t('מה אתה מחפש?', 'What are you looking for?')} ask={t('שאל', 'Ask')} />
+              <HeroSearch lang={lang} placeholder={t('מה אתה מחפש?', 'What are you looking for?')} ask={t('שאל', 'Ask')} />
             </div>
             <ul className="mx-auto mt-8 flex max-w-[1000px] flex-wrap justify-center gap-2 px-6">
               {chips.map(([label, icon, to]) => (

@@ -106,12 +106,3 @@ export function AskButton({ label, className = '', iconClassName = '' }: { label
     </button>
   );
 }
-
-/** Anything that opens the chat when tapped — the phone's search bar. */
-export function AskArea({ children, className = '', label }: { children: React.ReactNode; className?: string; label: string }) {
-  return (
-    <button type="button" onClick={openChat} onPointerEnter={warmUp} onTouchStart={warmUp} onFocus={warmUp} className={className} aria-label={label}>
-      {children}
-    </button>
-  );
-}

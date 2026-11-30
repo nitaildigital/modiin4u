@@ -3,8 +3,8 @@ import { getLang, tr } from '@/lib/i18n';
 import { breadcrumb, h1For, pageMetadata, SITE_NAME, SUFFIX } from '@/lib/seo';
 import { search } from '@/lib/data/search';
 import { JsonLd } from '@/components/JsonLd';
-import { DeskSearchBox, PhoneSearchBox } from '@/components/search/SearchBox';
-import { DeskResults, PhoneResults, SearchNotice } from '@/components/search/SearchResults';
+import { AskTheAi, DeskSearchBox, PhoneSearchBox } from '@/components/search/SearchBox';
+import { CategoryLinks, DeskResults, PhoneResults, SearchNotice } from '@/components/search/SearchResults';
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
 
@@ -23,13 +23,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 /** /search/?q=… (web_search_results_screen.dart on a desktop,
- *  search_results_screen.dart on a phone): businesses, events, deals,
- *  listings and news matching the words, read on the server. */
+ *  search_results_screen.dart on a phone): the categories that answer the
+ *  words, then businesses, events, deals, listings and news, found on the
+ *  server. */
 export default async function SearchPage({ searchParams }: Props) {
   const q = await queryOf(searchParams);
   const lang = await getLang();
   const t = tr(lang);
-  const hits = q ? await search(q, lang) : [];
+  const { hits, categories } = q ? await search(q, lang) : { hits: [], categories: [] };
   const n = hits.length;
   const heading = h1For(PATH, t('תוצאות חיפוש', 'Search Results'));
 
@@ -51,8 +52,9 @@ export default async function SearchPage({ searchParams }: Props) {
               : n === 1 ? t(`תוצאה אחת עבור "${q}"`, `1 result for "${q}"`) : t(`${n} תוצאות עבור "${q}"`, `${n} results for "${q}"`)}
           </p>
           <div className="mt-7">
-            <DeskSearchBox q={q} placeholder={t('חפשו עסקים, אירועים, חדשות...', 'Search businesses, events, news...')} button={t('חיפוש', 'Search')} />
+            <DeskSearchBox q={q} lang={lang} placeholder={t('חפשו עסקים, אירועים, חדשות...', 'Search businesses, events, news...')} button={t('חיפוש', 'Search')} />
           </div>
+          <CategoryLinks categories={categories} lang={lang} className="mt-6" />
           <div className="mt-10">
             {!q
               ? <SearchNotice icon="search" title={t('עדיין לא חיפשתם', 'Nothing searched yet')} body={t('הקלידו שם, מקום או מילה בשורה שלמעלה.', 'Type a name, a place or a word above.')} />
@@ -61,12 +63,14 @@ export default async function SearchPage({ searchParams }: Props) {
                     body={t(`לא נמצא דבר במדריך, באירועים או בחדשות שתואם ל"${q}".`, `Nothing in the directory, the events or the news matches "${q}".`)} />
                 : <DeskResults hits={hits} lang={lang} />}
           </div>
+          {q && <AskTheAi lang={lang} found={n > 0} className={n > 0 ? 'mt-14' : 'mt-5'} />}
         </div>
       </div>
 
       {/* Phone: the pill with the words and the count, then the rows. */}
       <div className="mt-2 desk:hidden">
-        <PhoneSearchBox q={q} placeholder={t('הכל', 'All')} count={q ? t(`${n} תוצאות`, `${n} results`) : ''} />
+        <PhoneSearchBox q={q} lang={lang} placeholder={t('הכל', 'All')} count={q ? t(`${n} תוצאות`, `${n} results`) : ''} />
+        <CategoryLinks categories={categories} lang={lang} className="mb-3 px-5" />
         {n > 0
           ? <PhoneResults hits={hits} lang={lang} />
           : (
@@ -76,6 +80,7 @@ export default async function SearchPage({ searchParams }: Props) {
               <p className="mt-2 font-rubik text-sm text-gray-meta">{t('נסו חיפוש אחר', 'Try a different search')}</p>
             </div>
           )}
+        {q && <AskTheAi lang={lang} found={n > 0} className="mx-5 mt-4" />}
       </div>
     </div>
   );
