@@ -6366,15 +6366,17 @@ as possible.
   Runner target's Active Compilation Conditions (or drop the `#if` lines).
   The pedometer override can stay.
 
-### Search as you type, beside the AI chat — 30 Nov (website)
+### Search as you type, beside the AI chat — 30 Nov (website and app)
 
 The client: "we should also have a regular general search and not just this
 redirect to AI, but in addition – because some people might want an instant
 search." Agreed with him: **the bar searches, the Ask button opens the AI**,
 with an "Ask the AI" option under the results; categories are matched; jobs
 join the search later. This replaces the 8 Oct choice (the phone's bar opened
-the chat and the search hid behind its magnifier). The website first; the app
-after the 1.0.0 (12) builds are done, so the search cannot get into them.
+the chat and the search hid behind its magnifier). The website first; then the
+app, which Harshit chose to **include in 1.0.0 (12)** rather than hold until
+after those builds: both must be built again after this change, looked at on
+the phones again, and App Review sees it along with the step-counter fix.
 
 - **What is seen.** Results from the second letter: up to three categories
   with their counts, a few businesses, events, deals, listings and articles,
@@ -6401,6 +6403,20 @@ after the 1.0.0 (12) builds are done, so the search cannot get into them.
   typing costs the database nothing. `/api/search/` answers the bar; the
   results page uses the same matching, so their counts agree.
 - **"Ask the AI" only opens the chat**: the typed words are not passed to it.
+- **The app** (`lib/features/home/search/`, `lib/shared/search_match.dart`):
+  the home bar opens the search screen with the keyboard up; "All N results" or
+  the keyboard's search key turns it into the whole list; Back from a result
+  returns to it. Same matching and order as the website — a change to one
+  belongs in the other. It is matched on the phone over the lists the app
+  already reads (all article cards among them, about 800 KB on the first
+  search), so typing asks the database nothing. Results show as each list
+  arrives; a list that cannot be read is said, with Retry, never "nothing
+  found". The desktop results page (wide tablets) uses the same matching.
+  Parks are now read again on return to the app, as businesses are.
+- Checked: `test/search_test.dart`; on an iPhone 15 simulator and an Android
+  emulator, Hebrew and English, with writes to the database refused — the
+  totals and category counts matched the website's for eight words. Not yet on
+  real phones.
 
 ## 9. How the data layer is built
 

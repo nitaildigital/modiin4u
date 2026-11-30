@@ -10,7 +10,7 @@
   "goodAfternoon": "Good afternoon",
   "goodEvening": "Good evening",
   "whatAreYouLookingFor": "What are you looking for today?",
-  "searchPlaceholder": "Ask or search in Modiin…",
+  "searchPlaceholder": "Search in Modiin…",
   "ask": "Ask",
   "discoverModiin": "Discover Modiin",
   "popularNearYou": "Popular near you",
@@ -937,5 +937,14 @@
   "whatLocalsSay": "What Locals Are Saying",
   "unofficialTitle": "A private app, not an official municipal app",
   "unofficialBody": "Modiin4u is an independent, private app. It is not an official app of the Modiin-Maccabim-Re'ut Municipality and does not represent it or any government body. The municipal information here comes from public sources – the municipality's website, OpenStreetMap and Hebcal (Shabbat times). For official, binding information, contact the municipality.",
-  "unofficialLink": "The municipality's official website: www.modiin.muni.il"
+  "unofficialLink": "The municipality's official website: www.modiin.muni.il",
+  "searchCategories": "Categories",
+  "searchBusinessCount": "{count, plural, =1{1 business} other{{count} businesses}}",
+  "searchAllResults": "{count, plural, =1{See 1 result} other{All {count} results}}",
+  "askTheAi": "Ask the AI",
+  "searchNothingFor": "Nothing found for “{query}”",
+  "searchNothingHint": "Check the spelling, try a shorter word, or ask the AI.",
+  "searchDidNotFind": "Didn’t find what you were looking for?",
+  "searchPartlyFailed": "Some results couldn’t load",
+  "searchClear": "Clear"
 }

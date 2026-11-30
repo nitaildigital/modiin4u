@@ -39,7 +39,7 @@ class LEn extends L {
   String get whatAreYouLookingFor => 'What are you looking for today?';
 
   @override
-  String get searchPlaceholder => 'Ask or search in Modiin…';
+  String get searchPlaceholder => 'Search in Modiin…';
 
   @override
   String get ask => 'Ask';
@@ -2354,4 +2354,50 @@ class LEn extends L {
   @override
   String get unofficialLink =>
       'The municipality\'s official website: www.modiin.muni.il';
+
+  @override
+  String get searchCategories => 'Categories';
+
+  @override
+  String searchBusinessCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count businesses',
+      one: '1 business',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchAllResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All $count results',
+      one: 'See 1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askTheAi => 'Ask the AI';
+
+  @override
+  String searchNothingFor(String query) {
+    return 'Nothing found for “$query”';
+  }
+
+  @override
+  String get searchNothingHint =>
+      'Check the spelling, try a shorter word, or ask the AI.';
+
+  @override
+  String get searchDidNotFind => 'Didn’t find what you were looking for?';
+
+  @override
+  String get searchPartlyFailed => 'Some results couldn’t load';
+
+  @override
+  String get searchClear => 'Clear';
 }

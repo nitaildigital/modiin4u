@@ -160,7 +160,7 @@ abstract class L {
   /// No description provided for @searchPlaceholder.
   ///
   /// In he, this message translates to:
-  /// **'שאל או חפש במודיעין...'**
+  /// **'חיפוש במודיעין...'**
   String get searchPlaceholder;
 
   /// No description provided for @ask.
@@ -4374,6 +4374,60 @@ abstract class L {
   /// In he, this message translates to:
   /// **'לאתר הרשמי של העירייה: www.modiin.muni.il'**
   String get unofficialLink;
+
+  /// No description provided for @searchCategories.
+  ///
+  /// In he, this message translates to:
+  /// **'קטגוריות'**
+  String get searchCategories;
+
+  /// No description provided for @searchBusinessCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{עסק אחד} other{{count} עסקים}}'**
+  String searchBusinessCount(int count);
+
+  /// No description provided for @searchAllResults.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{לתוצאה} other{לכל {count} התוצאות}}'**
+  String searchAllResults(int count);
+
+  /// No description provided for @askTheAi.
+  ///
+  /// In he, this message translates to:
+  /// **'שאלו את ה-AI'**
+  String get askTheAi;
+
+  /// No description provided for @searchNothingFor.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נמצאו תוצאות עבור „{query}”'**
+  String searchNothingFor(String query);
+
+  /// No description provided for @searchNothingHint.
+  ///
+  /// In he, this message translates to:
+  /// **'בדקו את האיות, נסו מילה קצרה יותר, או שאלו את ה-AI.'**
+  String get searchNothingHint;
+
+  /// No description provided for @searchDidNotFind.
+  ///
+  /// In he, this message translates to:
+  /// **'לא מצאתם את מה שחיפשתם?'**
+  String get searchDidNotFind;
+
+  /// No description provided for @searchPartlyFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'חלק מהתוצאות לא נטענו'**
+  String get searchPartlyFailed;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In he, this message translates to:
+  /// **'ניקוי'**
+  String get searchClear;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

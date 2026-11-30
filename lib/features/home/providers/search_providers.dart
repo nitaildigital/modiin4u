@@ -1,128 +1,95 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:iconsax_plus/iconsax_plus.dart';
 
-import '../../businesses/models/business.dart';
+import '../../../core/providers/cache_for.dart';
+import '../../../shared/search_match.dart';
 import '../../businesses/providers/business_providers.dart';
+import '../../deals/providers/offer_providers.dart';
 import '../../events/models/event.dart';
 import '../../events/providers/event_providers.dart';
-import '../../news/models/article.dart';
 import '../../news/providers/news_providers.dart';
-import '../../deals/providers/offer_providers.dart';
 import '../../realestate/providers/listing_providers.dart';
-import '../../../shared/search_text.dart';
+import '../search/search_engine.dart';
 
-/// One row in the search results, whatever it came from.
-class SearchHit {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final String route;
-  final String category;
+export '../search/search_engine.dart';
 
-  /// The record's photo, when it carries one; the tile falls back to `icon`.
-  final String? imageUrl;
+/// The events the search looks through: those to come, and those still
+/// running that began earlier — [eventsProvider] leaves the latter out.
+final searchEventsProvider = FutureProvider.autoDispose<List<Event>>((ref) async {
+  ref.cacheFor(const Duration(minutes: 2));
+  final rows = await ref
+      .watch(eventRepositoryProvider)
+      .fetchAll(runningFrom: DateTime.now());
+  return rows.map(Event.fromJson).toList();
+});
 
-  const SearchHit({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.route,
-    required this.category,
-    this.imageUrl,
-  });
+/// Every read the search is made from. Most are the lists the app's pages
+/// already show, so a search after a look around reads little that is new.
+final _sources = <ProviderBase<AsyncValue<Object?>>>[
+  businessesProvider,
+  parksProvider,
+  businessCategoryRowsProvider,
+  businessCategoryLinksProvider,
+  searchEventsProvider,
+  activeOffersProvider,
+  allActiveListingsProvider,
+  publishedArticlesProvider,
+];
+
+/// What there is to search, as much of it as has arrived.
+class SearchData {
+  final SearchIndex index;
+
+  /// Something is still on its way.
+  final bool loading;
+
+  /// Why a part could not be read; its rows are missing from [index].
+  final Object? error;
+
+  const SearchData({required this.index, this.loading = false, this.error});
 }
 
-/// Search across businesses (parks too), events still to come, deals,
-/// property listings and news. Deals and listings were left out, and events
-/// that had ended came up beside ones to come.
-///
-/// The filtering happens in the database rather than over a list held in the
-/// app, so it covers everything in each table, not just what is on screen.
-final searchResultsProvider =
-    FutureProvider.family<List<SearchHit>, String>((ref, query) async {
-  final q = query.trim();
-  if (q.isEmpty) return const [];
-
-  final results = await Future.wait([
-    ref.watch(businessRepositoryProvider).fetchAll(status: 'active', search: q, kind: null),
-    ref.watch(articleRepositoryProvider).search(q),
-    ref.watch(eventRepositoryProvider).fetchAll(search: q),
-  ]);
-  final listings = await ref.watch(listingRepositoryProvider).fetchActive(search: q);
-  final needle = searchKey(q);
-  final offers = (await ref.watch(activeOffersProvider.future)).where(
-    (o) =>
-        !o.hasExpired &&
-        [o.name, o.businessName, o.description]
-            .any((t) => searchKey(t ?? '').contains(needle)),
+/// Built again as each read arrives, so the first results show without
+/// waiting for the last — and typing is matched in memory, asking the
+/// database nothing. Let go with the search screen: held on, it would have
+/// every article read again on each return to the app.
+final searchDataProvider = Provider.autoDispose<SearchData>((ref) {
+  final reads = [for (final source in _sources) ref.watch(source)];
+  return SearchData(
+    index: SearchIndex(SearchSources(
+      businesses: [
+        ...ref.watch(businessesProvider).valueOrNull ?? const [],
+        ...ref.watch(parksProvider).valueOrNull ?? const [],
+      ],
+      categoryRows: ref.watch(businessCategoryRowsProvider).valueOrNull ?? const [],
+      categoryLinks: ref.watch(businessCategoryLinksProvider).valueOrNull ?? const [],
+      events: ref.watch(searchEventsProvider).valueOrNull ?? const [],
+      offers: ref.watch(activeOffersProvider).valueOrNull ?? const [],
+      listings: ref.watch(allActiveListingsProvider).valueOrNull ?? const [],
+      articles: ref.watch(publishedArticlesProvider).valueOrNull ?? const [],
+    )),
+    loading: reads.any((r) => !r.hasValue && !r.hasError),
+    error: reads.where((r) => r.hasError && !r.hasValue).firstOrNull?.error,
   );
+});
 
-  final businesses = results[0].map(Business.fromJson);
-  final articles = results[1].map(Article.fromJson);
-  // An event is still to come until the day it ends (or starts, when it
-  // gives no end) is over, so one running today is found.
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final events = results[2].map(Event.fromJson).where((e) {
-    final last = (e.endDate ?? e.startDate)?.toLocal();
-    return last == null || !DateTime(last.year, last.month, last.day).isBefore(today);
-  });
+/// Reads again whatever could not be read.
+void retrySearch(WidgetRef ref) {
+  for (final source in _sources) {
+    final read = ref.read(source);
+    if (read.hasError && !read.hasValue) ref.invalidate(source);
+  }
+}
 
-  return [
-    for (final b in businesses)
-      SearchHit(
-        title: b.name,
-        subtitle: [b.description, b.neighborhood]
-            .whereType<String>()
-            .where((s) => s.isNotEmpty)
-            .join(' · '),
-        icon: IconsaxPlusLinear.shop,
-        route: '/business/${b.id}',
-        category: 'עסק',
-        imageUrl: b.imageUrl,
-      ),
-    for (final e in events)
-      SearchHit(
-        title: e.title,
-        subtitle: [e.venueName, e.displayTime]
-            .whereType<String>()
-            .where((s) => s.isNotEmpty)
-            .join(' · '),
-        icon: IconsaxPlusLinear.calendar_1,
-        route: '/event/${e.id}',
-        category: 'אירוע',
-        imageUrl: e.imageUrl,
-      ),
-    for (final o in offers)
-      SearchHit(
-        title: o.name,
-        subtitle: o.businessName ?? '',
-        icon: IconsaxPlusLinear.ticket_discount,
-        route: '/deal/${o.id}',
-        category: 'הטבה',
-        imageUrl: o.imageUrl,
-      ),
-    for (final l in listings)
-      SearchHit(
-        title: l.title,
-        subtitle: [l.address, l.neighborhoodName]
-            .whereType<String>()
-            .where((s) => s.isNotEmpty)
-            .join(' · '),
-        icon: IconsaxPlusLinear.building_3,
-        route: '/listing/${l.id}',
-        category: 'נדל״ן',
-        imageUrl: l.coverUrl,
-      ),
-    for (final a in articles)
-      SearchHit(
-        title: a.title,
-        subtitle: a.excerpt ?? a.subtitle ?? '',
-        icon: IconsaxPlusLinear.document_text,
-        route: '/article/${a.id}',
-        category: 'חדשות',
-        imageUrl: a.imageUrl,
-      ),
-  ];
+/// Every hit for [query], for the desktop results page: businesses, events,
+/// deals, listings, then news, once everything has been read.
+final searchResultsProvider =
+    Provider.autoDispose.family<AsyncValue<List<SearchHit>>, String>((ref, query) {
+  if (queryWords(query).isEmpty) return const AsyncData([]);
+  final data = ref.watch(searchDataProvider);
+  if (data.loading) return const AsyncLoading();
+  final hits = data.index.find(query).hits;
+  // A part that could not be read must not pass for nothing found.
+  final error = data.error;
+  if (error != null && hits.isEmpty) return AsyncError(error, StackTrace.current);
+  return AsyncData(hits);
 });

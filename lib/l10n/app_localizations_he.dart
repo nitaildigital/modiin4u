@@ -39,7 +39,7 @@ class LHe extends L {
   String get whatAreYouLookingFor => 'מה אתה מחפש היום?';
 
   @override
-  String get searchPlaceholder => 'שאל או חפש במודיעין...';
+  String get searchPlaceholder => 'חיפוש במודיעין...';
 
   @override
   String get ask => 'שאל';
@@ -2322,4 +2322,50 @@ class LHe extends L {
 
   @override
   String get unofficialLink => 'לאתר הרשמי של העירייה: www.modiin.muni.il';
+
+  @override
+  String get searchCategories => 'קטגוריות';
+
+  @override
+  String searchBusinessCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count עסקים',
+      one: 'עסק אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchAllResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לכל $count התוצאות',
+      one: 'לתוצאה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askTheAi => 'שאלו את ה-AI';
+
+  @override
+  String searchNothingFor(String query) {
+    return 'לא נמצאו תוצאות עבור „$query”';
+  }
+
+  @override
+  String get searchNothingHint =>
+      'בדקו את האיות, נסו מילה קצרה יותר, או שאלו את ה-AI.';
+
+  @override
+  String get searchDidNotFind => 'לא מצאתם את מה שחיפשתם?';
+
+  @override
+  String get searchPartlyFailed => 'חלק מהתוצאות לא נטענו';
+
+  @override
+  String get searchClear => 'ניקוי';
 }

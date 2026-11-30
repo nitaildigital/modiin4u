@@ -63,6 +63,7 @@ class _ResumeRefreshState extends ConsumerState<ResumeRefresh> {
   void _refresh() {
     ref
       ..invalidate(businessesProvider)
+      ..invalidate(parksProvider)
       ..invalidate(businessCategoryRowsProvider)
       ..invalidate(businessCategoryLinksProvider)
       ..invalidate(offersProvider)

@@ -104,7 +104,7 @@ class _WebSearchResultsContentState extends ConsumerState<WebSearchResultsConten
                 child: Column(
                   children: [
                     _buildHeader(request),
-                    _buildBody(request, provider),
+                    _buildBody(request),
                     const SizedBox(height: 100),
                     WebFooter(isHebrew: _isHebrew),
                   ],
@@ -268,10 +268,7 @@ class _WebSearchResultsContentState extends ConsumerState<WebSearchResultsConten
   // ─────────────────────────────────────────────
   // RESULTS — a section per kind, each a wide grid
   // ─────────────────────────────────────────────
-  Widget _buildBody(
-    AsyncValue<List<SearchHit>> request,
-    ProviderBase<AsyncValue<List<SearchHit>>> provider,
-  ) {
+  Widget _buildBody(AsyncValue<List<SearchHit>> request) {
     if (_query.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(top: 40),
@@ -304,7 +301,7 @@ class _WebSearchResultsContentState extends ConsumerState<WebSearchResultsConten
               'בדקו את החיבור לאינטרנט ונסו שוב.',
             ),
             actionLabel: _t('Try again', 'נסו שוב'),
-            onAction: () => ref.invalidate(provider),
+            onAction: () => retrySearch(ref),
           ),
           _ => _buildGroups(request.value ?? const []),
         },

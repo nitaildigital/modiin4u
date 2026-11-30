@@ -10,7 +10,7 @@
   "goodAfternoon": "צהריים טובים",
   "goodEvening": "ערב טוב",
   "whatAreYouLookingFor": "מה אתה מחפש היום?",
-  "searchPlaceholder": "שאל או חפש במודיעין...",
+  "searchPlaceholder": "חיפוש במודיעין...",
   "ask": "שאל",
   "discoverModiin": "גלו את מודיעין",
   "popularNearYou": "פופולרי בקרבתך",
@@ -958,5 +958,17 @@
   "whatLocalsSay": "מה חושבים תושבי העיר?",
   "unofficialTitle": "אפליקציה פרטית, לא אפליקציה עירונית רשמית",
   "unofficialBody": "מודיעין בשבילך היא אפליקציה פרטית ועצמאית. היא אינה אפליקציה רשמית של עיריית מודיעין-מכבים-רעות ואינה מייצגת אותה או כל גוף ממשלתי. המידע העירוני כאן מבוסס על מקורות ציבוריים – אתר העירייה, OpenStreetMap ו־Hebcal (זמני שבת). למידע רשמי ומחייב יש לפנות לעירייה.",
-  "unofficialLink": "לאתר הרשמי של העירייה: www.modiin.muni.il"
+  "unofficialLink": "לאתר הרשמי של העירייה: www.modiin.muni.il",
+  "searchCategories": "קטגוריות",
+  "searchBusinessCount": "{count, plural, =1{עסק אחד} other{{count} עסקים}}",
+  "@searchBusinessCount": {"placeholders": {"count": {"type": "int"}}},
+  "searchAllResults": "{count, plural, =1{לתוצאה} other{לכל {count} התוצאות}}",
+  "@searchAllResults": {"placeholders": {"count": {"type": "int"}}},
+  "askTheAi": "שאלו את ה-AI",
+  "searchNothingFor": "לא נמצאו תוצאות עבור „{query}”",
+  "@searchNothingFor": {"placeholders": {"query": {"type": "String"}}},
+  "searchNothingHint": "בדקו את האיות, נסו מילה קצרה יותר, או שאלו את ה-AI.",
+  "searchDidNotFind": "לא מצאתם את מה שחיפשתם?",
+  "searchPartlyFailed": "חלק מהתוצאות לא נטענו",
+  "searchClear": "ניקוי"
 }

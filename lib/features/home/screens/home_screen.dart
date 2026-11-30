@@ -62,60 +62,14 @@ class _MobileHomeContent extends ConsumerStatefulWidget {
 }
 
 class _MobileHomeContentState extends ConsumerState<_MobileHomeContent> {
-  final _searchController = TextEditingController();
-
   /// The site notice closed with its ×, until the next visit.
   String? _dismissedNotice;
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
 
   String _greeting(L l) {
     final hour = DateTime.now().hour;
     if (hour < 12) return l.goodMorning;
     if (hour < 17) return l.goodAfternoon;
     return l.goodEvening;
-  }
-
-  /// The keyword search, from the magnifier at the start of the bar.
-  ///
-  /// The bar itself opens the chat now (the client's choice), and the results
-  /// page shows the words it was given rather than taking any, so they are
-  /// typed here first.
-  Future<void> _openKeywordSearch() async {
-    final query = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
-        child: SafeArea(
-          top: false,
-          child: TextField(
-            controller: _searchController,
-            autofocus: true,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (value) => Navigator.pop(ctx, value.trim()),
-            style: TextStyle(fontFamily: AppFonts.inter, fontSize: 14, color: const Color(0xFF1F1F1F)),
-            decoration: InputDecoration(
-              hintText: MaterialLocalizations.of(ctx).searchFieldLabel,
-              hintStyle: TextStyle(fontFamily: AppFonts.inter, fontSize: 14, color: const Color(0xFF6D6D6D)),
-              prefixIcon: const Icon(IconsaxPlusLinear.search_normal_1, color: Color(0xFF6D6D6D), size: 18),
-            ),
-          ),
-        ),
-      ),
-    );
-    if (!mounted || query == null || query.isEmpty) return;
-    _searchController.clear();
-    context.push('/search?q=${Uri.encodeComponent(query)}');
   }
 
   /// Reads every row on the page again. Home had no pull-to-refresh, so
@@ -360,54 +314,43 @@ class _MobileHomeContentState extends ConsumerState<_MobileHomeContent> {
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(50)),
                   child: Row(
                     children: [
-                      // The magnifier is the keyword search; the rest of the
-                      // bar asks the chat. A 40px target, so the icon sits
-                      // where it was drawn.
-                      const SizedBox(width: 4),
-                      Semantics(
-                        button: true,
-                        label: MaterialLocalizations.of(context).searchFieldLabel,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _openKeywordSearch,
-                          child: const SizedBox(
-                            width: 40,
-                            height: 48,
-                            child: Center(
-                              child: Icon(IconsaxPlusLinear.search_normal_1, color: Color(0xFF6D6D6D), size: 18),
-                            ),
-                          ),
-                        ),
-                      ),
-                      // Not a field any more: tapping it opens the PersonaAI
-                      // chat straight away (the client's choice), so the
-                      // placeholder is only text inviting the question.
+                      // Tapping the bar searches, results appearing as
+                      // someone types (the client, 30 Nov). It had opened the
+                      // chat, with the search behind its small magnifier.
                       Expanded(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => openPersonaAiChat(context),
-                          child: SizedBox(
-                            height: 48,
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                l.searchPlaceholder,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: AppFonts.inter,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w400,
-                                  color: const Color(0xFF6D6D6D),
-                                ),
+                        child: Semantics(
+                          button: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => context.push('/search'),
+                            child: SizedBox(
+                              height: 48,
+                              child: Row(
+                                children: [
+                                  const SizedBox(width: 15),
+                                  const Icon(IconsaxPlusLinear.search_normal_1, color: Color(0xFF6D6D6D), size: 18),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      l.searchPlaceholder,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: AppFonts.inter,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w400,
+                                        color: const Color(0xFF6D6D6D),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ),
                       ),
                       // Ask: the client's PersonaAI chat (5 Oct), which
-                      // replaced the floating bubble — the same as tapping
-                      // the bar.
+                      // replaced the floating bubble.
                       GestureDetector(
                         onTap: () => openPersonaAiChat(context),
                         child: Container(

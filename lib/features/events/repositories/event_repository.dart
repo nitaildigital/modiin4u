@@ -8,22 +8,28 @@ class EventRepository {
 
   /// With [fromDate], only events starting that day or later, or with no
   /// date — what the app shows as upcoming; it decides "passed" by the hour
-  /// itself, so today's are all sent.
+  /// itself, so today's are all sent. With [runningFrom], those and the ones
+  /// that began earlier and have not ended by then — what the search finds.
   Future<List<Map<String, dynamic>>> fetchAll({
     String? search,
     String status = 'published',
     DateTime? fromDate,
+    DateTime? runningFrom,
   }) async {
     var query = _client.from('events').select();
 
     if (status.isNotEmpty) {
       query = query.eq('status', status);
     }
+    String dayOf(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
     if (fromDate != null) {
-      final day = '${fromDate.year.toString().padLeft(4, '0')}-'
-          '${fromDate.month.toString().padLeft(2, '0')}-'
-          '${fromDate.day.toString().padLeft(2, '0')}';
-      query = query.or('start_date.is.null,start_date.gte.$day');
+      query = query.or('start_date.is.null,start_date.gte.${dayOf(fromDate)}');
+    }
+    if (runningFrom != null) {
+      final day = dayOf(runningFrom);
+      query = query.or('start_date.is.null,start_date.gte.$day,end_date.gte.$day');
     }
     if (search != null && search.isNotEmpty) {
       query = query.or(
