@@ -1231,10 +1231,9 @@ packages:
   pedometer:
     dependency: "direct main"
     description:
-      name: pedometer
-      sha256: "146d9663d4af6041328ac15cd96cdcd426b866d277d72f540f701193a61a193d"
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/pedometer_android_only"
+      relative: true
+    source: path
     version: "4.2.0"
   permission_handler:
     dependency: "direct main"

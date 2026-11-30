@@ -16,6 +16,7 @@ import '../providers/auth_provider.dart';
 import '../widgets/m_account_widgets.dart';
 import 'web_profile_screen.dart';
 import '../../urban_profile/widgets/urban_profile_section.dart';
+import '../../steps/steps_in_app.dart';
 import '../../../shared/widgets/status_bar_scrim.dart';
 
 /// Profile screen – blurred-photo header with avatar, name & badge, the
@@ -42,7 +43,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // "My activity" is the resident's reviews and comments (25 Nov), as in
     // the side menu; the step counter keeps its own row.
     _MenuItem(IconsaxPlusLinear.message_text_1, l.stepsReviewsRewards, l.myActivity, '/my-activity'),
-    _MenuItem(IconsaxPlusLinear.activity, l.stepsChallengesRewards, l.stepCounter, '/steps'),
+    if (stepCounterInApp) _MenuItem(IconsaxPlusLinear.activity, l.stepsChallengesRewards, l.stepCounter, '/steps'),
     _MenuItem(IconsaxPlusLinear.building_3, l.propertiesYouPosted, l.myApartments, '/my-apartments'),
     _MenuItem(IconsaxPlusLinear.info_circle, l.faqsContactUs, l.helpSupport, '/help-support'),
   ];

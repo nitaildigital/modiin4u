@@ -6237,24 +6237,6 @@ What the site now does (`AskButton.tsx`, the layout):
 - The app opens the same chat page and waits on the same file. Only the
   first opening is slow, as the WebView keeps it.
 
-## 9. How the data layer is built
-
-The pattern established in A1. Everything else follows it.
-
-```
-live table  →  model (fromJson)  →  repository  →  provider  →  screen
-```
-
-- **Model** — `lib/features/<feature>/models/`. `fromJson` maps the live table
-  defensively: every field null-checked, dates parsed with a fallback.
-- **Repository** — `lib/features/<feature>/repositories/`. Thin wrapper over
-  `SupabaseConfig.client`, returns `List<Map<String, dynamic>>`.
-- **Provider** — `lib/features/<feature>/providers/`. `FutureProvider` that maps
-  rows to models. `FutureProvider.family` for by-id lookups.
-- **Screen** — `ConsumerWidget`, `provider.when(loading:, error:, data:)`, with
-  `ShimmerLoading`, `ErrorRetry` and `EmptyState` from `lib/shared/widgets/`.
-  `RefreshIndicator` calling `ref.invalidate(...)`.
-
 ### The article editor: toolbar, double-click, pasting from WhatsApp — 27 Nov
 
 **Why.** The client (27 Nov): the article page is not convenient — the
@@ -6293,6 +6275,75 @@ the editor (articles, information pages) has them.
 - Checked in the browser on a local build of the panel with a temporary
   admin: a long published article opened and not saved, and a new article
   never saved.
+
+### No step counter in the app — 30 Nov (build 12)
+
+**Why.** App Review rejected 1.0 (11) on 28 Nov under Guideline 5.1.1(ix):
+an app with health or fitness data must be published from an organization's
+developer account, and the client's is an individual's. HealthKit had gone
+on 24 Nov (above); the step counter, read through Core Motion with the
+Motion & Fitness permission, was the only fitness feature left. Harshit and
+Nav proposed taking it out of the iPhone app until the account is an
+organization's, which needs a legal entity (Apple case 102998336824). The
+client (30 Nov) took it out of the Android app as well, to go live as soon
+as possible.
+
+- **One switch,** `stepCounterInApp` in `lib/features/steps/steps_in_app.dart`,
+  set to false. The side menu's and Profile's Step Counter rows and
+  Settings' Fitness data switch are hidden. `/steps`, `/steps/groups/:id`
+  and `/join/:code` redirect home, so a notification or an invitation link
+  still lands somewhere. The competition's win message is neither read nor
+  shown. Nothing else creates the step counter, so neither the sensor nor
+  Health Connect is read and nothing is saved to `daily_steps`.
+- **iPhone:** `NSMotionUsageDescription` is commented out in Info.plist and
+  both InfoPlist.strings, and so is the Fitness entry in
+  PrivacyInfo.xcprivacy. AppDelegate.swift's `MotionSteps` and its
+  `import CoreMotion` are under `#if STEP_COUNTER`, which nothing defines.
+  `pedometer` is overridden with an Android-only copy
+  (`packages/pedometer_android_only`), as `health` already is: the iPhone
+  never used it, but its pod linked Core Motion into the build.
+- **Android:** `ACTIVITY_RECOGNITION`, the step sensor feature, the three
+  Health Connect permissions, Health Connect's rationale intent filter and
+  the `ViewPermissionUsageActivity` alias are commented out. MainActivity's
+  handler for those two links stays and is never reached. The plugins stay
+  in the build; without the permissions they read nothing.
+- Untouched: the step screens and their code, the panel's challenges and
+  groups, the website's `/steps` and `/join/` pages, and the step data
+  already in the database.
+- Version 1.0.0+12.
+- Checked in the release IPA (`tool/build_ios.sh`): version 1.0.0 (12); no
+  Motion or Health key in Info.plist or either InfoPlist.strings; no Fitness
+  in the bundled privacy manifest; no `pedometer.framework`; nothing in the
+  app links Core Motion or HealthKit or names `CMPedometer`,
+  `CMMotionActivityManager` or `HKHealthStore`. Analyzer clean on the
+  changed files; tests pass. The local web build is the panel only, so the
+  screens are checked on an iPhone.
+- Outside the code: App Store Connect's App Privacy without Fitness (and
+  Health, if listed); Play Console's Data safety without fitness data, and
+  its Health apps / Health Connect declaration withdrawn; neither store's
+  description or screenshots showing the step counter.
+- To bring it back: `stepCounterInApp = true` and undo the commented blocks
+  listed in `steps_in_app.dart`; for the iPhone, `STEP_COUNTER` in the
+  Runner target's Active Compilation Conditions (or drop the `#if` lines).
+  The pedometer override can stay.
+
+## 9. How the data layer is built
+
+The pattern established in A1. Everything else follows it.
+
+```
+live table  →  model (fromJson)  →  repository  →  provider  →  screen
+```
+
+- **Model** — `lib/features/<feature>/models/`. `fromJson` maps the live table
+  defensively: every field null-checked, dates parsed with a fallback.
+- **Repository** — `lib/features/<feature>/repositories/`. Thin wrapper over
+  `SupabaseConfig.client`, returns `List<Map<String, dynamic>>`.
+- **Provider** — `lib/features/<feature>/providers/`. `FutureProvider` that maps
+  rows to models. `FutureProvider.family` for by-id lookups.
+- **Screen** — `ConsumerWidget`, `provider.when(loading:, error:, data:)`, with
+  `ShimmerLoading`, `ErrorRetry` and `EmptyState` from `lib/shared/widgets/`.
+  `RefreshIndicator` calling `ref.invalidate(...)`.
 
 ### Schema mismatches to watch for
 

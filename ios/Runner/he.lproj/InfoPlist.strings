@@ -1,6 +1,8 @@
 /* The permission prompts in Hebrew, for a phone set to Hebrew: the same
    sentences as Info.plist's English. */
+/* No step counter since 30 Nov 2026 (steps_in_app.dart). Back with it:
 "NSMotionUsageDescription" = "מודיעין בשבילך סופרת את הצעדים ומרחק ההליכה שלך בעזרת חיישן התנועה של האייפון, ליעד היומי, לקבוצות ההליכה ולתחרויות הצעדים של העיר.";
+*/
 "NSLocationWhenInUseUsageDescription" = "מודיעין בשבילך משתמשת במיקום שלך כדי להציג במפה עסקים, אירועים ונדל״ן בקרבתך.";
 "NSPhotoLibraryUsageDescription" = "מודיעין בשבילך צריכה גישה לתמונות כדי להעלות תמונות למודעת הדירה שלך.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "מודיעין בשבילך משתמשת במיקום שלך רק בזמן השימוש באפליקציה, כדי להציג במפה עסקים, אירועים ונדל״ן בקרבתך.";

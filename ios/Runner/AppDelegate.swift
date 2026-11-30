@@ -1,4 +1,11 @@
+// No step counter since 30 Nov 2026 (steps_in_app.dart), and no Core Motion
+// with it: STEP_COUNTER is defined nowhere, so the import and MotionSteps
+// below are not compiled and the app has no motion code for App Review to
+// find. To bring it back, add STEP_COUNTER to the Runner target's Active
+// Compilation Conditions, or take out the #if lines.
+#if STEP_COUNTER
 import CoreMotion
+#endif
 import Flutter
 import UIKit
 import GoogleMaps
@@ -36,13 +43,16 @@ import GoogleMaps
         }
     }
 
+    #if STEP_COUNTER
     if let registrar = self.registrar(forPlugin: "MotionSteps") {
       MotionSteps.register(messenger: registrar.messenger())
     }
+    #endif
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }
 
+#if STEP_COUNTER
 /// The iPhone's own step count, from Core Motion (motion_steps.dart).
 ///
 /// The app read Apple Health until 24 Nov 2026; App Review turned version
@@ -200,3 +210,4 @@ final class MotionSteps: NSObject, FlutterStreamHandler {
     return "failed"
   }
 }
+#endif

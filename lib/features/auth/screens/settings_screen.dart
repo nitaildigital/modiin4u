@@ -15,6 +15,7 @@ import '../widgets/m_account_widgets.dart';
 import '../../settings/models/notification_preferences.dart';
 import '../../settings/providers/preferences_provider.dart';
 import '../../businesses/providers/business_providers.dart' show enableLocation, businessRepositoryProvider;
+import '../../steps/steps_in_app.dart';
 import 'web_settings_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -289,14 +290,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           set(prefs.copyWith(locationEnabled: on));
                         },
                       ),
-                      toggle(
-                        icon: IconsaxPlusLinear.activity,
-                        title: l.accessHealth,
-                        subtitle: l.accessHealthHint,
-                        value: prefs.healthEnabled,
-                        enabled: signedIn,
-                        onChanged: (v) => set(prefs.copyWith(healthEnabled: v)),
-                      ),
+                      if (stepCounterInApp)
+                        toggle(
+                          icon: IconsaxPlusLinear.activity,
+                          title: l.accessHealth,
+                          subtitle: l.accessHealthHint,
+                          value: prefs.healthEnabled,
+                          enabled: signedIn,
+                          onChanged: (v) => set(prefs.copyWith(healthEnabled: v)),
+                        ),
                     ],
                   ),
                   gap,

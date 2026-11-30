@@ -8,20 +8,26 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 
+    <!-- No step counter since 30 Nov 2026 (steps_in_app.dart): the client
+         took it out of both stores, so the app asks for neither the step
+         sensor nor Health Connect. Each comes back with it, as it was. -->
+
     <!-- The step counter. Optional: the screen says plainly when it is
          refused, rather than showing a number it does not have. Only needed
-         from Android 10; older versions count steps without asking. -->
+         from Android 10; older versions count steps without asking.
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
     <uses-feature android:name="android.hardware.sensor.stepcounter"
                   android:required="false"/>
+    -->
 
     <!-- Health Connect: the day's steps, distance and active calories as the
          phone and any watch or fitness app recorded them, for today and the
          last month. Read only; the app writes nothing to it. Google Play
-         asks for a declaration of these in the Console before release. -->
+         asks for a declaration of these in the Console before release.
     <uses-permission android:name="android.permission.health.READ_STEPS"/>
     <uses-permission android:name="android.permission.health.READ_DISTANCE"/>
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED"/>
+    -->
 
     <!-- No camera or photo-library permission: every photo is chosen from
          the gallery, which image_picker opens through the system's photo
@@ -126,14 +132,17 @@
                 <data android:pathPrefix="/u/"/>
             </intent-filter>
 
-            <!-- Health Connect's "why does this app ask" link. -->
+            <!-- Health Connect's "why does this app ask" link. Off with the
+                 step counter (30 Nov 2026):
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/>
             </intent-filter>
+            -->
         </activity>
         <!-- Android 14's Health Connect settings link to how the app uses
              the data. Google requires the link; MainActivity opens the
-             Privacy Policy for it, as for the rationale link above. -->
+             Privacy Policy for it, as for the rationale link above. Off with
+             the step counter (30 Nov 2026):
         <activity-alias
             android:name="ViewPermissionUsageActivity"
             android:exported="true"
@@ -144,6 +153,7 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
             </intent-filter>
         </activity-alias>
+        -->
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

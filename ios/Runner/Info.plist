@@ -57,8 +57,11 @@
 	<string>Modiin4U uses your location only while you use the app, to show nearby businesses, events, and real estate on the map.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Modiin4U uses your location to show nearby businesses, events, and real estate on the map.</string>
+	<!-- No step counter since 30 Nov 2026 (steps_in_app.dart), so no Motion
+	     & Fitness question. Back with it:
 	<key>NSMotionUsageDescription</key>
 	<string>Modiin4U counts your steps and walking distance with your iPhone's motion sensor for your daily goal, your walking groups and the city step competitions.</string>
+	-->
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Modiin4U needs photo library access to upload images for your apartment listing.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

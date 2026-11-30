@@ -11,6 +11,7 @@ import '../../features/businesses/providers/business_providers.dart'
     show businessByIdProvider, businessReviewsProvider, reviewRepliesProvider;
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/steps/providers/steps_providers.dart' show myRecentWinProvider;
+import '../../features/steps/steps_in_app.dart';
 import '../../features/steps/widgets/challenge_prize.dart' show showChallengeWin;
 import '../providers/locale_provider.dart';
 import '../router/app_router.dart';
@@ -67,7 +68,9 @@ class _PushHostState extends ConsumerState<PushHost> {
         ref.invalidate(pushFeedProvider);
         // At most every half hour: the win also arrives as a notification.
         final now = DateTime.now();
-        if (!kIsWeb && (_winReadAt == null || now.difference(_winReadAt!) >= const Duration(minutes: 30))) {
+        if (!kIsWeb &&
+            stepCounterInApp &&
+            (_winReadAt == null || now.difference(_winReadAt!) >= const Duration(minutes: 30))) {
           _winReadAt = now;
           ref.invalidate(myRecentWinProvider);
         }
@@ -78,8 +81,9 @@ class _PushHostState extends ConsumerState<PushHost> {
     // The step competition's win message, wherever the winner is. The
     // winner is named once the competition has ended (00088), so it is read
     // from the competitions this person won lately, again on every return
-    // to the app. Once per challenge (showChallengeWin keeps it).
-    if (!kIsWeb) {
+    // to the app. Once per challenge (showChallengeWin keeps it). Not while
+    // the app has no step counter (steps_in_app.dart).
+    if (!kIsWeb && stepCounterInApp) {
       // `fireImmediately`: also for the value already there — a win named
       // while the app was closed is shown at the next start, on any page.
       ref.listenManual(
@@ -130,7 +134,7 @@ class _PushHostState extends ConsumerState<PushHost> {
     if (!_inApp) return;
     _openPending();
     // A win found while the splash was up waits for the first page.
-    if (!kIsWeb) _maybeShowWin(ref.read(myRecentWinProvider).valueOrNull);
+    if (!kIsWeb && stepCounterInApp) _maybeShowWin(ref.read(myRecentWinProvider).valueOrNull);
     // Asked on the app's own pages — the tabs — not over sign-in or a form.
     if (_onTab) _askOnHome();
   }

@@ -69,6 +69,7 @@ import '../../features/steps/screens/steps_screen.dart';
 import 'slug_routes.dart';
 import '../../features/steps/screens/join_group_screen.dart';
 import '../../features/steps/screens/step_group_screen.dart';
+import '../../features/steps/steps_in_app.dart';
 import '../../features/admin/screens/admin_dashboard_screen.dart';
 import '../../features/admin/widgets/admin_gate.dart';
 import '../../features/onboarding/screens/splash_screen.dart';
@@ -159,6 +160,12 @@ Page<void> _slideTransition(Widget child, GoRouterState state) {
     transitionDuration: const Duration(milliseconds: 300),
   );
 }
+
+/// While the app has no step counter (steps_in_app.dart), its pages open
+/// home: a notification, an old link or a group invitation still lands
+/// somewhere.
+String? _withoutSteps(BuildContext context, GoRouterState state) =>
+    stepCounterInApp ? null : '/';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -582,6 +589,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/steps',
       parentNavigatorKey: _rootNavigatorKey,
+      redirect: _withoutSteps,
       builder: (context, state) => StepsScreen(
         groupsTab: state.uri.queryParameters['tab'] == 'groups',
       ),
@@ -589,6 +597,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/steps/groups/:id',
       parentNavigatorKey: _rootNavigatorKey,
+      redirect: _withoutSteps,
       pageBuilder: (context, state) => _slideTransition(
         StepGroupScreen(
           groupId: state.pathParameters['id']!,
@@ -603,6 +612,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/join/:code',
       parentNavigatorKey: _rootNavigatorKey,
+      redirect: _withoutSteps,
       pageBuilder: (context, state) => _slideTransition(
         JoinGroupScreen(code: state.pathParameters['code']!),
         state,

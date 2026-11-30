@@ -78,7 +78,9 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
-		<!-- Fitness – daily step counts (daily_steps), for challenges, groups and leaderboards -->
+		<!-- Fitness – daily step counts (daily_steps), for challenges, groups
+		     and leaderboards. Not collected while the app has no step counter
+		     (30 Nov 2026, steps_in_app.dart). Back with it:
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeFitness</string>
@@ -91,6 +93,8 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
+		-->
+
 		<!-- User ID – the account, to which a resident's content belongs -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>

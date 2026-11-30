@@ -13,6 +13,7 @@ import 'network_photo.dart';
 import '../../features/auth/widgets/m_account_widgets.dart' show mTr;
 import '../../features/business_owner/data/owner_data.dart' show myBusinessProvider;
 import '../../features/messages/data/messages.dart' show unreadMessagesProvider;
+import '../../features/steps/steps_in_app.dart';
 
 /// The app's side menu, opened from the ☰ on the home screen.
 ///
@@ -190,11 +191,12 @@ class _SideMenuPanel extends ConsumerWidget {
                         label: mTr(context, 'My activity', 'הפעילות שלי'),
                         onTap: () => _go(context, '/my-activity'),
                       ),
-                    _MenuRow(
-                      svg: 'assets/icons/m_menu_steps.svg',
-                      label: l.stepCounter,
-                      onTap: () => _go(context, '/steps'),
-                    ),
+                    if (stepCounterInApp)
+                      _MenuRow(
+                        svg: 'assets/icons/m_menu_steps.svg',
+                        label: l.stepCounter,
+                        onTap: () => _go(context, '/steps'),
+                      ),
                     _MenuRow(
                       svg: 'assets/icons/m_menu_building.svg',
                       label: l.myApartments,

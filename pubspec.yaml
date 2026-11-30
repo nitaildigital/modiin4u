@@ -1,7 +1,7 @@
 name: modiin4u
 description: "מודיעין בשבילך — סופר-אפליקציה עירונית מבוססת AI"
 publish_to: 'none'
-version: 1.0.0+11
+version: 1.0.0+12
 
 environment:
   sdk: ^3.9.0
@@ -58,6 +58,8 @@ dependencies:
   shared_preferences: ^2.3.4
   fl_chart: ^1.2.0
   iconsax_plus: ^1.0.0
+  # Android only, overridden below as `health` is: the iPhone counts with
+  # Core Motion, and since 30 Nov has no step counter at all.
   pedometer: ^4.2.0
   # 14.x ships a build script that Gradle 8.14 refuses to compile, so this is
   # pinned until the project moves to a newer Gradle.
@@ -97,6 +99,9 @@ dependency_overrides:
   # See packages/health_android_only/README.md.
   health:
     path: packages/health_android_only
+  # See packages/pedometer_android_only/README.md.
+  pedometer:
+    path: packages/pedometer_android_only
 
 # ─── App Icon Generator ───
 # Replace assets/images/app_icon.png with your branded 1024×1024 PNG,
