@@ -6303,10 +6303,26 @@ as possible.
   (`packages/pedometer_android_only`), as `health` already is: the iPhone
   never used it, but its pod linked Core Motion into the build.
 - **Android:** `ACTIVITY_RECOGNITION`, the step sensor feature, the three
-  Health Connect permissions, Health Connect's rationale intent filter and
-  the `ViewPermissionUsageActivity` alias are commented out. MainActivity's
-  handler for those two links stays and is never reached. The plugins stay
-  in the build; without the permissions they read nothing.
+  Health Connect permissions, Health Connect's rationale intent filter, the
+  `ViewPermissionUsageActivity` alias and the two Health Connect entries in
+  `<queries>` are commented out. MainActivity's handler for those two links
+  stays and is never reached. The plugins stay in the build; without the
+  permissions they read nothing. A release APK's permissions (aapt2):
+  internet, location, network state, notifications and Firebase's own —
+  no activity recognition, no `health.*`.
+- **The plugins themselves, later the same day:** Health Connect's client
+  library still put its SDK service into the Android app. Both overrides
+  (`packages/health_android_only`, `packages/pedometer_android_only`) now
+  declare no platform at all while the counter is off — their Dart code
+  still compiles, but neither plugin is built into either app. The bundle
+  then had no Health Connect class, service, query or permission.
+- **The release, outside the code:** `docs/release-1.0.0-12/` — the
+  checklist with the evidence from the IPA and the bundle, the App Privacy
+  and Data safety answers (with what Firebase and the Google Maps SDK
+  collect), the Play and App Store listing changes, and the Privacy Policy
+  and Terms passages for the client's lawyer. Still open there: HealthKit
+  is on the App ID (the IPA's profile carries it), the legal texts, the
+  store forms, Play's signing SHA-1 for the bundle, and a look on phones.
 - Untouched: the step screens and their code, the panel's challenges and
   groups, the website's `/steps` and `/join/` pages, and the step data
   already in the database.

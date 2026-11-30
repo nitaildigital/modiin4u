@@ -18,8 +18,12 @@ dev_dependencies:
 flutter:
   config:
     enable-swift-package-manager: true
-  plugin:
-    platforms:
-      android:
-        package: com.example.pedometer
-        pluginClass: PedometerPlugin
+# No platform at all while the app has no step counter (30 Nov 2026,
+# lib/features/steps/steps_in_app.dart): the Dart code still compiles, but
+# the step sensor's code is not built into the Android app either. Back with
+# the step counter:
+#   plugin:
+#     platforms:
+#       android:
+#         package: com.example.pedometer
+#         pluginClass: PedometerPlugin

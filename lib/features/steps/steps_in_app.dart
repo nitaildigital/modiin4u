@@ -13,8 +13,9 @@
 /// win message is not shown. Nothing reads the motion sensor or Health
 /// Connect, and the builds do not ask for either — the permissions are
 /// commented out in Info.plist, both InfoPlist.strings,
-/// PrivacyInfo.xcprivacy and AndroidManifest.xml, and AppDelegate.swift
-/// leaves MotionSteps out of the build. The screens, the panel's challenges
+/// PrivacyInfo.xcprivacy and AndroidManifest.xml, AppDelegate.swift
+/// leaves MotionSteps out of the build, and the `health` and `pedometer`
+/// overrides (packages/) declare no platform. The screens, the panel's challenges
 /// and groups, and the website are untouched. To bring it back: true here,
 /// and undo those (PLAN.md, 30 Nov).
 const stepCounterInApp = false;

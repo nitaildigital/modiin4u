@@ -16,3 +16,8 @@ so the pod had to go.
 
 To move to a newer `pedometer`, copy its `lib/`, `android/`, `LICENSE` and
 `pubspec.yaml` here again and take `ios:` out of the plugin's platforms.
+
+**Since 30 Nov 2026 the plugin declares no platform at all** (the `plugin:`
+block in `pubspec.yaml` is commented out), as `health_android_only` does,
+while the app has no step counter. The Dart code compiles as before. To
+bring the step counter back, restore that block.

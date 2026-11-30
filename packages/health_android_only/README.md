@@ -13,3 +13,10 @@ published package would still link HealthKit into the iPhone build.
 
 To move to a newer `health`, copy its `lib/`, `android/`, `LICENSE` and
 `pubspec.yaml` here again and take `ios:` out of the plugin's platforms.
+
+**Since 30 Nov 2026 the plugin declares no platform at all** (the
+`flutter: plugin:` block in `pubspec.yaml` is commented out): the app has no
+step counter for now (`lib/features/steps/steps_in_app.dart`), and without
+it Health Connect's library and its service would still be built into the
+Android app. The Dart code compiles as before. To bring the step counter
+back, restore that block.

@@ -18,9 +18,13 @@ dependencies:
   json_annotation: ^4.9.0
   carp_serializable: ^2.0.1 # polymorphic json serialization
 
-flutter:
-  plugin:
-    platforms:
-      android:
-        package: cachet.plugins.health
-        pluginClass: HealthPlugin
+# No platform at all while the app has no step counter (30 Nov 2026,
+# lib/features/steps/steps_in_app.dart): the Dart code still compiles, but
+# Health Connect's library and its service are not built into the Android
+# app either. Back with the step counter:
+# flutter:
+#   plugin:
+#     platforms:
+#       android:
+#         package: cachet.plugins.health
+#         pluginClass: HealthPlugin

@@ -185,11 +185,13 @@
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="google.navigation"/>
         </intent>
-        <!-- Whether Health Connect is installed (Android 13 and older). -->
+        <!-- Whether Health Connect is installed (Android 13 and older). Off
+             with the step counter (30 Nov 2026):
         <package android:name="com.google.android.apps.healthdata"/>
         <intent>
             <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/>
         </intent>
+        -->
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
