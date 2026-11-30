@@ -28,34 +28,108 @@ Today (screenshot, 30 Nov): linked — Health & Fitness (Fitness), Contact Info
 (Email, Name, Phone), Identifiers (User ID, Device ID), User Content (Photos
 or Videos); not linked — Location (Precise, Coarse).
 
-For every type below: **Used for tracking: No** (no advertising or analytics
-SDK, no App Tracking Transparency; every privacy manifest in the build says
-`NSPrivacyTracking = false`).
+Verified 30 Nov against the code, the database and the privacy manifests
+inside the IPA (the SDKs' own declarations). For every type: **Used for
+tracking: No** — no advertising or analytics SDK, no App Tracking
+Transparency, and every manifest in the build that states it says
+`NSPrivacyTracking = false`.
 
-| Data type | Change | Linked | Purposes | Collected by / why |
+| Data type | Change | Linked | Purposes | Evidence |
 |---|---|---|---|---|
-| Health & Fitness → **Fitness** | **Remove** | — | — | Build 12 reads no steps and sends none (`record_daily_steps` is never called). |
-| Health & Fitness → Health | stays undeclared | — | — | Never collected. |
-| Contact Info → Name | keep | Yes | App Functionality | Sign-up, job applications. |
-| Contact Info → Email Address | keep | Yes | App Functionality | Sign-up, job applications. |
-| Contact Info → Phone Number | keep | Yes | App Functionality | Sign-up, job applications. |
-| Identifiers → User ID | keep; **add Analytics** | Yes | App Functionality, Analytics | The account. The google_maps_flutter plugin's manifest declares User ID, linked, for Analytics. |
-| Identifiers → Device ID | keep; **add Analytics** | Yes | App Functionality, Analytics | Push token, saved with the account (`push_devices`); Firebase Messaging; the Google Maps SDK declares Device ID, linked, for Analytics and App Functionality. |
-| User Content → Photos or Videos | keep | Yes | App Functionality | Profile, listing, business and review photos (chosen from the gallery). |
-| User Content → **Other User Content** | **Add** | Yes | App Functionality | Reviews, comments and replies, listings, the Urban Profile's bio and places, reports, job applications and CVs. Questions typed into the Ask chat go to PersonaAI. |
-| User Content → **Emails or Text Messages** | **Add** | Yes | App Functionality | The in-app Messages between residents and businesses. (If you count them as Other User Content instead, that is covered too; declaring both is safe.) |
-| User Content → Customer Support | not collected | — | — | Support is an e-mail link; the app stores nothing. |
-| **Other Data → Other Data Types** | **Add** | Yes | App Functionality, Product Personalization | Date of birth, family status, pet, neighbourhood, interests (sign-up and Urban Profile); push audiences can be chosen by neighbourhood. Add *Developer's Advertising or Marketing* if the panel sends business promotions to a neighbourhood. Firebase Messaging and the Google Maps SDK also declare Other Data Types. |
-| Location → Precise Location | **Remove** | — | — | Not collected: the position is read at medium accuracy only to sort by distance and never leaves the phone; the map does not turn on its my-location layer; no SDK manifest declares location. |
-| Location → Coarse Location | keep (or remove) | No | App Functionality | Not strictly collected either (as above). Kept to match the app's own privacy manifest (`PrivacyInfo.xcprivacy` declares Coarse Location, not linked). Over-declaring is allowed; under-declaring is not. |
-| **Usage Data → Product Interaction** | **Add** | No | Analytics, App Functionality | Business-page, job and article view and contact counts, stored without the user's ID; the Google Maps SDK declares it. |
-| **Diagnostics → Crash Data** | **Add** | No | Analytics | Google Maps SDK. |
-| **Diagnostics → Performance Data** | **Add** | No | Analytics | Google Maps SDK. |
-| **Diagnostics → Other Diagnostic Data** | **Add** | No | Analytics, App Functionality | Firebase Installations, Firebase Messaging, GoogleDataTransport. |
+| Health & Fitness → **Fitness** | **Untick** | — | — | Build 12 has no step code (IPA and bundle checks, README.md); `record_daily_steps` is never called. |
+| Health & Fitness → Health | leave unticked | — | — | Never collected. |
+| Contact Info → Name | keep | Yes | App Functionality | `profiles.full_name`; `job_applications.full_name` (with `profile_id`). |
+| Contact Info → Email Address | keep | Yes | App Functionality | The account's e-mail; `job_applications.email`. |
+| Contact Info → Phone Number | keep | Yes | App Functionality | `profiles.phone`; `job_applications.phone`; a listing's `contact_phone`. |
+| Location → **Precise Location** | **Untick** | — | — | The phone's position is read only in `business_providers.dart` and `parking_providers.dart`, at medium accuracy, to sort by distance on the phone; it is never sent. Google Places calls send a place ID only; Hebcal gets Modi'in's fixed coordinates; the map's my-location layer is off (the default; never set). No SDK manifest declares location. |
+| Location → Coarse Location | keep; **set Linked = Yes** | Yes | App Functionality, Product Personalization | Not the phone's position — the neighbourhood the person chooses (`profiles.neighborhood_id`, copied to `push_devices.neighborhood_id`) and the free-text `job_profiles.location`. It chooses local content and "Neighbourhood updates" notifications (`audience_type = 'neighborhood'`). Add *Developer's Advertising or Marketing* if the client sends promotional campaigns to a neighbourhood — the privacy policy says sponsored notifications may be targeted that way. |
+| User Content → **Emails or Text Messages** | **Tick** | Yes | App Functionality | `messages` (`sender_id`, `body`) in `conversations` between a resident and a business. |
+| User Content → Photos or Videos | keep | Yes | App Functionality | Profile, listing, business and review photos, uploaded with the account. |
+| User Content → **Other User Content** | **Tick** | Yes | App Functionality | `reviews` (`author_id`), `comments` (`author_id`), `listings` (`owner_id`), `job_applications` (message, CV file), `job_profiles`, `reports` (`reporter_id`), the Urban Profile's bio and `profile_places`. Questions typed into the Ask chat go to PersonaAI's page (not linked by the app). |
+| User Content → Customer Support, Audio, Gameplay | leave unticked | — | — | Support is an e-mail link; nothing stored. |
+| Browsing History, Search History | leave unticked | — | — | Searches are sent to get results and not stored (no search log table); no browsing is recorded. |
+| Identifiers → User ID | keep; **add Analytics** | Yes | App Functionality, Analytics | The account. Analytics because the `google_maps_flutter_ios` manifest in the IPA declares User ID, linked, for Analytics (the app's own code does no analytics). |
+| Identifiers → Device ID | keep; **add Analytics** | Yes | App Functionality, Analytics | The push token, stored with `profile_id` (`push_devices`). The GoogleMaps SDK manifest declares Device ID, linked, for Analytics and App Functionality; Firebase Messaging declares it for App Functionality. |
+| Usage Data → **Product Interaction** | **Tick** | Yes | App Functionality, Analytics | Linked: favourites (`favorites.profile_id`), likes and "helpful" (`reactions.profile_id`), message read times. Not linked: business, job and article view and contact counts (`business_events`, `job_events`, `article_views`) carry a random ID made on the phone, never joined to the account. The Google Maps SDK declares it, not linked, for Analytics. |
+| Diagnostics → **Crash Data** | **Tick** | No | Analytics | GoogleMaps SDK and `google_maps_flutter_ios` manifests (not linked, Analytics). |
+| Diagnostics → **Performance Data** | **Tick** | No | Analytics | Same two manifests. |
+| Diagnostics → **Other Diagnostic Data** | **Tick** | No | App Functionality, Analytics | Firebase Messaging (App Functionality), Firebase Installations and GoogleDataTransport (Analytics), all not linked. |
+| Other Data → **Other Data Types** | **Tick** | Yes | App Functionality, Analytics | Date of birth, family status, pet, interests (sign-up, Edit Profile, Urban Profile) — stored and shown, used by no targeting. Analytics because the GoogleMaps SDK manifest declares Other Data Types, linked, for Analytics (Firebase Messaging: not linked, Analytics). |
 
-Not collected at all (leave undeclared): Financial Info, Health, Fitness,
-Sensitive Info, Contacts, Browsing History, Search History, Purchases,
-Audio, Gameplay Content, Physical Address, Other Contact Info.
+Leave unticked: Financial Info, Sensitive Info, Contacts, Purchases,
+Physical Address, Other User Contact Info, Advertising Data, Other Usage
+Data, Surroundings, Body.
+
+If you would rather keep Location for the phone's position only: untick
+Coarse Location as well, and add "neighbourhood, job-profile location" to
+Other Data Types. Either is accurate; the table's choice describes the
+neighbourhood as what it is.
+
+### Where each answer comes from
+
+**The app's own collection** is declared in `ios/Runner/PrivacyInfo.xcprivacy`,
+aligned on 30 Nov (in the next IPA, built after the App ID change): Name,
+Email Address, Phone Number, Photos or Videos, User ID, Other User Content,
+Emails or Text Messages, Device ID, Other Data Types — linked, App
+Functionality; Coarse Location — linked, App Functionality and Product
+Personalization; Product Interaction — linked, App Functionality and
+Analytics. No Fitness (commented out), no Precise Location, no diagnostics
+(the app's own code collects none), tracking false.
+
+**The SDKs' own declarations**, read from the manifests inside the IPA, for
+the installed versions (Podfile.lock / pubspec.lock):
+
+| SDK (version) | Declares | Linked | Purposes |
+|---|---|---|---|
+| GoogleMaps 9.4.0 | Crash Data | No | Analytics |
+| | Performance Data | No | Analytics |
+| | Product Interaction | No | Analytics |
+| | Device ID | Yes | Analytics, App Functionality |
+| | Other Data Types | Yes | Analytics |
+| google_maps_flutter_ios 2.17.4 | Crash Data, Performance Data, Product Interaction | No | Analytics |
+| | Device ID | No | Analytics, App Functionality |
+| | User ID | Yes | Analytics |
+| FirebaseMessaging 12.19.0 (firebase_messaging 16.7.0) | Device ID | No | App Functionality |
+| | Other Data Types | No | Analytics |
+| | Other Diagnostic Data | No | App Functionality |
+| FirebaseInstallations 12.19.0 | Other Diagnostic Data | No | Analytics |
+| GoogleDataTransport 10.1.1 | Other Diagnostic Data | No | Analytics |
+| Flutter, shared_preferences, SDWebImage, webview_flutter_wkwebview, file_picker, geolocator_apple, flutter_native_splash, package_info_plus, device_info_plus, path_provider, share_plus, DKPhotoGallery, DKImagePickerController, sqflite, SwiftyGif, app_links, nanopb, url_launcher, image_picker, FBLPromises, FirebaseCoreInternal, FirebaseCore, GoogleUtilities, quill_native_bridge, permission_handler | nothing collected | — | — |
+
+None declares tracking, Health, Fitness or any location.
+
+### How the label combines them
+
+A type is **linked** if any collector links it, and its purposes are all the
+collectors' purposes together:
+
+| Label type | App | SDKs | Label |
+|---|---|---|---|
+| Device ID | linked, App Functionality | GoogleMaps linked (Analytics, App Functionality); plugin and Firebase not linked | **Linked** — App Functionality, Analytics |
+| User ID | linked, App Functionality | google_maps_flutter_ios linked (Analytics) | **Linked** — App Functionality, Analytics |
+| Product Interaction | linked, App Functionality and Analytics | GoogleMaps and plugin not linked (Analytics) | **Linked** — App Functionality, Analytics |
+| Other Data Types | linked, App Functionality | GoogleMaps linked (Analytics); Firebase not linked (Analytics) | **Linked** — App Functionality, Analytics |
+| Crash Data, Performance Data | — | GoogleMaps and plugin not linked (Analytics) | **Not linked** — Analytics |
+| Other Diagnostic Data | — | Firebase not linked (App Functionality, Analytics) | **Not linked** — App Functionality, Analytics |
+| Name, Email, Phone, Photos or Videos, Other User Content, Emails or Text Messages | linked, App Functionality | — | **Linked** — App Functionality |
+| Coarse Location | linked, App Functionality and Product Personalization | — | **Linked** — App Functionality, Product Personalization |
+
+## 2b. Final declaration checklist (Publish only after approval)
+
+Data Collection: **Yes, we collect data from this app.**
+
+- [ ] Contact Info: **Name**, **Email Address**, **Phone Number** — Linked; Tracking No; App Functionality
+- [ ] Health & Fitness: **Health and Fitness both unticked**
+- [ ] Location: **Precise unticked**; **Coarse Location** — Linked; Tracking No; App Functionality, Product Personalization (+ Developer's Advertising or Marketing only if the client sends promotional campaigns to a neighbourhood)
+- [ ] User Content: **Emails or Text Messages**, **Photos or Videos**, **Other User Content** — Linked; Tracking No; App Functionality. Audio, Gameplay, Customer Support unticked
+- [ ] Browsing History, Search History: unticked
+- [ ] Identifiers: **User ID**, **Device ID** — Linked; Tracking No; App Functionality, Analytics
+- [ ] Usage Data: **Product Interaction** — Linked; Tracking No; App Functionality, Analytics. Advertising Data, Other Usage Data unticked
+- [ ] Diagnostics: **Crash Data**, **Performance Data** — Not linked; Tracking No; Analytics. **Other Diagnostic Data** — Not linked; Tracking No; App Functionality, Analytics
+- [ ] Other Data: **Other Data Types** — Linked; Tracking No; App Functionality, Analytics
+- [ ] Unticked: Financial Info, Sensitive Info, Contacts, Purchases, Physical Address, Other User Contact Info, Surroundings, Body
+- [ ] The summary page shows **no "Data Used to Track You"** section
+- [ ] Publish — **only with approval**, before build 12 is submitted. The app is not live on the App Store, so the label shows to no one until a version is approved; it describes build 12.
 
 ## 3. Metadata (App Store tab, version 1.0)
 

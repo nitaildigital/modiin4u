@@ -621,3 +621,89 @@ Proposed:
 The texts are edited in the panel (עמודי מידע → `privacy`, `terms`), in
 both languages where there are two. The website and the apps read them from
 there, so the change is live at once — before the app is submitted again.
+
+---
+
+## Other places where the texts and the app disagree (found 30 Nov)
+
+Not about the step counter, but App Review reads these texts too. Each
+quote is the live text; what the app actually does was checked in its code.
+
+### X1 · Privacy Policy, line 151 — the phone number
+
+> - מה התוצאה של אי-מסירה. למשל, בלי מספר טלפון לא ניתן לפתוח חשבון, ובלי הרשאת מיקום "קרוב אליי" לא יפעל;
+
+*The app:* sign-up requires only a name and an e-mail; the phone number is
+optional. (The data table, line 30, also says "optional; required to open an
+account".)
+
+### X2 · Privacy Policy, lines 579 and 40 — date of birth and age 16
+
+> גיל מינימום. השימוש בשירות מותר מגיל 16. בעת ההרשמה נבקש תאריך לידה, ולא נאפשר פתיחת חשבון למי שמתחת לגיל זה.
+
+> רשות; נדרש לפתיחת חשבון
+
+*The app:* the date of birth is optional at sign-up, and no age is checked —
+someone under 16 can open an account. Either the text changes, or the app
+asks for the date of birth and refuses under-16s (a change to the app, for
+the client to decide).
+
+### X3 · Privacy Policy, lines 10, 38, 42, 195–204, 266, 617–619 — age groups
+
+> - התראות ושיווק: התראות מותאמות לפי שכונה, קבוצת גיל ותחומי עניין. הודעות שיווקיות נשלחות רק בהסכמה מפורשת, וניתן לבטלה בכל עת.
+
+*The app:* notifications can be aimed at a neighbourhood or a topic, never by
+age group or interests; nothing uses the date of birth or the interests for
+targeting. The policy describes more than the app does. If the client means
+to add age-group targeting, the App Privacy label must then add Product
+Personalization (and, for promotions, Developer's Advertising or Marketing)
+to Other Data Types.
+
+### X4 · Privacy Policy, line 547 — where to delete the account
+
+> - באפליקציה: הגדרות → חשבון → מחיקת חשבון → אימות → אישור מחיקה;
+
+*The app:* ☰ → your name at the top (פרופיל) → bottom of the page → מחיקת
+חשבון; or ☰ → הגדרות → פרופיל → the same button.
+
+### X5 · Privacy Policy, line 561 — Sign in with Apple
+
+> אם התחברתם באמצעות Apple, נבטל גם את ההרשאה שניתנה דרכה.
+
+*The app:* there is no Sign in with Apple (e-mail and password only).
+
+### X6 · Privacy Policy — no English version
+
+The English text of the `privacy` page is empty; the site shows the Hebrew.
+The app and its store listing are also in English, and App Review usually
+reads English. An English version is the lawyer's to write.
+
+### X7 · The `delete-account` page (not legal text — help steps), both languages
+
+Today the steps say ☰ → Settings → bottom → Delete account; the bottom of
+Settings is "Sign out". Proposed steps (button names exactly as the app
+shows them):
+
+Hebrew — current:
+
+> - פתחו את התפריט (☰) והיכנסו להגדרות
+>
+> - גללו לתחתית המסך ובחרו "מחיקת חשבון"
+
+Hebrew — proposed:
+
+> - פתחו את התפריט (☰) והקישו על השם שלכם בראש התפריט (או: הגדרות ← פרופיל)
+>
+> - גללו לתחתית המסך ובחרו "מחיקת חשבון"
+
+English — current:
+
+> - Open the menu (☰) and go to Settings
+>
+> - Scroll to the bottom and select "Delete account"
+
+English — proposed:
+
+> - Open the menu (☰) and tap your name at the top (or Settings → Profile)
+>
+> - Scroll to the bottom and select "Delete account"

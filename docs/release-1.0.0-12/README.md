@@ -23,7 +23,7 @@ published, committed or pushed.
 | 3 | Lawyer approves, client publishes the Privacy and Terms edits in the panel (legal-text-changes.md) | client | **open** |
 | 4 | App Privacy: remove Fitness, the other changes, Publish (app-store-connect.md §2) | Harshit | **open** |
 | 5 | Metadata, screenshots, category, age rating (app-store-connect.md §3) | Harshit | **open** |
-| 6 | Look at build 12 on an iPhone and an Android phone (below) | Harshit | **open** — both iPhones were locked, no Android phone connected |
+| 6 | Look at build 12 on an iPhone and an Android phone (below) | Harshit | iPhone **done** (30 Nov, below); Android **open** |
 | 7 | Upload the IPA (Transporter), pick build 12, review note (§4), submit, reply in Resolution Center | Harshit | after 1–6 |
 | 8 | Rebuild the bundle with Play's SHA-1, upload to production (google-play.md §1) | Harshit | needs the SHA-1 |
 | 9 | Play listing, Data safety, Health apps and Health Connect declarations (google-play.md §2–4) | Harshit | **open** |
@@ -48,6 +48,27 @@ the signatures differ). The APK's permissions match the bundle's.
   link from Notes or Messages; on Android, the same link.
 - The rest works as before: home, businesses, map, news, events, deals, real
   estate, jobs, municipal, messages, Ask.
+
+## On a phone — iPhone 8 Plus, iOS 16.7, 30 Nov
+
+Build 12 (release, development-signed), watched with a screenshot every 3
+seconds and the device log.
+
+- Installed over an older build: no Step Counter in the ☰ menu or in
+  Profile's list; Settings → Access shows Location only; no Motion & Fitness
+  question. The iPhone's own Settings page for the app still showed a
+  **Motion & Fitness** switch — the record iOS keeps from the build installed
+  before, since an update keeps the app's permissions.
+- **Deleted and installed fresh** (as App Review gets it): onboarding, sign-in
+  and browsing put up no Motion & Fitness question; the signed-out ☰ menu has
+  no מד צעדים; the iPhone's Settings page for the app lists only Siri &
+  Search, Notifications and Background App Refresh — **no Motion &
+  Fitness**.
+- The app's log (1,750 lines): nothing about motion, no exception. The
+  motion lines in the device log are iOS's own services (locationd,
+  routined).
+- Not exercised on the phone: opening a step link (`il.co.modiin4u://app/steps`)
+  — the redirect is in the router (`_withoutSteps`).
 
 ## Evidence — iPhone
 
@@ -158,12 +179,25 @@ every check above was a read.
   don't share personal details", with Continue) would close it. Not done:
   it is a new screen and needs approval.
 
-## Other findings (not changed)
+## Other findings
 
+- **The app's own privacy manifest** (`ios/Runner/PrivacyInfo.xcprivacy`) was
+  aligned with what the app itself collects on 30 Nov — Coarse Location and
+  Product Interaction now linked; Emails or Text Messages and Other Data
+  Types added; no Fitness, no Precise Location. It ships in the next IPA
+  (after the App ID change). app-store-connect.md §2 has the SDKs'
+  declarations by installed version and how the label combines them.
+- **The privacy policy describes things the app does not do**
+  (legal-text-changes.md X1–X6): a phone number required (it is optional), a
+  date of birth required and under-16s refused (optional, no age check),
+  notifications by age group and interests (only neighbourhood or topic),
+  account deletion under Settings → Account (it is in Profile), Sign in with
+  Apple (there is none); and it has no English version.
+- **The `delete-account` page** gives the wrong steps in both languages
+  (X7); help text, not legal — proposed steps included.
 - The store descriptions call the app "official" next to the line saying it
   is not (app-store-connect.md §3, google-play.md §2).
 - Play's Data safety says data is not encrypted in transit; it is.
 - `NSPhotoLibraryUsageDescription` mentions only apartment listings; photos
-  are also used for the profile, businesses and reviews.
-- The app's own `PrivacyInfo.xcprivacy` does not list Other Data Types or the
-  diagnostics; the SDKs' manifests do. Optional to align.
+  are also used for the profile, businesses and reviews. Optional to widen
+  in the same rebuild (needs approval: it is text the user sees).
