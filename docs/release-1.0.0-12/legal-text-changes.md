@@ -707,3 +707,153 @@ English — proposed:
 > - Open the menu (☰) and tap your name at the top (or Settings → Profile)
 >
 > - Scroll to the bottom and select "Delete account"
+
+
+---
+
+## Registration and age — the client's decision of 30 Nov
+
+No age check will be added. The texts should describe sign-up as it is: an
+e-mail address and a password; a name and the e-mail required; phone,
+neighbourhood, date of birth, family status and pet optional; no age check —
+the person confirms they are 16 or over. These replace X1, X2 and X4 above
+where they overlap. Proposed wording is a draft for the lawyer; nothing is
+published.
+
+### R1 · Privacy Policy (Hebrew), line 30
+
+Current:
+
+> רשות; נדרש לפתיחת חשבון
+
+Proposed:
+
+> שם ודוא"ל נדרשים לפתיחת חשבון; טלפון – רשות
+
+*What it says:* Data table, row "name, phone, e-mail": today "optional; required to open an account". Sign-up requires the name and e-mail only.
+
+### R2 · Privacy Policy (Hebrew), line 40
+
+Current:
+
+> רשות; נדרש לפתיחת חשבון
+
+Proposed:
+
+> רשות
+
+*What it says:* Data table, row "date of birth": today "optional; required to open an account". It is optional.
+
+### R3 · Privacy Policy (Hebrew), line 151
+
+Current:
+
+> - מה התוצאה של אי-מסירה. למשל, בלי מספר טלפון לא ניתן לפתוח חשבון, ובלי הרשאת מיקום "קרוב אליי" לא יפעל;
+
+Proposed:
+
+> - מה התוצאה של אי-מסירה. למשל, בלי כתובת דוא"ל לא ניתן לפתוח חשבון, ובלי הרשאת מיקום "קרוב אליי" לא יפעל;
+
+*What it says:* Duty to inform, example: "without a phone number you cannot open an account". It is the e-mail address that is required.
+
+### R4 · Privacy Policy (Hebrew), line 199
+
+Current:
+
+> - אימות גיל וזכאות לשימוש בשירות ובפיצ'רים מסוימים;
+
+Proposed: **remove.**
+
+*What it says:* Section 6, uses of the date of birth: "age verification and eligibility for the service". No age is verified.
+
+### R5 · Privacy Policy (Hebrew), line 579
+
+Current:
+
+> גיל מינימום. השימוש בשירות מותר מגיל 16. בעת ההרשמה נבקש תאריך לידה, ולא נאפשר פתיחת חשבון למי שמתחת לגיל זה.
+
+Proposed:
+
+> גיל מינימום. השימוש בשירות מותר מגיל 16. ההרשמה אינה כוללת בדיקת גיל: תאריך הלידה הוא רשות, ובפתיחת החשבון אתם מצהירים שמלאו לכם 16.
+
+*What it says:* Minimum age: "at sign-up we ask for the date of birth and do not allow an account under this age". Proposed: sign-up has no age check; the date of birth is optional; opening an account confirms you are 16 or over.
+
+### R6 · Terms of Use (Hebrew), line 58
+
+Current:
+
+> 3.2. גיל מינימלי. השימוש בשירות מותר מגיל 16.
+
+Proposed:
+
+> 3.2. גיל מינימלי. השימוש בשירות מותר מגיל 16. ההרשמה אינה כוללת בדיקת גיל; בהרשמה אתם מצהירים שמלאו לכם 16.
+
+*What it says:* 3.2 Minimum age: adds that sign-up has no age check and that registering confirms you are 16 or over.
+
+### R7 · Terms of Use (Hebrew), line 70
+
+Current:
+
+> 4.1. ההרשמה נעשית באמצעות דוא"ל. יש למסור פרטים נכונים ולעדכן אותם.
+
+Proposed:
+
+> 4.1. ההרשמה נעשית באמצעות כתובת דוא"ל וסיסמה. שם ודוא"ל הם חובה; טלפון, שכונה, תאריך לידה ומצב משפחתי הם רשות. יש למסור פרטים נכונים ולעדכן אותם.
+
+*What it says:* 4.1 Registration "is by e-mail" — accurate; proposed: says which details are required (name, e-mail) and which optional. Optional addition.
+
+### R8 · Terms of Use (English), line 43
+
+Current:
+
+> 3.2. **Minimum Age**: The Service is permitted from age **16**.
+
+Proposed:
+
+> 3.2. **Minimum Age**: The Service is permitted from age **16**. Registration does not include an age check; by registering you confirm that you are at least 16.
+
+*What it says:* 3.2 Minimum age — as R6.
+
+### R9 · Terms of Use (English), line 51
+
+Current:
+
+> 4.1. Registration is available via mobile phone number, email, Google, or Apple ID. You must provide accurate and updated information.
+
+Proposed:
+
+> 4.1. Registration is by email address and password. A name and an email address are required; phone, neighbourhood, date of birth and family status are optional. You must provide accurate and updated information.
+
+*What it says:* 4.1 — today it offers registration by phone number, Google or Apple ID, none of which the app has.
+
+### R10 · Terms of Use (English), line 55
+
+Current:
+
+> 4.5. **Account Deletion**: You can permanently delete your account and associated personal data at any time directly in the mobile app (under **Profile → Settings → Delete Account**) or at **modiin4u.co.il/delete-account**.
+
+Proposed:
+
+> 4.5. **Account Deletion**: You can permanently delete your account and associated personal data at any time directly in the mobile app (menu ☰ → **Profile** → **Delete Account**, at the bottom) or at **modiin4u.co.il/delete-account**.
+
+*What it says:* 4.5 Account deletion — the path in the app is ☰ → Profile → the bottom of the page.
+
+### Neighbourhood promotions — for the lawyer before the first one is sent
+
+The client plans promotional notifications to a neighbourhood. Three
+passages bear on it, and the app does not yet do what they promise:
+
+- Terms (Hebrew) 18.2 and (English) 18.2, and the Privacy Policy: messages
+  with advertising go only to people who gave **separate, explicit consent**
+  (Communications Law, section 30A). The app has no separate marketing
+  consent: a neighbourhood campaign reaches everyone whose "Neighbourhood
+  updates" switch is on, and that switch is on by default.
+- Terms (Hebrew) 11.5 and 18.3, Privacy Policy section 9: targeted
+  advertising **excludes minors** and uses **age groups**. Sign-up has no
+  age check and the date of birth is optional, so the app cannot tell who is
+  under 18; and it has no age-group targeting.
+
+Either the texts change, or the app gains a separate opt-in for promotional
+notifications (off by default) before neighbourhood promotions are sent —
+an app change, for the client to decide. This does not block the App Store
+submission.

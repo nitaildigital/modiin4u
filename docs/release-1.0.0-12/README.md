@@ -20,14 +20,14 @@ published, committed or pushed.
 |---|---|---|---|
 | 1 | Untick HealthKit on App ID `il.co.modiin4u.modiin4u` (app-store-connect.md §1) | account holder | **open** — the profile in today's IPA still has it |
 | 2 | Rebuild the IPA (`tool/build_ios.sh`); check its profile has no `healthkit` | Harshit | after 1 |
-| 3 | Lawyer approves, client publishes the Privacy and Terms edits in the panel (legal-text-changes.md) | client | **open** |
+| 3 | Lawyer approves, client publishes the Privacy and Terms edits in the panel (legal-text-changes.md: P/T/E step passages, R1–R10 registration and age, X3–X7) | client | **open** — drafts ready |
 | 4 | App Privacy: remove Fitness, the other changes, Publish (app-store-connect.md §2) | Harshit | **open** |
 | 5 | Metadata, screenshots, category, age rating (app-store-connect.md §3) | Harshit | **open** |
 | 6 | Look at build 12 on an iPhone and an Android phone (below) | Harshit | iPhone **done** (30 Nov, below); Android **open** |
 | 7 | Upload the IPA (Transporter), pick build 12, review note (§4), submit, reply in Resolution Center | Harshit | after 1–6 |
 | 8 | Rebuild the bundle with Play's SHA-1, upload to production (google-play.md §1) | Harshit | needs the SHA-1 |
 | 9 | Play listing, Data safety, Health apps and Health Connect declarations (google-play.md §2–4) | Harshit | **open** |
-| 10 | Decide what happens to the stored step data (below) | client | **open** |
+| 10 | Stored step data (below) | client | **done** 30 Nov — 123 daily counts deleted (approved); the walking group kept |
 | 11 | After Play rollout: `min_build_android` = 12 in the panel, if the client wants | client | later |
 | 12 | Commit (proposed in the summary to Harshit) | Harshit | not done |
 
@@ -123,31 +123,36 @@ Places key — rebuild before upload, google-play.md §1).
   panel's challenge and group screens, the website's `/steps` and `/join/`
   pages, migration 00088.
 
-## Step data already stored (read-only check, 30 Nov)
+## Step data — deleted 30 Nov (client's decision)
 
-| Table | Rows |
-|---|---|
-| `daily_steps` | 123, from 4 accounts: Apple's review account, 2 test accounts, 1 resident; dated 9 Sep – 26 Nov 2026 |
-| `step_groups` / `step_group_members` | 1 / 1 |
-| `challenges`, `challenge_participants`, `challenge_steps` | 0, 0, 0 |
-| `profiles.health_enabled = true` | 2 |
+Nitai decided (30 Nov) to delete the historical step data. Before deleting,
+the affected tables were listed and exported:
 
-- **Nothing deletes old step data.** The privacy policy promises daily
-  counts are deleted after 90 days (period summaries kept); no scheduled job
-  does it. Today no row is older than 90 days; the oldest crosses on
-  **8 Dec 2026**. From then the stored data outlives what the policy says,
-  unless the policy changes (legal-text-changes.md P9) or a job is added.
-- Deleting an account deletes its step data (`on delete cascade` on every
-  step table).
-- **New data still arrives from old installs:** Android 1.0.0 (11) on Play
-  (and any TestFlight build) keeps uploading until it is updated
-  (google-play.md §5).
-- For App Privacy and Data safety, stored data is not "collected" by build
-  12; the labels describe what the app collects. The privacy policy is where
-  the stored data has to be described honestly.
-- Nothing was deleted. Options for the client: keep it until the counter
-  returns; delete after 90 days as promised (a scheduled job, on approval);
-  delete now (on approval).
+| Table | Rows | Dependencies |
+|---|---|---|
+| `daily_steps` | 123, from 4 accounts (Apple's review account 30, a resident 71, two test accounts 21 and 1), 9 Sep – 26 Nov | none: no trigger, no view, no table refers to it |
+| `step_groups` / `step_group_members` | 1 group ("קוצבות", made by that resident) / its 1 member | members cascade from the group |
+| `challenges`, `challenge_participants`, `challenge_steps` | 0 | — |
+| `profiles.health_enabled = true` | 2 (the hidden Fitness data switch) | a profile column, left as it is |
+| push campaigns, automations, admin alerts linking to the step pages | 0 | — |
+
+**Backup** (personal data — kept outside the repo, private):
+`~/Documents/modiin4u-backups/2026-11-30-step-data/` — JSON of every row,
+`restore.sql` (127 statements, each checked with EXPLAIN), and a README with
+what happened.
+
+**What happened.** A run meant as a read-only dry run of the deletion script
+was not read-only (the database connection ignores the read-only setting it
+was given) and deleted the 123 daily counts and the walking group with its
+member. Harshit decided: keep the 123 counts deleted, as Nitai approved, and
+restore the group. The group and its member were restored from the backup in
+one transaction and checked equal to it; nothing else changed (22 profiles,
+2 Fitness switches, no challenge data). Read-only checks now open a
+`READ ONLY` transaction and confirm it first.
+
+**Now:** `daily_steps` 0 rows; the walking group and its member as they
+were. Build 12 writes no step data; Android build 11 can still add rows
+until it is updated (google-play.md §5).
 
 **Migration 00088:** its table (`challenge_steps`) and functions
 (`record_challenge_steps`, `end_challenge_now`) are already in the database,
