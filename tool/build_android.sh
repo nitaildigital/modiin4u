@@ -12,8 +12,9 @@
 #   tool/build_android.sh --release    # release APK
 #   tool/build_android.sh --aab        # release App Bundle, for Google Play
 #
-# For Play, set ANDROID_CERT_SHA1 to the *app signing* key's SHA-1 from Play
-# Console (Setup → App signing): Play re-signs the bundle with that key, and
+# For Play, set ANDROID_CERT_SHA1 (in .env.local, or in the environment, which
+# wins) to the *app signing* key's SHA-1 from Play Console (Setup → App
+# signing, classical key): Play re-signs the bundle with that key, and
 # it is the certificate Google sees on the Places requests. The same SHA-1
 # must be on the Android Places key in Google Cloud. The upload key
 # (android/key.properties) only signs what is sent to Play.
@@ -40,6 +41,13 @@ KIND=apk
 [ "${1:-}" = "--aab" ] && { MODE=release; KIND=appbundle; }
 
 CERT="${ANDROID_CERT_SHA1:-}"
+# For Play it may also be kept in .env.local, so a bundle is not built with
+# the debug certificate for want of typing it. Only for the bundle: the other
+# builds are installed as they are signed here.
+if [ -z "$CERT" ] && [ "$KIND" = appbundle ]; then
+  CERT="$(get ANDROID_CERT_SHA1)"
+  [ -n "$CERT" ] || echo "ANDROID_CERT_SHA1 is not set: this bundle gets the debug certificate" >&2
+fi
 if [ -z "$CERT" ]; then
   CERT=$(keytool -list -v -keystore "$HOME/.android/debug.keystore" \
     -alias androiddebugkey -storepass android -keypass android 2>/dev/null \
