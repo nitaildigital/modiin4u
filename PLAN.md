@@ -6323,6 +6323,15 @@ as possible.
   and Terms passages for the client's lawyer. Still open there: HealthKit
   is on the App ID (the IPA's profile carries it), the legal texts, the
   store forms, Play's signing SHA-1 for the bundle, and a look on phones.
+- **The app's privacy manifest, aligned with the App Privacy label:**
+  `PrivacyInfo.xcprivacy` declares only what the app's own code collects —
+  Coarse Location (the chosen neighbourhood, not the phone's position) and
+  Product Interaction (favourites, likes) now linked; Emails or Text
+  Messages (Messages) and Other Data Types (date of birth, family status,
+  pet, interests) added. The SDKs declare their own (GoogleMaps 9.4.0,
+  google_maps_flutter_ios 2.17.4, Firebase 12.19.0). Checked on an iPhone 8
+  Plus the same day: a fresh install of build 12 never asks for Motion &
+  Fitness, and iOS lists no Motion & Fitness for the app.
 - Untouched: the step screens and their code, the panel's challenges and
   groups, the website's `/steps` and `/join/` pages, and the step data
   already in the database.
