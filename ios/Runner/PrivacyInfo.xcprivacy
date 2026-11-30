@@ -67,7 +67,8 @@
 		</dict>
 		<!-- Coarse Location – the neighbourhood the person chooses (profile and
 		     push device) and a job profile's own location text; it picks local
-		     content and neighbourhood notifications. Not the phone's position:
+		     content and neighbourhood notifications, promotional ones included
+		     (the client, 30 Nov). Not the phone's position:
 		     that is used on the phone only, to sort by distance, and never sent
 		     (no Precise Location). Linked: it is saved with the account. -->
 		<dict>
@@ -81,6 +82,7 @@
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 				<string>NSPrivacyCollectedDataTypePurposeProductPersonalization</string>
+				<string>NSPrivacyCollectedDataTypePurposeDeveloperAdvertising</string>
 			</array>
 		</dict>
 		<!-- Fitness – daily step counts (daily_steps), for challenges, groups
@@ -140,7 +142,8 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
-		<!-- Device ID – the push token, to send notifications (linked when signed in) -->
+		<!-- Device ID – the push token, to send notifications, promotional ones
+		     included (linked when signed in) -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>
@@ -151,6 +154,7 @@
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeDeveloperAdvertising</string>
 			</array>
 		</dict>
 		<!-- Product interaction – favourites and likes, saved with the account

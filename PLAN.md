@@ -6332,6 +6332,20 @@ as possible.
   google_maps_flutter_ios 2.17.4, Firebase 12.19.0). Checked on an iPhone 8
   Plus the same day: a fresh install of build 12 never asks for Motion &
   Fitness, and iOS lists no Motion & Fitness for the app.
+- **The client's decisions, 30 Nov:** delete the historical step data; no
+  age check at sign-up (the texts are to say so — legal-text-changes.md
+  R1–R10); promotional notifications will go to neighbourhoods (Developer's
+  Advertising or Marketing for Coarse Location and Device ID, in the label
+  and `PrivacyInfo.xcprivacy`).
+- **The step data:** 123 `daily_steps` rows from 4 accounts, exported first
+  (`~/Documents/modiin4u-backups/2026-11-30-step-data/`, outside the repo).
+  A run meant as a read-only dry run of the deletion script deleted them —
+  and the one walking group with its member — because the database
+  connection ignores `PGOPTIONS` (`default_transaction_read_only`). Harshit
+  kept the 123 rows deleted, as approved, and had the group restored from
+  the backup; it was, checked equal to it, nothing else changed. Read-only
+  work on the database opens `begin transaction read only` and checks it;
+  a write script is never "dry-run" against it.
 - Untouched: the step screens and their code, the panel's challenges and
   groups, the website's `/steps` and `/join/` pages, and the step data
   already in the database.
