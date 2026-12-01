@@ -6418,6 +6418,38 @@ the phones again, and App Review sees it along with the step-counter fix.
   totals and category counts matched the website's for eight words. Not yet on
   real phones.
 
+### Category descriptions, 404 for switched-off categories, panel SEO titles — 1 Dec (website)
+
+The client asked for each category page's description (an introduction and
+the common questions, kept in `categories.description`) to be shown to
+readers and to Google, and — after our review — dropped the separate FAQ
+field: the questions are already in the descriptions as h2/h3 and
+paragraphs. Google no longer shows FAQ results in Search (7 May 2026), so no
+FAQPage markup was added either.
+
+- **The description** shows under the H1, above the filters and the grid,
+  styled as an article's text. Closed, its first paragraph, three lines at
+  most, then "קרא עוד"; the whole text is in the HTML as sent. Only these tags
+  reach the page — p, h2, h3, ul, ol, li, a, strong, em, br — each written anew
+  with no attribute but a link's address, which must be on the site, a web
+  page, mailto: or tel: (`site/src/lib/safe-html.ts`). Shown only on a
+  category's own page (`categoryPath`), so the nine old professionals
+  addresses that list Services do not repeat its text; only in Hebrew, until
+  the panel has an English description (the client's choice).
+- **A switched-off category answers 404** rather than the directory, unless a
+  redirect in the panel sends it elsewhere (the middleware checks those
+  first; a new one takes up to the five minutes the list is held, which the
+  client accepted). WordPress addresses the panel never had a category for
+  (הטבות, חוגים) still show the directory. The same for the professionals
+  pages whose category is switched off.
+- **The panel's SEO title and description** now lead on the old addresses
+  too — בריאות, ספורט-וכושר, רכב, the seven old professionals categories and
+  /professionals/ (the client: the panel is the single source of truth);
+  WordPress's where the panel field is empty. Their H1 stays WordPress's. The
+  nine professionals addresses that list Services keep WordPress's titles, or
+  ten pages would share one. `tool/check_seo_parity.py` now reports these
+  titles as different from the WordPress snapshot; that is intended.
+
 ## 9. How the data layer is built
 
 The pattern established in A1. Everything else follows it.

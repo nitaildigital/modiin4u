@@ -43,6 +43,14 @@ export async function businessCategoryBySlug(slug: string): Promise<BizCategory 
   return (await businessCategories()).find((c) => c.slug === slug) ?? null;
 }
 
+/** The business categories the panel has switched off, by slug. Their pages
+ *  answer 404 rather than the directory (the client, 1 Dec); a redirect added
+ *  in the panel, which the middleware checks first, sends one elsewhere. */
+export const switchedOffCategorySlugs = cache(async (): Promise<Set<string>> => {
+  const { data } = await db.from('categories').select('slug').eq('scope', 'business').eq('is_active', false);
+  return new Set(((data ?? []) as { slug: string }[]).map((c) => c.slug));
+});
+
 /** Every business-to-category link (fetchCategoryLinks): one read for the
  *  whole directory rather than one per list, a thousand at a time (the
  *  API's page size, as home.ts reads them) — a single read stops at a

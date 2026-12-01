@@ -4,6 +4,9 @@ import { ArrowLeft, ArrowLeft2, ArrowRight, ArrowRight2 } from 'iconsax-react';
 import { getLang, tr } from '@/lib/i18n';
 import { breadcrumb, h1For, href, SITE_NAME } from '@/lib/seo';
 import { SITE_URL } from '@/lib/config';
+import { categoryPath } from '@/lib/routes';
+import { safeCategoryHtml } from '@/lib/safe-html';
+import { ReadMore } from '@/components/ui/ReadMore';
 import {
   businessCategories, businessesInCategory, catName, categoriesByBusiness, primaryCategories, type BizCategory,
 } from '@/lib/data/businesses';
@@ -17,8 +20,13 @@ import { searchFields } from '@/lib/search-text';
  *  the directory, the name, the count and filters, the cards four a row — and
  *  business_list_screen.dart on a phone. The category's own businesses and
  *  its sub-categories'. [path] is the address being served, for its H1 and
- *  breadcrumb; [category] null lists nothing, as a category the panel has
- *  switched off does. */
+ *  breadcrumb; [category] null lists nothing.
+ *
+ *  Under the heading, the category's description from the panel (the client,
+ *  1 Dec): an introduction and the common questions, for readers and for
+ *  Google. Only on the category's own page — the nine old professionals
+ *  addresses that list the Services category would otherwise all carry the
+ *  same text — and only in Hebrew, until the panel has an English one. */
 export async function CategoryPage({ path, category }: { path: string; category: BizCategory | null }) {
   const lang = await getLang();
   const t = tr(lang);
@@ -51,6 +59,9 @@ export async function CategoryPage({ path, category }: { path: string; category:
   const food = !!category && (category.slug === 'restaurants' || category.slug === 'cafe-bakery'
     || cats.some((c) => c.id === category.parent_id && c.slug === 'restaurants'));
 
+  const intro = category && lang === 'he' && categoryPath(category.slug) === path
+    ? safeCategoryHtml(category.description) : '';
+
   const back = t('כל העסקים', 'All Businesses');
   const Arrow = lang === 'he' ? ArrowRight : ArrowLeft;
   const Chevron = lang === 'he' ? ArrowRight2 : ArrowLeft2;
@@ -72,6 +83,11 @@ export async function CategoryPage({ path, category }: { path: string; category:
         </Link>
         <h1 className="truncate px-14 text-base font-semibold text-black desk:px-0 desk:font-nunito desk:text-[28px] desk:leading-[34px] desk:text-midblue">{title}</h1>
       </div>
+      {intro && (
+        <ReadMore more="קרא עוד" less="הצג פחות" className="mb-4 mt-3 desk:mb-2 desk:mt-4 desk:max-w-[880px]">
+          <div className="prose-site" dangerouslySetInnerHTML={{ __html: intro }} />
+        </ReadMore>
+      )}
       <Suspense>
         <BusinessList items={items} lang={lang} title={name || title} cuisines={cuisines} food={food} />
       </Suspense>
