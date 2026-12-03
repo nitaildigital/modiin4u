@@ -459,7 +459,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                               Text(mTr(context, 'Closed', 'סגור'), style: mText(14, color: mKitRed))
                             else
                               Text(
-                                open.map((h) => '${h.openTime} – ${h.closeTime}').join(', '),
+                                open.map((h) => '${h.openTime} – ${h.closeLabel}').join(', '),
                                 textDirection: TextDirection.ltr,
                                 style: mText(14, color: const Color(0xFF3D3D3D)),
                               ),

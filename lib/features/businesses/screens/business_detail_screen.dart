@@ -1527,7 +1527,7 @@ class _BusinessDetailContentState
           dayNames[day]!,
           byDay[day] == null || byDay[day]!.isClosed
               ? l.closed
-              : '${byDay[day]!.openTime} - ${byDay[day]!.closeTime}',
+              : '${byDay[day]!.openTime} - ${byDay[day]!.closeLabel}',
           byDay[day] == null || byDay[day]!.isClosed,
         ),
     ];

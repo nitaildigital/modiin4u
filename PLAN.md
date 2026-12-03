@@ -6508,3 +6508,19 @@ adb exec-out screencap -p > shot.png
 
 Read the runtime log for exceptions — a `RenderFlex overflowed` only ever shows
 up there, never in static analysis.
+
+## "Open now" was stale on the website (3 Dec)
+
+A report: Domino's showed "סגור עכשיו" on Thursday at 13:37 with hours
+12:00–24:00. The comparison already treated a closing time before the opening
+one as the next day's. The status was worked out on the server, and nginx
+serves a cached copy of the page, stale while it fetches a new one, so a page
+nobody had opened for hours showed the status of that earlier hour.
+
+- The site now works the status out in the browser (`OpenStatus.tsx`) and
+  again every minute; the server's HTML carries none.
+- Site and app: after midnight the previous day's opening is what holds
+  (before, today's row was read), and "Closes" names the opening now in.
+- A midnight closing time prints as "24:00" (English desktop: "12:00 AM").
+  What is stored, and the structured data, are unchanged.
+- The app still reads the phone's own clock, not Israel's.

@@ -9,6 +9,9 @@ class BusinessHours {
 
   bool get isClosed => openTime == null || closeTime == null;
 
+  /// The closing time as printed: midnight ends the day, so "24:00".
+  String? get closeLabel => closeTime == '00:00' ? '24:00' : closeTime;
+
   static String? _hhmm(String? raw) {
     if (raw == null || raw.isEmpty) return null;
     final parts = raw.split(':');
@@ -241,28 +244,31 @@ class Business {
     BusinessStatus.rejected => 'נדחה',
   };
 
-  bool get isOpenNow {
-    final now = DateTime.now();
-    final todayHours = hours.where((h) => h.dayOfWeek == now.weekday).toList();
-    if (todayHours.isEmpty) return false;
+  bool get isOpenNow => openRangeAt(DateTime.now()) != null;
 
-    for (final h in todayHours) {
-      if (h.isClosed) continue;
-      final openParts = h.openTime!.split(':');
-      final closeParts = h.closeTime!.split(':');
-      final openMinutes =
-          int.parse(openParts[0]) * 60 + int.parse(openParts[1]);
-      final closeMinutes =
-          int.parse(closeParts[0]) * 60 + int.parse(closeParts[1]);
-      final nowMinutes = now.hour * 60 + now.minute;
-
-      if (closeMinutes > openMinutes) {
-        if (nowMinutes >= openMinutes && nowMinutes < closeMinutes) return true;
-      } else {
-        if (nowMinutes >= openMinutes || nowMinutes < closeMinutes) return true;
-      }
+  /// The opening [now] falls in, or null when closed. A closing time at or
+  /// before the opening one is the next day's, so after midnight it is
+  /// yesterday's row that still holds.
+  BusinessHours? openRangeAt(DateTime now) {
+    int minutes(String time) {
+      final parts = time.split(':');
+      return int.parse(parts[0]) * 60 + int.parse(parts[1]);
     }
-    return false;
+
+    final yesterday = now.weekday == DateTime.monday
+        ? DateTime.sunday
+        : now.weekday - 1;
+    for (final h in hours) {
+      if (h.isClosed) continue;
+      if (h.dayOfWeek != now.weekday && h.dayOfWeek != yesterday) continue;
+      final open = minutes(h.openTime!);
+      var close = minutes(h.closeTime!);
+      if (close <= open) close += 24 * 60;
+      var at = now.hour * 60 + now.minute;
+      if (h.dayOfWeek != now.weekday) at += 24 * 60;
+      if (at >= open && at < close) return h;
+    }
+    return null;
   }
 
   /// Maps a row of the live `businesses` table.

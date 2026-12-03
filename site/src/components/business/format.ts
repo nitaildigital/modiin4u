@@ -86,15 +86,19 @@ function israelNow(): { day: number; minutes: number } {
   return { day, minutes: h * 60 + m };
 }
 
-/** Whether it is open now, and when today's opening closes (Business.isOpenNow). */
-export function openNow(hours: Hours[]): { open: boolean; closes: string | null } {
-  const now = israelNow();
-  const today = hours.filter((h) => h.day === now.day && h.open && h.close);
+/** Whether it is open at [now], and when that opening closes
+ *  (Business.openRangeAt). A closing time at or before the opening one is the
+ *  next day's, so after midnight it is yesterday's row that still holds. */
+export function openNow(hours: Hours[], now = israelNow()): { open: boolean; closes: string | null } {
   const mins = (s: string) => { const [a, b] = s.split(':'); return Number(a) * 60 + Number(b); };
-  for (const h of today) {
-    const o = mins(h.open!), c = mins(h.close!);
-    const inside = c > o ? now.minutes >= o && now.minutes < c : now.minutes >= o || now.minutes < c;
-    if (inside) return { open: true, closes: today[0].close };
+  const yesterday = now.day === 1 ? 7 : now.day - 1;
+  for (const h of hours) {
+    if (!h.open || !h.close || (h.day !== now.day && h.day !== yesterday)) continue;
+    const o = mins(h.open);
+    let c = mins(h.close);
+    if (c <= o) c += 24 * 60;
+    const at = h.day === now.day ? now.minutes : now.minutes + 24 * 60;
+    if (at >= o && at < c) return { open: true, closes: h.close };
   }
   return { open: false, closes: null };
 }
@@ -103,8 +107,13 @@ export function openNow(hours: Hours[]): { open: boolean; closes: string | null 
 export function clock(time: string, lang: Lang): string {
   if (lang === 'he') return time;
   const [hs, m = '00'] = time.split(':');
-  const h = Number(hs) || 0;
+  const h = (Number(hs) || 0) % 24;
   return `${h % 12 === 0 ? 12 : h % 12}:${m} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
+/** A closing time as printed: midnight ends the day, so "24:00", not "00:00". */
+export function closing(time: string): string {
+  return time === '00:00' ? '24:00' : time;
 }
 
 /** "₪32" for whole shekels, "₪32.50" otherwise; null for no fixed price. */

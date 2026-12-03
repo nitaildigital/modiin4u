@@ -305,11 +305,11 @@ class _WebBusinessDetailContentState extends ConsumerState<WebBusinessDetailCont
     );
   }
 
-  /// "Open now · Closes 22:00 · See all hours", from today's row.
+  /// "Open now · Closes 22:00 · See all hours", from the opening now in.
   Widget _buildOpenLine() {
-    final today = b.hours.where((h) => h.dayOfWeek == DateTime.now().weekday && !h.isClosed).toList();
-    final open = b.isOpenNow;
-    final closes = open && today.isNotEmpty ? today.first.closeTime : null;
+    final range = b.openRangeAt(DateTime.now());
+    final open = range != null;
+    final closes = range?.closeLabel;
 
     return Row(
       children: [
@@ -347,7 +347,7 @@ class _WebBusinessDetailContentState extends ConsumerState<WebBusinessDetailCont
   String _time(String hhmm) {
     if (_isHebrew) return hhmm;
     final parts = hhmm.split(':');
-    final h = int.tryParse(parts[0]) ?? 0;
+    final h = (int.tryParse(parts[0]) ?? 0) % 24;
     final m = parts.length > 1 ? parts[1] : '00';
     final suffix = h >= 12 ? 'PM' : 'AM';
     final h12 = h % 12 == 0 ? 12 : h % 12;
@@ -786,7 +786,7 @@ class _WebBusinessDetailContentState extends ConsumerState<WebBusinessDetailCont
                               Text(_t('Close', 'סגור'), style: _inter(14, weight: FontWeight.w500, color: _kClosed))
                             else
                               Text(
-                                open.map((h) => '${_time(h.openTime!)} - ${_time(h.closeTime!)}').join(', '),
+                                open.map((h) => '${_time(h.openTime!)} - ${_time(h.closeLabel!)}').join(', '),
                                 style: _inter(14, weight: FontWeight.w500, color: _kBody),
                               ),
                           ],

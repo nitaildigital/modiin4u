@@ -15,10 +15,11 @@ import { DesktopReviews, PhoneReviews, ReviewAvatar, ReviewPhotos, type ReviewVi
 import { AppAction, GetAppProvider } from '@/components/engage/GetApp';
 import { storeLinks } from '@/lib/data/steps';
 import { GoogleHours } from './GoogleHours';
+import { HeroOpenStatus, PhoneOpenStatus } from './OpenStatus';
 import { BusinessMap } from './BusinessMap';
 import { ShareMark, WhatsAppMark, DirectionMark } from './icons';
 import {
-  clock, dirOf, highlights, hoursOf, initials, kosherLabel, openNow, price, reviewDate, shownUrl, sized, webLink,
+  clock, dirOf, highlights, hoursOf, initials, kosherLabel, closing, price, reviewDate, shownUrl, sized, webLink,
   type Hours,
 } from './format';
 
@@ -249,7 +250,6 @@ function Hero({ v }: { v: View }) {
   const facts = [v.kind, kosher ? t('כשר', 'Kosher') : null].filter(Boolean).join(' · ');
   const cover = v.cover ?? v.photos[0] ?? null;
   const count = b.review_count ?? 0;
-  const now = v.hours.length ? openNow(v.hours) : null;
   return (
     <section className="relative h-[550px] overflow-hidden bg-gradient-to-r from-[#0058B5] to-[#010A36]">
       {cover && <CoverPhoto src={sized(cover, 1440)} alt={v.name} side={he ? 'left' : 'right'} />}
@@ -274,17 +274,7 @@ function Hero({ v }: { v: View }) {
               </AppAction>
             </div>
             <div className="mt-8" />
-            {now && (
-              <p className="mb-4 flex items-center gap-2 text-sm font-medium">
-                {now.open
-                  ? <><img src="/web/business/clock_open.svg" alt="" width={16} height={16} /><span className="text-[#00BA00]">{t('פתוח עכשיו', 'Open now')}</span></>
-                  : <><Clock size={16} color="#F21C1C" /><span className="text-[#F21C1C]">{t('סגור עכשיו', 'Closed now')}</span></>}
-                <span className="ms-1 text-white">
-                  {now.closes && `${t('נסגר ב-', 'Closes')} ${clock(now.closes, v.lang)} · `}
-                  <a href="#hours" className="underline">{t('כל שעות הפעילות', 'See all hours')}</a>
-                </span>
-              </p>
-            )}
+            {v.hours.length > 0 && <HeroOpenStatus hours={v.hours} lang={v.lang} />}
             {b.address && (
               <p className="flex items-center gap-2 text-sm font-medium text-white">
                 <img src="/web/business/pin.svg" alt="" width={12} height={16} className="mx-0.5" />
@@ -393,7 +383,7 @@ function LocationCard({ v }: { v: View }) {
                 <span>{DAYS[d][he ? 0 : 1]}</span>
                 {open.length === 0
                   ? <span className="text-[#F21C1C]">{t('סגור', 'Close')}</span>
-                  : <span dir="ltr">{open.map((h) => `${clock(h.open!, v.lang)} - ${clock(h.close!, v.lang)}`).join(', ')}</span>}
+                  : <span dir="ltr">{open.map((h) => `${clock(h.open!, v.lang)} - ${clock(closing(h.close!), v.lang)}`).join(', ')}</span>}
               </li>
             );
           })}
@@ -530,7 +520,6 @@ function Phone({ v }: { v: View }) {
   const { b, t, he } = v;
   const kosher = kosherLabel(b.kosher_level);
   const count = b.review_count ?? 0;
-  const now = v.hours.length ? openNow(v.hours) : null;
   const neighborhood = b.neighborhoods ? localName(b.neighborhoods.name, b.neighborhoods.name_en, v.lang) : '';
   const place = [b.address ?? '', neighborhood].filter(Boolean).join(', ');
   // Google Maps, as on the desktop (the client's choice of maps); no button
@@ -585,12 +574,7 @@ function Phone({ v }: { v: View }) {
         {count === 0 ? <span className="text-[#6D6D6D]">{t('אין דירוג עדיין', 'Not rated yet')}</span> : (
           <><Star1 size={16} color="#FFC107" variant="Bold" /><span className="ms-1.5 font-medium text-black">{(b.rating ?? 0).toFixed(1)}</span><span className="ms-1 text-[#6D6D6D]">({count})</span></>
         )}
-        {now && (
-          <span className="ms-4 flex items-center gap-2 font-medium" style={{ color: now.open ? '#00BA00' : '#E74C3C' }}>
-            <span className="flex size-4 items-center justify-center rounded-full text-[10px] leading-none text-white" style={{ background: now.open ? '#00BA00' : '#E74C3C' }}>{now.open ? '✓' : '✕'}</span>
-            {now.open ? t('פתוח עכשיו', 'Open now') : t('סגור', 'Closed')}
-          </span>
-        )}
+        {v.hours.length > 0 && <PhoneOpenStatus hours={v.hours} lang={v.lang} />}
         <span className="flex-1" />
         <AppAction label={t('לייק', 'Like')} className="flex min-h-[44px] items-center gap-1.5 font-medium text-[#6D6D6D]">
           <Like1 size={20} color="#6D6D6D" />{v.likes > 0 && v.likes}
@@ -663,7 +647,7 @@ function PhoneOverview({ v }: { v: View }) {
                 return (
                   <li key={d} className="flex justify-between text-sm font-medium text-[#3D3D3D]">
                     <span>{days[d][he ? 0 : 1]}</span>
-                    <span dir="ltr" className={closed ? 'text-[#F21C1C]' : ''}>{closed ? t('סגור', 'Closed') : `${h!.open} - ${h!.close}`}</span>
+                    <span dir="ltr" className={closed ? 'text-[#F21C1C]' : ''}>{closed ? t('סגור', 'Closed') : `${h!.open} - ${closing(h!.close!)}`}</span>
                   </li>
                 );
               })}
