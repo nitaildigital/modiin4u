@@ -2248,7 +2248,7 @@ abstract class L {
   /// No description provided for @svcHealth.
   ///
   /// In he, this message translates to:
-  /// **'בריאות'**
+  /// **'מרפאות\nובתי מרקחת'**
   String get svcHealth;
 
   /// No description provided for @svcEducation.

@@ -1145,7 +1145,7 @@ class LHe extends L {
   String get svcInstitutions => 'מוסדות\nציבור';
 
   @override
-  String get svcHealth => 'בריאות';
+  String get svcHealth => 'מרפאות\nובתי מרקחת';
 
   @override
   String get svcEducation => 'חינוך';

@@ -1160,7 +1160,7 @@ class LEn extends L {
   String get svcInstitutions => 'Public\nInstitutions';
 
   @override
-  String get svcHealth => 'Health';
+  String get svcHealth => 'Clinics &\nPharmacies';
 
   @override
   String get svcEducation => 'Education';

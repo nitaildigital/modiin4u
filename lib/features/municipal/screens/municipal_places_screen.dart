@@ -36,7 +36,7 @@ class _MunicipalPlacesScreenState extends ConsumerState<MunicipalPlacesScreen>
 
   static String title(L l, MunicipalSection s) => switch (s) {
     MunicipalSection.institutions => l.svcInstitutions.replaceAll('\n', ' '),
-    MunicipalSection.health => l.svcHealth,
+    MunicipalSection.health => l.svcHealth.replaceAll('\n', ' '),
     MunicipalSection.education => l.svcEducation,
     MunicipalSection.transport => l.svcTransport,
     MunicipalSection.emergency => l.svcEmergency,
