@@ -2182,13 +2182,13 @@ abstract class L {
   /// No description provided for @municipal.
   ///
   /// In he, this message translates to:
-  /// **'עירייה'**
+  /// **'עירוני'**
   String get municipal;
 
   /// No description provided for @searchMunicipal.
   ///
   /// In he, this message translates to:
-  /// **'חיפוש שירותי עירייה...'**
+  /// **'חיפוש מידע עירוני...'**
   String get searchMunicipal;
 
   /// No description provided for @quickInfo.
@@ -2200,13 +2200,13 @@ abstract class L {
   /// No description provided for @municipalServices.
   ///
   /// In he, this message translates to:
-  /// **'שירותי עירייה'**
+  /// **'מידע עירוני'**
   String get municipalServices;
 
   /// No description provided for @exploreServices.
   ///
   /// In he, this message translates to:
-  /// **'שירותים ומידע'**
+  /// **'מידע על העיר'**
   String get exploreServices;
 
   /// No description provided for @upcomingShabbat.

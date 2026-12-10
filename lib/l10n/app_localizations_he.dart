@@ -1112,19 +1112,19 @@ class LHe extends L {
   String get stepChallengeSub => 'התחרו מול אחרים וטפסו בדירוג';
 
   @override
-  String get municipal => 'עירייה';
+  String get municipal => 'עירוני';
 
   @override
-  String get searchMunicipal => 'חיפוש שירותי עירייה...';
+  String get searchMunicipal => 'חיפוש מידע עירוני...';
 
   @override
   String get quickInfo => 'מידע מהיר';
 
   @override
-  String get municipalServices => 'שירותי עירייה';
+  String get municipalServices => 'מידע עירוני';
 
   @override
-  String get exploreServices => 'שירותים ומידע';
+  String get exploreServices => 'מידע על העיר';
 
   @override
   String get upcomingShabbat => 'שבת הקרובה';

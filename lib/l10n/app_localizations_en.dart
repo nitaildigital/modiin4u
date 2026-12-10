@@ -1130,16 +1130,16 @@ class LEn extends L {
   String get municipal => 'Municipal';
 
   @override
-  String get searchMunicipal => 'Search municipal services...';
+  String get searchMunicipal => 'Search municipal info...';
 
   @override
   String get quickInfo => 'Quick Info';
 
   @override
-  String get municipalServices => 'Municipal Services';
+  String get municipalServices => 'Municipal Info';
 
   @override
-  String get exploreServices => 'Explore services and information';
+  String get exploreServices => 'Explore information';
 
   @override
   String get upcomingShabbat => 'Upcoming Shabbat';
