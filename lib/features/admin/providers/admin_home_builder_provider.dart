@@ -38,11 +38,13 @@ Map<String, String> get homeBlockTypes => <String, String>{
   'steps_challenge': tr('אתגר צעדים', 'Step challenge'),
   'custom_promo': tr('קידום מותאם', 'Custom promotion'),
   'weather': tr('מזג אוויר', 'Weather'),
+  // 00091: the residents' Facebook group on the site's home page (10 Dec).
+  'community': tr('קבוצת הפייסבוק (עמוד הבית באתר)', 'Facebook group (site home page)'),
 };
 
 /// The kinds of block a screen draws today. The rest are kept and arranged
 /// here but shown nowhere, and the panel says so on the row and in the form.
-const homeBlockTypesShown = {'alert'};
+const homeBlockTypesShown = {'alert', 'community'};
 
 class AdminHomeBuilderNotifier extends AdminTableNotifier {
   AdminHomeBuilderNotifier()

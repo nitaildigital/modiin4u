@@ -21,6 +21,7 @@ final adminAuditProvider =
 /// its search matches them.
 Map<String, String> get auditTableLabels => <String, String>{
   'articles': tr('כתבה', 'Article'),
+  'authors': tr('כותב', 'Author'),
   'businesses': tr('עסק', 'Business'),
   'events': tr('אירוע', 'Event'),
   'offers': tr('הטבה', 'Benefit'),

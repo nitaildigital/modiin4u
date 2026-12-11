@@ -10,9 +10,12 @@ import '../../../core/supabase/supabase_config.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../news/models/article_body.dart';
 import '../providers/admin_articles_provider.dart';
+import '../providers/admin_authors_provider.dart';
+import 'admin_authors_page.dart';
 import '../ui/admin_kit.dart';
 import '../widgets/admin_rich_editor.dart';
 import '../widgets/article_banner_fields.dart';
+import '../widgets/image_size.dart';
 import '../widgets/image_upload_field.dart';
 import '../widgets/admin_load_error.dart';
 import '../widgets/seo_preview.dart';
@@ -95,6 +98,13 @@ class _AdminArticlesScreenState extends ConsumerState<AdminArticlesScreen> {
             null => null,
           },
           actions: [
+            AdminToolbarButton(
+              label: tr('כותבים', 'Authors'),
+              icon: Icons.person_outline,
+              primary: false,
+              onPressed: () => AdminEditorPage.open<void>(context, const AdminAuthorsPage()),
+            ),
+            const SizedBox(width: 8),
             AdminToolbarButton(
               label: tr('באנרים לכל הכתבות', 'Banners for all articles'),
               icon: Icons.view_agenda_outlined,
@@ -245,6 +255,12 @@ class _AdminArticlesScreenState extends ConsumerState<AdminArticlesScreen> {
       case 'edit':
         _showArticleEditor(context, ref, article: article);
       case 'publish':
+        // No story goes live without its main picture (the client, 10 Dec):
+        // Discover shows nothing for a story without one.
+        if (((article['cover_image_url'] as String?) ?? '').trim().isEmpty) {
+          _noImage(context);
+          return;
+        }
         runAdminAction(context, () => notifier.updateStatus(id, 'published'));
       case 'draft':
         runAdminAction(context, () => notifier.updateStatus(id, 'draft'));
@@ -594,6 +610,17 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
   late final TextEditingController _source;
   late final TextEditingController _credit;
 
+  /// Who wrote it (`authors`, 00091); null is the newsroom, the default.
+  String? _authorId;
+
+  /// The main picture's size, measured as it is chosen, for the warning under
+  /// 1200 px and for the site's share tags; null until measured, or when it
+  /// cannot be. [_measuredUrl] is the address it belongs to.
+  Size? _coverSize;
+  String _measuredUrl = '';
+  bool _measuring = false;
+  Timer? _measureTimer;
+
   /// The categories the article was filed under when the editor opened —
   /// null until they have loaded. Saving compares against this and moves only
   /// the links the person added or took away.
@@ -687,8 +714,12 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
 
     _publishedAt = israelFromStored(a?['published_at'] as String? ?? '');
     _banners = ArticleBannerControllers(a?['banners']);
+    _authorId = a?['author_id'] as String?;
 
     _baseline = _collect();
+
+    _coverImageUrl.addListener(_onCoverChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureCover());
 
     if (_isEditing) {
       _loadCategories();
@@ -717,8 +748,37 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
     }
   }
 
+  void _onCoverChanged() {
+    _measureTimer?.cancel();
+    _measureTimer = Timer(const Duration(milliseconds: 500), _measureCover);
+  }
+
+  Future<void> _measureCover() async {
+    if (!mounted) return;
+    final url = _coverImageUrl.text.trim();
+    if (url == _measuredUrl && !_measuring) return;
+    _measuredUrl = url;
+    if (url.isEmpty) {
+      setState(() => _coverSize = null);
+      return;
+    }
+    setState(() {
+      _measuring = true;
+      _coverSize = null;
+    });
+    final size = await measureImage(url);
+    // A newer picture may have been chosen meanwhile: its own measure wins.
+    if (!mounted || _measuredUrl != url) return;
+    setState(() {
+      _coverSize = size;
+      _measuring = false;
+    });
+  }
+
   @override
   void dispose() {
+    _measureTimer?.cancel();
+    _coverImageUrl.removeListener(_onCoverChanged);
     _title.dispose();
     _subtitle.dispose();
     _slug.dispose();
@@ -914,10 +974,16 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
           AdminCard(title: tr('קטגוריות', 'Categories'), child: _buildCategoryPicker()),
           AdminCard(
             title: tr('תמונה ראשית', 'Main image'),
-            child: ImageUploadField(
-              label: tr('תמונת כריכה', 'Cover image'),
-              controller: _coverImageUrl,
-              folder: 'articles/cover',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ImageUploadField(
+                  label: tr('תמונת כריכה', 'Cover image'),
+                  controller: _coverImageUrl,
+                  folder: 'articles/cover',
+                ),
+                _coverNote(k),
+              ],
             ),
           ),
           AdminCard(
@@ -944,12 +1010,21 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
             ),
           ),
           AdminCard(
-            title: tr('מקור וקרדיט', 'Source and credit'),
+            title: tr('כותב, מקור וקרדיט', 'Author, source and credit'),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                _buildAuthorPicker(k),
+                const SizedBox(height: 16),
                 AdminField(label: tr('מקור', 'Source'), controller: _source),
-                // `credit` is the byline the site prints under the title.
-                AdminField(label: tr('קרדיט / כותב', 'Credit / author'), controller: _credit),
+                // `credit` is the picture's credit, which the site prints on
+                // the picture; the byline is the author above (10 Dec).
+                AdminField(
+                  label: tr('קרדיט תמונה', 'Photo credit'),
+                  controller: _credit,
+                  hint: tr('למשל: צילום: שם הצלם', 'e.g. Photo: the photographer'),
+                  helper: tr('מוצג על התמונה באתר. את הכותב בוחרים למעלה.', 'Shown on the picture on the site. The author is chosen above.'),
+                ),
               ],
             ),
           ),
@@ -1018,6 +1093,106 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
 
   /// Several categories, not one: 70 of the articles are filed under two or
   /// three, and a single-choice picker could only ever lose the others.
+  /// Who wrote it. Empty is the newsroom — "מערכת מודיעין בשבילך", the
+  /// default — so an article saved before authors existed stays as it was.
+  /// A hidden author an article already names stays in the list, marked.
+  Widget _buildAuthorPicker(AdminKit k) {
+    final authors = ref.watch(adminAuthorsProvider);
+    final list = authors.valueOrNull ?? const <Map<String, dynamic>>[];
+    final newsroom = list.where((a) => a['is_default'] == true).firstOrNull;
+    final others = [
+      for (final a in list)
+        if (a['is_default'] != true && (a['is_active'] == true || a['id'] == _authorId)) a,
+    ];
+    // An author not in the list (still loading, or the read failed) is kept
+    // as it is rather than shown as the newsroom and saved over.
+    final known = _authorId == null || others.any((a) => a['id'] == _authorId);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(tr('כותב', 'Author'), style: k.label),
+        const SizedBox(height: 6),
+        if (authors.isLoading)
+          const LinearProgressIndicator(minHeight: 2)
+        else if (authors.hasError || !known)
+          Text(
+            tr('לא ניתן לטעון את רשימת הכותבים. הכותב לא ישתנה.', 'Could not load the authors. The author will not change.'),
+            style: k.hint.copyWith(fontSize: 12),
+          )
+        else
+          DropdownButtonFormField<String?>(
+            initialValue: _authorId,
+            decoration: k.input(),
+            style: k.body,
+            isExpanded: true,
+            items: [
+              DropdownMenuItem<String?>(
+                value: null,
+                child: Text('${newsroom?['name'] ?? 'מערכת מודיעין בשבילך'} ${tr('(ברירת מחדל)', '(default)')}'),
+              ),
+              for (final a in others)
+                DropdownMenuItem<String?>(
+                  value: a['id'] as String,
+                  child: Text(a['is_active'] == true ? a['name'] as String : '${a['name']} ${tr('(מוסתר)', '(hidden)')}'),
+                ),
+            ],
+            onChanged: (v) => setState(() => _authorId = v),
+          ),
+        const SizedBox(height: 4),
+        Text(
+          tr('מוצג מתחת לכותרת ומקשר לעמוד הכותב. כותבים מוסיפים בכתבות ← כותבים.', 'Shown under the headline, linking to the author\'s page. Add authors in Articles → Authors.'),
+          style: k.hint.copyWith(fontSize: 12),
+        ),
+      ],
+    );
+  }
+
+  /// Under the main picture: its size once measured, and a warning when it
+  /// is narrower than Discover's 1200 px (the client, 10 Dec).
+  Widget _coverNote(AdminKit k) {
+    if (_coverImageUrl.text.trim().isEmpty) return const SizedBox.shrink();
+    final size = _coverSize;
+    if (_measuring) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(tr('בודק את גודל התמונה…', 'Checking the picture\'s size…'), style: k.hint.copyWith(fontSize: 12)),
+      );
+    }
+    if (size == null) return const SizedBox.shrink();
+    final w = size.width.round(), h = size.height.round();
+    if (w >= discoverMinWidth) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text('$w × $h px', style: k.hint.copyWith(fontSize: 12)),
+      );
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: k.warning.withValues(alpha: 0.08),
+        border: Border.all(color: k.warning.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, size: 18, color: k.warning),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              tr(
+                'התמונה ברוחב $w פיקסלים. Google Discover מציג כתבה בגדול רק עם תמונה ברוחב $discoverMinWidth פיקסלים לפחות — כדאי להעלות תמונה גדולה יותר.',
+                'The picture is $w pixels wide. Google Discover shows a story large only with a picture at least $discoverMinWidth pixels wide — upload a larger one if you can.',
+              ),
+              style: k.body.copyWith(fontSize: 12.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCategoryPicker() {
     final label = Text(
       tr('קטגוריות', 'Categories'),
@@ -1353,6 +1528,7 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
       'excerpt': text(_excerpt),
       'source': text(_source),
       'credit': text(_credit),
+      'author_id': _authorId,
       'cover_image_url': text(_coverImageUrl),
       'status': asDraft ? 'draft' : _status,
       'is_breaking': _isBreaking,
@@ -1381,6 +1557,15 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
 
   Future<void> _save({bool asDraft = false}) async {
     if (!_formKey.currentState!.validate()) return;
+
+    // A story goes live only with its main picture (the client, 10 Dec).
+    // Only when it is being published: the 52 older stories without one
+    // stay editable as they are.
+    final publishing = !asDraft && _status == 'published' && _baseline['status'] != 'published';
+    if (publishing && _coverImageUrl.text.trim().isEmpty) {
+      _noImage(context);
+      return;
+    }
 
     final fields = _collect(asDraft: asDraft);
     if (_publishedAtChanged && _publishedAt != null) {
@@ -1422,6 +1607,11 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
       } else {
         await notifier.createArticle(fields, categoryIds: _categoryIds);
       }
+      // The picture's size, for the site's share tags and feed.
+      final size = _coverSize;
+      if (size != null && _measuredUrl.isNotEmpty && _measuredUrl == _coverImageUrl.text.trim()) {
+        await recordImageSize(_measuredUrl, size);
+      }
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
@@ -1436,6 +1626,20 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
       if (mounted) setState(() => _saving = false);
     }
   }
+}
+
+/// Publishing is refused without a main picture (the client, 10 Dec), and
+/// said so plainly.
+void _noImage(BuildContext context) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(tr(
+        'אי אפשר לפרסם כתבה בלי תמונה ראשית. הוסיפו תמונה ב"תמונה ראשית" ושמרו.',
+        'An article cannot be published without a main image. Add one under "Main image" and save.',
+      )),
+      backgroundColor: AppColors.error,
+    ),
+  );
 }
 
 // ─── Default banners ───

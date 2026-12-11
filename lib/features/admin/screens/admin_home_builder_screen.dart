@@ -356,6 +356,7 @@ class _AdminHomeBuilderScreenState
     'steps_challenge' => Icons.directions_walk,
     'custom_promo' => Icons.star_outline,
     'weather' => Icons.wb_sunny_outlined,
+    'community' => Icons.groups_outlined,
     _ => Icons.widgets,
   };
 
@@ -512,6 +513,9 @@ class _BlockEditorDialogState extends ConsumerState<_BlockEditorDialog> {
   late final TextEditingController _linkLabelHe;
   late final TextEditingController _linkLabelEn;
   late final TextEditingController _configJson;
+  late final TextEditingController _articleSlug;
+  late final TextEditingController _articleLabelHe;
+  late final TextEditingController _articleLabelEn;
   String _blockType = 'alert';
   String _audience = 'all';
   bool _isActive = true;
@@ -525,6 +529,7 @@ class _BlockEditorDialogState extends ConsumerState<_BlockEditorDialog> {
 
   bool get _isEditing => widget.block != null;
   bool get _isAlert => _blockType == 'alert';
+  bool get _isCommunity => _blockType == 'community';
 
   @override
   void initState() {
@@ -549,6 +554,9 @@ class _BlockEditorDialogState extends ConsumerState<_BlockEditorDialog> {
     _configJson = TextEditingController(
       text: const JsonEncoder.withIndent('  ').convert(_config),
     );
+    _articleSlug = TextEditingController(text: cfg('article_slug'));
+    _articleLabelHe = TextEditingController(text: cfg('article_label_he'));
+    _articleLabelEn = TextEditingController(text: cfg('article_label_en'));
     // A new block starts as a notice: it is the one kind the site shows.
     _blockType = b?['block_type'] as String? ?? 'alert';
     _audience = b?['audience'] as String? ?? 'all';
@@ -585,6 +593,9 @@ class _BlockEditorDialogState extends ConsumerState<_BlockEditorDialog> {
       _linkLabelHe,
       _linkLabelEn,
       _configJson,
+      _articleSlug,
+      _articleLabelHe,
+      _articleLabelEn,
     ]) {
       c.dispose();
     }
@@ -676,7 +687,12 @@ class _BlockEditorDialogState extends ConsumerState<_BlockEditorDialog> {
                               : null,
                         ),
                         const SizedBox(height: 14),
-                        if (_isAlert) ..._alertFields() else _configField(),
+                        if (_isAlert)
+                          ..._alertFields()
+                        else if (_isCommunity)
+                          ..._communityFields()
+                        else
+                          _configField(),
                         const SizedBox(height: 14),
                         Row(
                           children: [
@@ -793,6 +809,14 @@ class _BlockEditorDialogState extends ConsumerState<_BlockEditorDialog> {
                         if (_isAlert) ...[
                           const SizedBox(height: 8),
                           _NoticeHint(text: _siteHint()),
+                        ] else if (_isCommunity) ...[
+                          const SizedBox(height: 8),
+                          _NoticeHint(
+                            text: !_published || !_isActive
+                                ? tr('לא יוצג באתר עכשיו: הבלוק כבוי או טיוטה.', 'Not shown on the site now: the block is off or a draft.')
+                                : tr('מוצג בעמוד הבית של האתר, מתחת לבאנר הקהילה (ובטלפון בסוף העמוד).',
+                                    'Shown on the site\'s home page, under the community banner (on a phone, at the end of the page).'),
+                          ),
                         ] else ...[
                           const SizedBox(height: 8),
                           Text(
@@ -1051,6 +1075,76 @@ class _BlockEditorDialogState extends ConsumerState<_BlockEditorDialog> {
     return withScheme;
   }
 
+  // ─── The Facebook group ───
+
+  /// The home page's block for the residents' Facebook group (00092): its
+  /// heading is the block's title; under it the summary and picture of the
+  /// article named here, a button to the group and one to the article.
+  List<Widget> _communityFields() {
+    return [
+      _buildField(
+        'Heading (English)',
+        _labelEn,
+        hint: 'The Modiin Modiinim Facebook group',
+        helper: tr('הכותרת בעברית היא ה"כותרת" למעלה', 'The Hebrew heading is the "Title" above'),
+        ltr: true,
+      ),
+      const SizedBox(height: 14),
+      _buildField(
+        tr('קישור לקבוצה *', 'Link to the group *'),
+        _url,
+        hint: 'https://www.facebook.com/groups/…',
+        ltr: true,
+        validator: (v) => RegExp(r'^https://\S+$').hasMatch((v ?? '').trim())
+            ? null
+            : tr('קישור מלא, מתחיל ב-https://', 'A full link, starting with https://'),
+      ),
+      const SizedBox(height: 14),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _buildField(
+              tr('נוסח הכפתור לקבוצה (עברית)', 'Group button wording (Hebrew)'),
+              _linkLabelHe,
+              hint: tr('להצטרפות לקבוצה בפייסבוק', 'Join the group on Facebook'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _buildField('Group button (English)', _linkLabelEn, hint: 'Join the group on Facebook', ltr: true),
+          ),
+        ],
+      ),
+      const SizedBox(height: 14),
+      _buildField(
+        tr('הכתבה על הקבוצה (slug)', 'The article about the group (slug)'),
+        _articleSlug,
+        hint: 'modiin-modiinim-facebook-group',
+        helper: tr('הכתובת של הכתבה אחרי /news/. התמונה והתקציר שלה מוצגים בבלוק. ריק = בלי כתבה',
+            'The article\'s address after /news/. Its picture and summary show in the block. Empty = no article'),
+        ltr: true,
+      ),
+      const SizedBox(height: 14),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _buildField(
+              tr('נוסח הכפתור לכתבה (עברית)', 'Article button wording (Hebrew)'),
+              _articleLabelHe,
+              hint: tr('כל מה שצריך לדעת על הקבוצה', 'All about the group'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _buildField('Article button (English)', _articleLabelEn, hint: 'All about the group', ltr: true),
+          ),
+        ],
+      ),
+    ];
+  }
+
   // ─── Other kinds ───
 
   /// The block's settings as JSON, for the kinds that have no form of their
@@ -1110,6 +1204,26 @@ class _BlockEditorDialogState extends ConsumerState<_BlockEditorDialog> {
       } else {
         config['url'] = link;
       }
+    } else if (_isCommunity) {
+      // The names the site reads (homeCommunity); an emptied field is
+      // removed rather than stored empty.
+      config = {..._config};
+      void put(String key, TextEditingController c) {
+        final t = c.text.trim();
+        if (t.isEmpty) {
+          config.remove(key);
+        } else {
+          config[key] = t;
+        }
+      }
+
+      put('title_en', _labelEn);
+      put('url', _url);
+      put('link_label_he', _linkLabelHe);
+      put('link_label_en', _linkLabelEn);
+      put('article_slug', _articleSlug);
+      put('article_label_he', _articleLabelHe);
+      put('article_label_en', _articleLabelEn);
     } else {
       final t = _configJson.text.trim();
       config = t.isEmpty
