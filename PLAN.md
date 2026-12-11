@@ -6524,3 +6524,52 @@ nobody had opened for hours showed the status of that earlier hour.
 - A midnight closing time prints as "24:00" (English desktop: "12:00 AM").
   What is stored, and the structured data, are unchanged.
 - The app still reads the phone's own clock, not Israel's.
+
+## Discover and AI search: authors, the Facebook group, image sizes (11 Dec)
+
+The client's spec of 10 Dec ("משימות למפתח Discover ו-AI"). What was built,
+and the choices behind it:
+
+- **Authors.** A new `authors` table, edited in the panel (articles →
+  "כותבים"). "מערכת מודיעין בשבילך" is the default author (slug `modiin4u`),
+  and an article with no author shows it — so no article row was changed:
+  rewriting them would bump `updated_at`, the date Google reads as modified.
+  `articles.author_id` pointed at `profiles` and was never used; it now
+  points at `authors`. Each author has a page, `/author/<slug>/`, with its
+  stories and ProfilePage data; the default author's page takes its text from
+  the about page until a bio is written in the panel. The article's byline
+  links there, and the structured data names the author with that URL.
+- **The photo credit** moved off the byline onto the picture; the panel field
+  is now "קרדיט תמונה".
+- **Updated date.** The byline adds "עודכן" when `updated_at` falls on a later
+  day than publication. The 593 articles imported on 13 Oct carry that date.
+- **Facebook group.** A footer link, a home-page block (`home_blocks` type
+  `community`, edited in the home builder: link, labels, and an article to
+  explain the group), and the group in the Organization `sameAs`.
+- **Images.** Discover wants pictures at least 1200 px wide. Sizes are kept in
+  `image_sizes` (url → width, height) rather than on the article, for the same
+  `updated_at` reason; the panel measures a cover when it is set, warns below
+  1200, and records it on save. Publishing without a cover is refused.
+  `tool/article_image_sizes.py` measured the existing ones; with `--enlarge`
+  it scales covers between 800 and 1199 wide to 1200 in place, keeping the
+  originals under `articles/originals/` (`--restore` puts them back).
+  `--small` takes the narrower ones too; on 11 Dec all 219 under 1200 were
+  enlarged (173 from 800–1199, 46 under 800 — those look soft and are worth
+  replacing with larger photos). A phone photo is turned upright first.
+  The site sends the size in og:image, the article's ImageObject and the feed,
+  and robots allow `max-image-preview:large`.
+- **News sitemap.** `/news-sitemap.xml`, the last 48 hours, listed in robots.
+- **FAQ.** An article with an H2 containing "שאלות נפוצות" and questions as H3
+  ending in "?" gets FAQPage data. Seven FAQ articles use other layouts (bold
+  paragraphs, details/summary) and are not read. Google shows FAQ results only
+  for government and health sites now; the data is for AI search.
+- **Tables** in a category's description are kept (the sanitizer dropped
+  them) and scroll sideways on a phone.
+- **Businesses.** No aggregateRating in the structured data (the spec): the
+  stars are the site's own reviews, and Google allows no rating markup that a
+  site gives the businesses it lists. The page still shows the reviews. A business under restaurants is a `Restaurant` with `servesCuisine`
+  from its subcategories (kosher, food trucks and the restaurants category itself left out).
+- **H1s.** A category's H1 is its own name when the page is at the category's
+  own address; the SEO-template H1 stays for old addresses.
+- Publisher Center was not set up: Google stopped taking new publications in
+  April 2024 and ignores feeds since March 2025.
