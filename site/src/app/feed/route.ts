@@ -1,6 +1,7 @@
 import { SITE_URL } from '@/lib/config';
 import { db } from '@/lib/supabase';
 import { href, plain, SITE_NAME } from '@/lib/seo';
+import { imageSizes } from '@/lib/data/image-sizes';
 
 /** The newest articles as RSS 2.0, at WordPress's /feed/ address — readers
  *  and Google's Discover follow a site by its feed, and WordPress had one.
@@ -17,7 +18,11 @@ export async function GET() {
     .eq('status', 'published').not('published_at', 'is', null).or('noindex.is.null,noindex.eq.false')
     .order('published_at', { ascending: false }).limit(30);
   const rows = (data ?? []) as Row[];
+  // Each picture's size where it was measured (the client, 10 Dec): Discover
+  // takes a story's picture from the feed, and wants it 1200 px wide or more.
+  const sizes = await imageSizes(rows.map((a) => a.featured_image));
   const items = rows.map((a) => {
+    const size = a.featured_image ? sizes.get(a.featured_image) : undefined;
     const link = SITE_URL + href(`/news/${a.slug}/`);
     const text = plain(a.meta_description || a.excerpt, 300);
     return [
@@ -27,7 +32,7 @@ export async function GET() {
       `<guid isPermaLink="true">${esc(link)}</guid>`,
       `<pubDate>${new Date(a.published_at!).toUTCString()}</pubDate>`,
       text ? `<description>${esc(text)}</description>` : '',
-      a.featured_image ? `<media:content url="${esc(a.featured_image)}" medium="image" />` : '',
+      a.featured_image ? `<media:content url="${esc(a.featured_image)}" medium="image"${size ? ` width="${size.width}" height="${size.height}"` : ''} />` : '',
       '</item>',
     ].filter(Boolean).join('');
   });

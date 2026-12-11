@@ -74,9 +74,11 @@ const nextConfig: NextConfig = {
       // Search Console has on file, and the ten lists under it
       // (news-sitemap.xml, business-cat-sitemap.xml, …, page 2 and on as
       // news-sitemap2.xml). Each goes to the one list here, so the sitemap
-      // Google already reads keeps working after the move.
+      // Google already reads keeps working after the move. All but
+      // news-sitemap.xml itself, which is Google News's list of the last
+      // two days' articles here (src/app/news-sitemap.xml, 10 Dec).
       { source: '/sitemap_index.xml', destination: '/sitemap.xml', statusCode: 301 as const },
-      { source: '/:list([a-z-]+-sitemap[0-9]*\\.xml)', destination: '/sitemap.xml', statusCode: 301 as const },
+      { source: '/:list((?!news-sitemap\\.xml$)[a-z-]+-sitemap[0-9]*\\.xml)', destination: '/sitemap.xml', statusCode: 301 as const },
       // A link in an article's own text that led nowhere on WordPress either:
       // the business is here under another address.
       { source: encodeURI('/business/ג׳פטו-בר'), destination: '/business/geppeto-bar-modiin/', statusCode: 301 as const },

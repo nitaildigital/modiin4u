@@ -25,6 +25,10 @@ export const CONTACT = {
   facebook: 'https://www.facebook.com/profile.php?id=61557667173369',
   instagram: 'https://www.instagram.com/modiin4u',
   tiktok: 'https://www.tiktok.com/@modiin4u',
+  /** The residents' Facebook group the site helps run ("מודיעין מודיעינים"),
+   *  linked directly from the footer and the home page and named in the
+   *  site's structured data (the client, 10 Dec). */
+  facebookGroup: 'https://www.facebook.com/groups/modiinourhome',
 };
 
 /** The old site's analytics, kept for continuity (GA4, Clarity, Hotjar), and

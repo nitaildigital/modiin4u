@@ -34,7 +34,6 @@ export default async function ContactPage() {
           mainEntity: {
             ...organization(),
             contactPoint: { '@type': 'ContactPoint', telephone: '+972-58-4770195', email: CONTACT.email, contactType: 'customer service', areaServed: 'IL', availableLanguage: ['Hebrew', 'English'] },
-            sameAs: socials.map(([, u]) => u),
           },
         },
         breadcrumb([[SITE_NAME, '/'], [h1, PATH]]),

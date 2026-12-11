@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import wp from '@/data/wp_pages.json';
 import site from '@/data/site.json';
-import { SEO_LIVE, SITE_URL } from './config';
+import { CONTACT, SEO_LIVE, SITE_URL } from './config';
 
 type WpPage = {
   title?: string; description?: string; robots?: string; h1?: string; redirect_to?: string;
@@ -48,6 +48,9 @@ type Meta = {
   title?: string | null;
   description?: string | null;
   image?: string | null;
+  /** The picture's measured size (`image_sizes`), for og:image:width and
+   *  og:image:height; left out when it was never measured. */
+  imageSize?: { width: number; height: number } | null;
   type?: 'website' | 'article';
   noindex?: boolean;
   publishedTime?: string | null;
@@ -75,8 +78,10 @@ export function pageMetadata(m: Meta): Metadata {
   const follow = SEO_LIVE && !m.noindex && !/nofollow/i.test(wpp?.robots ?? '');
   // The page's own picture, else the one WordPress shared this address with.
   const image = m.image || wpp?.og_image || null;
-  const imageSize = !m.image && wpp?.og_image_width && wpp?.og_image_height
-    ? { width: Number(wpp.og_image_width), height: Number(wpp.og_image_height) } : {};
+  const imageSize = m.image
+    ? (m.imageSize ? { width: m.imageSize.width, height: m.imageSize.height } : {})
+    : wpp?.og_image_width && wpp?.og_image_height
+      ? { width: Number(wpp.og_image_width), height: Number(wpp.og_image_height) } : {};
   const ogTitle = m.ogTitle || title;
   const ogDescription = m.ogDescription || description;
   return {
@@ -86,8 +91,11 @@ export function pageMetadata(m: Meta): Metadata {
     // The news feed (app/feed/route.ts) beside the canonical: a page's
     // alternates replace the layout's, so it is named here.
     alternates: { canonical: url, types: { 'application/rss+xml': [{ url: '/feed/', title: SITE_NAME }] } },
+    // Large previews in the general tag as well as Google's own (the
+    // client, 10 Dec): Discover shows an article large only when the page
+    // allows it, and other engines read only the general tag.
     robots: index
-      ? { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } }
+      ? { index: true, follow: true, 'max-image-preview': 'large', googleBot: { index: true, follow: true, 'max-image-preview': 'large' } }
       : { index: false, follow },
     openGraph: {
       locale: 'he_IL',
@@ -112,6 +120,9 @@ export function plain(s: string | null | undefined, limit?: number): string {
   return t;
 }
 
+/** The site as an organization: its name, logo and its own profiles —
+ *  the Facebook page, Instagram, TikTok and the residents' Facebook group —
+ *  so Google and AI answers tie them to it (the client, 10 Dec). */
 export function organization() {
   return {
     '@type': 'Organization',
@@ -119,6 +130,7 @@ export function organization() {
     alternateName: site.alternate_name,
     url: SITE_URL + '/',
     logo: SITE_URL + '/icons/Icon-512.png',
+    sameAs: [CONTACT.facebook, CONTACT.instagram, CONTACT.tiktok, CONTACT.facebookGroup],
   };
 }
 

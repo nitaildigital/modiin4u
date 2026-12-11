@@ -152,6 +152,25 @@ export const primaryKinds = cache(async (): Promise<Record<string, Kind>> => {
   return Object.fromEntries(Object.entries(chosen).map(([id, c]) => [id, { category: c, rootSlug: rootOf(c) }]));
 });
 
+/** For a business filed under מסעדות or one of its sub-categories, the
+ *  cuisines those sub-categories name, for its structured data
+ *  (`servesCuisine`); null for any other business. A sub-category's name
+ *  carries the town ("אסייתי במודיעין"), which a cuisine does not; the
+ *  kashrut ones ("מסעדות כשרות במודיעין") and the food trucks are not
+ *  cuisines, and are left out. */
+export async function restaurantCuisines(businessId: string): Promise<string[] | null> {
+  const [cats, links] = await Promise.all([activeCategories(), categoryLinks()]);
+  const restaurants = cats.find((c) => c.slug === 'restaurants');
+  if (!restaurants) return null;
+  const mine = links.filter((l) => l.entity_id === businessId)
+    .map((l) => cats.find((c) => c.id === l.category_id))
+    .filter((c): c is Cat => !!c && (c.id === restaurants.id || c.parent_id === restaurants.id));
+  if (!mine.length) return null;
+  const cuisines = mine.filter((c) => c.parent_id === restaurants.id && !/כשר|^מסעדות|פודטראק/.test(c.name))
+    .map((c) => c.name.replace(/\s+במודיעין(\s+והסביבה)?\s*$/, '').trim()).filter(Boolean);
+  return [...new Set(cuisines)];
+}
+
 export type BusinessCard = {
   id: string; slug: string | null; name: string; name_en: string | null;
   short_description: string | null; full_description: string | null; address: string | null;

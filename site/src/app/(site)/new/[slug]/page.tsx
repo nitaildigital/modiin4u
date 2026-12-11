@@ -35,7 +35,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 /** A news category (/new/<slug>/). */
 export default async function NewsCategoryPage({ params, searchParams }: Props) {
-  const { path, category } = await resolve(params);
+  const { path, category, old } = await resolve(params);
   if (!category) notFound();
-  return <CategoryListing path={path} category={category} page={await pageParam(searchParams)} h1={h1For(path, category.name)} />;
+  // The panel's name on the category's own address (the client, 10 Dec: the
+  // panel is the source of the heading); an old address keeps WordPress's.
+  const h1 = old ? h1For(path, category.name) : category.name;
+  return <CategoryListing path={path} category={category} page={await pageParam(searchParams)} h1={h1} />;
 }

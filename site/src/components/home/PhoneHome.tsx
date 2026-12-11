@@ -10,6 +10,8 @@ import { dayBadge, phoneDateLine, tintOf } from './format';
 import { ownPhoto } from '@/lib/photos';
 import { NearRow } from '@/components/near/NearRow';
 import { NearButton } from '@/components/near/NearButton';
+import { homeCommunity } from '@/lib/data/home';
+import { CommunityBlock } from './CommunityBlock';
 
 // How many cards a phone row carries. The app's rows scroll through every
 // restaurant and every article; a page has to send what it shows, so the
@@ -247,6 +249,9 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
           </Row>
         </section>
       )}
+
+      {/* The residents' Facebook group, from the home builder (10 Dec). */}
+      <CommunityBlock block={await homeCommunity(lang)} phone />
     </div>
   );
 }

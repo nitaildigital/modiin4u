@@ -89,6 +89,9 @@ export async function Footer({ lang }: { lang: Lang }) {
     [t('חדשות', 'News'), '/news/'], [t('אירועים', 'Events'), '/events/'], [t('עסקים', 'Businesses'), '/business/'],
     [t('בעלי מקצוע', 'Professionals'), '/professionals/'], [t('נדל״ן', 'Real Estate'), '/search-apartments/'], [t('מפה', 'Map'), '/map/'],
     [t('מסעדות', 'Restaurants'), '/search-rest-modiin/'], [t('מבצעים', 'Deals'), '/deals/'], [t('קהילה', 'Community'), '/community/'],
+    // The group itself, by its name, beside the community page (the client,
+    // 10 Dec): a direct link with descriptive text on every page.
+    [t('קבוצת הפייסבוק מודיעין מודיעינים', 'The Modiin Modiinim Facebook group'), CONTACT.facebookGroup],
   ];
   const popularLinks: [string, string][] = [
     [t('מסעדות במודיעין', 'Restaurants in Modiin'), '/search-rest-modiin/'],

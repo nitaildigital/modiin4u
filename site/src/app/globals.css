@@ -48,6 +48,12 @@ body { background: #fff; color: var(--color-ink); }
 .prose-site img { max-width: 100%; height: auto; border-radius: 12px; margin: 1em 0; }
 .prose-site blockquote { border-inline-start: 3px solid var(--color-turquoise); padding-inline-start: 1em; color: #555; }
 .prose-site iframe { max-width: 100%; }
+/* A table in a category's description (safe-html.ts): its own box scrolls
+   sideways on a phone, the page does not. */
+.prose-site .table-scroll { overflow-x: auto; margin: 0 0 1em; -webkit-overflow-scrolling: touch; }
+.prose-site .table-scroll table { border-collapse: collapse; min-width: 100%; }
+.prose-site .table-scroll th, .prose-site .table-scroll td { border: 1px solid var(--color-line); padding: .5em .75em; text-align: start; vertical-align: top; }
+.prose-site .table-scroll th { background: var(--color-section); font-weight: 600; color: var(--color-ink); }
 
 /* PersonaAI's own bubble and pop-ups: the "Ask" button opens the chat
    instead (the client, 5 Oct). `html body` outranks the widget's own

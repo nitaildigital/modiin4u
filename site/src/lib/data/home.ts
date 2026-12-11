@@ -53,6 +53,49 @@ export const homeNotice = cache(async (lang: Lang): Promise<HomeNotice | null> =
   }
 });
 
+// ── The Facebook group's block ───────────────────────────────────────────
+
+export type HomeCommunity = {
+  title: string; text: string | null; image: string | null;
+  groupUrl: string; groupLabel: string;
+  articleHref: string | null; articleLabel: string | null;
+};
+
+/** The home builder's `community` block (00092): a heading, a link to the
+ *  residents' Facebook group, and the article about the group, whose picture
+ *  and summary the block shows. Null when the panel has switched it off, it
+ *  is outside its dates, or it names no link — and on a failed read. */
+export const homeCommunity = cache(async (lang: Lang): Promise<HomeCommunity | null> => {
+  try {
+    const { data } = await db.from('home_blocks').select('title,config,start_at,end_at')
+      .eq('block_type', 'community').eq('is_active', true).eq('published', true).order('sort_order').limit(5);
+    const now = Date.now();
+    const r = ((data ?? []) as { title: string | null; config: Cfg | null; start_at: string | null; end_at: string | null }[])
+      .find((x) => !(x.start_at && Date.parse(x.start_at) > now) && !(x.end_at && Date.parse(x.end_at) < now));
+    if (!r) return null;
+    const c = r.config && typeof r.config === 'object' ? r.config : {};
+    const groupUrl = cfgText(c, 'url', lang);
+    const title = cfgText(c, 'title', lang) ?? r.title?.trim();
+    if (!groupUrl || !/^https:\/\//.test(groupUrl) || !title) return null;
+    const slug = cfgText(c, 'article_slug', lang);
+    const { data: art } = slug
+      ? await db.from('articles').select('slug,excerpt,meta_description,featured_image').eq('slug', slug).eq('status', 'published').maybeSingle()
+      : { data: null };
+    const a = art as { slug: string; excerpt: string | null; meta_description: string | null; featured_image: string | null } | null;
+    return {
+      title,
+      text: a ? (a.meta_description?.trim() || a.excerpt?.trim() || null) : null,
+      image: a?.featured_image ?? null,
+      groupUrl,
+      groupLabel: cfgText(c, 'link_label', lang) ?? title,
+      articleHref: a ? `/news/${a.slug}/` : null,
+      articleLabel: a ? (cfgText(c, 'article_label', lang) ?? null) : null,
+    };
+  } catch {
+    return null;
+  }
+});
+
 // ── Businesses ───────────────────────────────────────────────────────────
 
 export type Biz = {

@@ -35,7 +35,13 @@ export async function CategoryPage({ path, category }: { path: string; category:
     businessCategories(), primaryCategories(), categoriesByBusiness(),
   ]);
   const name = category ? catName(category, lang) : '';
-  const title = h1For(path, name);
+  // The heading is the panel's name on the category's own address (the
+  // client, 10 Dec: "אולמות וגני אירועים במודיעין והסביבה" still showed
+  // WordPress's "אולמות אירועים"). An old address that lists another
+  // category — the nine professionals addresses that list Services, a
+  // renamed slug — keeps WordPress's heading, so they do not all share one.
+  const own = !!category && categoryPath(category.slug) === path;
+  const title = own ? name : h1For(path, name);
   const byId = new Map(cats.map((c) => [c.id, c]));
 
   const items: ListItem[] = rows.map((b) => {

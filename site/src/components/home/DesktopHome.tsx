@@ -14,6 +14,8 @@ import { cardOf, newsDateLine } from './format';
 import { ownPhoto } from '@/lib/photos';
 import { NearRow } from '@/components/near/NearRow';
 import { NearButton } from '@/components/near/NearButton';
+import { homeCommunity } from '@/lib/data/home';
+import { CommunityBlock } from './CommunityBlock';
 
 /** A section's title in Mid blue, its line of copy under it, and anything
  *  that belongs at the far end of the heading. */
@@ -260,6 +262,9 @@ export async function DesktopHome({ lang }: { lang: Lang }) {
           <img src="/web/home/join_community.webp" alt={t('הצטרפו לקהילת העיר מודיעין', 'Join the Modiin city community')} loading="lazy" className="size-full object-cover" />
         </Link>
       </div>
+
+      {/* The residents' Facebook group, from the home builder (10 Dec). */}
+      <CommunityBlock block={await homeCommunity(lang)} />
 
       {/* "Modiin on TikTok LIVE": the design's strip, opening the city's TikTok. */}
       <section className="wrap mt-20">

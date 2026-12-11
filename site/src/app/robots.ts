@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
   // to for "מסעדות במודיעין" (WordPress's own rule was /search/).
   return {
     rules: { userAgent: '*', allow: '/', disallow: ['/admin/', '/login/', '/join/', '/search/', '/steps/'] },
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    // Every page, and Google News's list of the last two days' articles.
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/news-sitemap.xml`],
   };
 }

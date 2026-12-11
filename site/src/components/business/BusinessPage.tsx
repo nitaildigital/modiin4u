@@ -5,7 +5,7 @@ import { getLang, tr, type Lang } from '@/lib/i18n';
 import { h1For, breadcrumb, href, SITE_NAME } from '@/lib/seo';
 import { SITE_URL } from '@/lib/config';
 import {
-  businessGallery, businessMenu, businessReviews, localName, moreBusinesses, primaryKinds, reactionCounts, reviewReplies,
+  businessGallery, businessMenu, businessReviews, localName, moreBusinesses, primaryKinds, reactionCounts, restaurantCuisines, reviewReplies,
   type Business, type BusinessCard, type Kind, type MenuItem,
 } from '@/lib/data/business';
 import { JsonLd } from '@/components/JsonLd';
@@ -71,8 +71,9 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
   const lang = await getLang();
   const t = tr(lang);
   const he = lang === 'he';
-  const [gallery, raw, menuRows, kinds, more] = await Promise.all([
+  const [gallery, raw, menuRows, kinds, more, cuisines] = await Promise.all([
     businessGallery(b.id), businessReviews(b.id), businessMenu(b.id), primaryKinds(), moreBusinesses(b),
+    b.kind === 'park' ? null : restaurantCuisines(b.id),
   ]);
   const replies = await reviewReplies(raw.map((r) => r.id));
   const [reviewCounts, replyCounts, stores, own] = await Promise.all([
@@ -132,16 +133,18 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
 
   const image = b.og_image_url || b.cover_url;
   const ld: Record<string, unknown> = {
-    '@context': 'https://schema.org', '@type': isPark ? 'Park' : 'LocalBusiness',
+    '@context': 'https://schema.org', '@type': isPark ? 'Park' : cuisines ? 'Restaurant' : 'LocalBusiness',
     name: b.name, url: SITE_URL + href(path),
   };
+  if (cuisines?.length) ld.servesCuisine = cuisines;
   if (b.address) ld.address = { '@type': 'PostalAddress', streetAddress: b.address, addressLocality: CITY, addressCountry: 'IL' };
   if (v.tel) ld.telephone = v.phone;
   if (b.latitude && b.longitude) ld.geo = { '@type': 'GeoCoordinates', latitude: b.latitude, longitude: b.longitude };
   if (image) ld.image = image;
-  // Not for a park: Google's review snippets do not accept a Place, the same
-  // error Search Console flagged on a neighbourhood page (16 Oct).
-  if (!isPark && (b.review_count ?? 0) > 0 && b.rating) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: b.rating, reviewCount: b.review_count };
+  // No aggregateRating (the client, 10 Dec): the stars come from the site's
+  // own reviews, some written by the newsroom, and Google allows no review
+  // markup for a business the site itself rates — it can bring a manual
+  // action. The page still shows the reviews.
   // The hours the panel keeps (not Google's, which the page reads live), so
   // search can show them under the result; days with the same hours share
   // one entry.

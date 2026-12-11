@@ -17,6 +17,9 @@ import { BannerImage } from '@/components/ui/Banner';
 import { ShareBar } from '@/components/ui/ShareBar';
 import { ArticleView } from '@/components/news/ArticleView';
 import { ownPhoto, ownPhotoSet } from '@/lib/photos';
+import { authorOf } from '@/lib/data/authors';
+import { imageSize } from '@/lib/data/image-sizes';
+import { faqFromHtml, faqPage } from '@/lib/faq';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,11 +27,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = slugParam((await params).slug);
   const a = await articleBySlug(slug);
   if (!a) return {};
+  const image = a.og_image || a.featured_image;
   return pageMetadata({
     path: `/news/${slug}/`,
     title: a.seo_title || (a.title + SUFFIX),
     description: a.meta_description || plain(a.excerpt || a.body, 160),
-    image: a.og_image || a.featured_image,
+    image,
+    imageSize: await imageSize(image),
     type: 'article',
     noindex: !!a.noindex,
     canonical: a.canonical_url,
@@ -50,12 +55,21 @@ export default async function ArticlePage({ params }: Props) {
   const lang = await getLang();
   const t = tr(lang);
   const path = `/news/${slug}/`;
-  const [cats, comments, side, defaults, stores] = await Promise.all([categoriesOf('article', a.id), articleComments(a.id), banners('NEWS_SIDEBAR'), articleBannerDefaults(), storeLinks()]);
+  const image = a.featured_image || a.og_image;
+  const [cats, comments, side, defaults, stores, author, size] = await Promise.all([
+    categoriesOf('article', a.id), articleComments(a.id), banners('NEWS_SIDEBAR'), articleBannerDefaults(), storeLinks(),
+    authorOf(a.author_id), imageSize(image),
+  ]);
   const [likes, own] = await Promise.all([reactionCounts('comment', comments.map((c) => c.id)), reactionCounts('article', [a.id])]);
   const articleLikes = own[a.id]?.likes ?? 0;
   const related = await relatedArticles(a.id, cats.map((c) => c.id), 4);
   const cat = cats[0];
-  const image = a.featured_image || a.og_image;
+  const authorPath = author ? `/author/${author.slug}/` : null;
+  // The last update beside the date it was published, once it falls on a
+  // later day (the client, 10 Dec; the About page promises it).
+  const updated = a.updated_at && a.published_at && a.updated_at > a.published_at
+    && formatDate(a.updated_at, lang) !== formatDate(a.published_at, lang) ? a.updated_at : null;
+  const faq = faqPage(faqFromHtml(a.body));
   // The story's three banners — its start, middle and end (the client, 4 Nov):
   // the article's own from its editor, or else the defaults set in Articles.
   const ad = t('פרסומת', 'Advertisement');
@@ -75,15 +89,20 @@ export default async function ArticlePage({ params }: Props) {
         {
           '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.title.slice(0, 110),
           mainEntityOfPage: SITE_URL + href(path), publisher: organization(),
-          // Google asks an article for its author: the byline where the
-          // panel has one, else the site that publishes it — no name is
-          // made up.
-          author: a.credit?.trim() ? { '@type': 'Person', name: a.credit.trim() } : organization(),
+          // The author the panel names, with their page (the client, 10
+          // Dec) — the newsroom, an organization, when it names none. It
+          // was the picture's credit ("תמונה: …"), which named no writer.
+          author: !author ? organization()
+            : author.is_default ? { ...organization(), url: SITE_URL + href(authorPath!) }
+              : { '@type': 'Person', name: author.name, url: SITE_URL + href(authorPath!), ...(author.role ? { jobTitle: author.role } : {}) },
           ...(a.published_at ? { datePublished: a.published_at } : {}),
           ...(a.updated_at ? { dateModified: a.updated_at } : {}),
-          ...(image ? { image: [image] } : {}),
+          // The original, with its size where it was measured: Discover
+          // shows a story large only with a picture 1200 px wide or more.
+          ...(image ? { image: [size ? { '@type': 'ImageObject', url: image, width: size.width, height: size.height } : image] } : {}),
         },
         breadcrumb([[SITE_NAME, '/'], ['חדשות', '/news/'], [a.title, path]]),
+        ...(faq ? [faq] : []),
       ]} />
 
       {/* The picture and the headline card. On a phone it is drawn as the
@@ -103,6 +122,11 @@ export default async function ArticlePage({ params }: Props) {
             <img src={ownPhoto(image, 1200) ?? image} srcSet={ownPhotoSet(image, [800, 1200, 1600])}
               sizes="(min-width: 1100px) 50vw, 100vw" alt={a.title} fetchPriority="high"
               className="h-[260px] w-full object-cover desk:h-auto desk:max-h-[440px]" />
+            {/* The picture's credit, on the picture (the client, 10 Dec): it
+                was printed as the byline, beside the author's icon. */}
+            {a.credit?.trim() && (
+              <span className="absolute bottom-2 end-2 max-w-[80%] truncate rounded bg-black/55 px-2 py-0.5 text-xs text-white">{a.credit.trim()}</span>
+            )}
             <Link href={href('/news/')} aria-label={t('חזרה לחדשות', 'Back to news')}
               className="absolute start-4 top-4 flex size-11 items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.15)] desk:hidden">
               <ArrowLeft size={22} color="currentColor" className="rtl:-scale-x-100" />
@@ -122,8 +146,15 @@ export default async function ArticlePage({ params }: Props) {
           </div>
           <h1 className="text-[26px] font-bold leading-snug text-ink desk:text-[34px] desk:font-medium">{h1For(path, a.title)}</h1>
           {a.subtitle && <p className="mt-3 text-base text-gray-text">{a.subtitle}</p>}
-          {(a.published_at || a.credit?.trim()) && (
+          {(a.published_at || author) && (
             <p className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-2 text-base text-gray-meta desk:mt-6">
+              {author && (
+                <span className="flex items-center gap-2">
+                  <img src="/web/news/meta_author.svg" alt="" className="size-[18px]" />
+                  {t('מאת', 'By')}
+                  <Link href={href(authorPath!)} className="font-medium text-ink hover:underline">{author.name}</Link>
+                </span>
+              )}
               {a.published_at && (
                 <span className="flex items-center gap-2">
                   <Calendar size={18} color="currentColor" />
@@ -132,8 +163,8 @@ export default async function ArticlePage({ params }: Props) {
                   <time dateTime={a.published_at} className="hidden desk:inline">{formatDate(a.published_at, lang, true)}</time>
                 </span>
               )}
-              {a.credit?.trim() && (
-                <span className="flex items-center gap-2"><img src="/web/news/meta_author.svg" alt="" className="size-[18px]" />{a.credit.trim()}</span>
+              {updated && (
+                <span>{t('עודכן', 'Updated')} <time dateTime={updated}>{formatDate(updated, lang)}</time></span>
               )}
             </p>
           )}
