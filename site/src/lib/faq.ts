@@ -53,3 +53,46 @@ export function faqPage(items: { question: string; answer: string }[]) {
     })),
   };
 }
+
+/** A business's description cut around its common questions (the client,
+ *  13 Dec). The newsroom writes them in plain text, at the end: a line
+ *  "שאלות נפוצות על <the business>", then each question on a line of its
+ *  own ending in a question mark and its answer on the lines after it. A
+ *  blank line and then a line that is not a question ends the block — 42
+ *  descriptions close with a note on holiday hours, which is not part of
+ *  the last answer. No such block: [items] is empty and [before] is all. */
+export type TextFaq = { before: string; title: string; items: { question: string; answer: string }[]; after: string };
+
+export function faqFromText(text: string): TextFaq {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const start = lines.findIndex((l) => /^\s*שאלות נפוצות/.test(l));
+  const none = { before: text, title: '', items: [], after: '' };
+  if (start < 0) return none;
+  const items: { question: string; answer: string }[] = [];
+  let current: { question: string; answer: string[] } | null = null;
+  let blank = false;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    const s = lines[i].trim();
+    if (!s) { blank = true; continue; }
+    if (/[?؟]$/.test(s)) {
+      current = { question: s, answer: [] };
+      items.push({ question: s, answer: '' });
+    } else if (!current || (blank && current.answer.length)) {
+      end = i;
+      break;
+    } else {
+      current.answer.push(s);
+      items[items.length - 1].answer = current.answer.join('\n');
+    }
+    blank = false;
+  }
+  const answered = items.filter((q) => q.answer);
+  if (!answered.length) return none;
+  return {
+    before: lines.slice(0, start).join('\n').trim(),
+    title: lines[start].trim(),
+    items: answered,
+    after: lines.slice(end).join('\n').trim(),
+  };
+}

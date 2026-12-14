@@ -1,9 +1,22 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { locationOf, redirectFor, redirectKey } from '@/lib/redirects';
+import { locationOf, redirectFor, redirectKey, refreshRedirects } from '@/lib/redirects';
+import { SITE_URL } from '@/lib/config';
+
+/** Where the panel asks for its redirects to be read again (refreshRedirects).
+ *  Handled here because the list lives in the middleware's memory. */
+const REFRESH_PATH = '/__redirects/refresh/';
 
 /** The panel's redirects (src/lib/redirects.ts). Runs after next.config.ts's
  *  own redirects, so WordPress's stay as they were whatever is added here. */
 export async function middleware(req: NextRequest) {
+  if (redirectKey(req.nextUrl.pathname) === REFRESH_PATH) {
+    // A plain POST from the panel (another origin, no body): nothing in the
+    // answer is private, so any origin may read it.
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
+    if (req.method !== 'POST') return new NextResponse(null, { status: 405, headers: { ...cors, Allow: 'POST' } });
+    const changed = await refreshRedirects(SITE_URL);
+    return NextResponse.json({ changed }, { headers: cors });
+  }
   const rule = await redirectFor(req.nextUrl.pathname);
   if (!rule) return NextResponse.next();
   const location = locationOf(rule.to);

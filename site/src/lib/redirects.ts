@@ -92,3 +92,56 @@ export function locationOf(to: string): string {
   const query = q >= 0 ? to.slice(q) : '';
   return path.split('/').map((s) => (s ? encodeURIComponent(s) : s)).join('/') + encodeURI(query);
 }
+
+/** The addresses whose redirect differs between two lists — added, sent
+ *  elsewhere, or switched off. */
+function changed(a: Map<string, Rule>, b: Map<string, Rule>): string[] {
+  const out = new Set<string>();
+  for (const [k, r] of a) { const n = b.get(k); if (!n || n.to !== r.to || n.code !== r.code) out.add(k); }
+  for (const k of b.keys()) if (!a.has(k)) out.add(k);
+  return [...out];
+}
+
+/** At most this many addresses have their cached copies refreshed per call:
+ *  a panel save changes one; more is a list imported some other way, which
+ *  the minute-long page cache catches up with on its own. */
+const MAX_REFRESH = 30;
+
+/** The languages a page is cached in (proxy.conf: the key ends in the
+ *  `lang` cookie): none, Hebrew, English. */
+const CACHE_LANGS = ['', 'he', 'en'];
+
+let refreshing: Promise<number> | null = null;
+let refreshedAt = 0;
+
+/** Called by the panel after a redirect is saved or switched (the client,
+ *  13 Dec: a new one only worked minutes later). Reads the list now instead
+ *  of at the next five-minute read, and has nginx fetch a new copy of each
+ *  changed address — the page it kept for a minute, or its old 301 — so
+ *  the next visitor gets the redirect. It takes no address from the caller:
+ *  only what changed in the list is refreshed, and at most once in a few
+ *  seconds, so calling it costs nothing but a read. Returns how many
+ *  addresses changed. */
+export function refreshRedirects(siteUrl: string): Promise<number> {
+  if (refreshing) return refreshing;
+  if (Date.now() - refreshedAt < 3000) return Promise.resolve(0);
+  refreshing = (async () => {
+    // A read already under way may have started before the save.
+    if (reading) await reading.catch(() => {});
+    const before = rules;
+    await read();
+    const paths = loaded ? changed(before, rules).slice(0, MAX_REFRESH) : [];
+    // Only the live server's nginx honours the refresh header, and only from
+    // the server itself (deploy/next/cache.conf); a local run skips it.
+    if (process.env.NODE_ENV === 'production') {
+      await Promise.all(paths.flatMap((p) => CACHE_LANGS.map((lang) => fetch(siteUrl + locationOf(p), {
+        headers: { 'X-Modiin4u-Refresh': '1', ...(lang ? { Cookie: `lang=${lang}` } : {}) },
+        redirect: 'manual',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      }).catch(() => null))));
+    }
+    return paths.length;
+  })().finally(() => { refreshing = null; refreshedAt = Date.now(); });
+  return refreshing;
+}

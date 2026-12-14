@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, Eye } from 'iconsax-react';
 import { getLang, tr } from '@/lib/i18n';
 import { slugParam, formatDate, formatTime } from '@/lib/params';
-import { pageMetadata, h1For, plain, organization, breadcrumb, href, SITE_NAME, SUFFIX } from '@/lib/seo';
+import { pageMetadata, plain, organization, breadcrumb, href, SITE_NAME, SUFFIX } from '@/lib/seo';
 import { SITE_URL } from '@/lib/config';
 import { articleBySlug, articleComments, categoriesOf, categoryName, relatedArticles } from '@/lib/data/articles';
 import { reactionCounts } from '@/lib/data/business';
@@ -144,7 +144,11 @@ export default async function ArticlePage({ params }: Props) {
               <Eye size={22} color="currentColor" />{(a.view_count ?? 0).toLocaleString()}
             </span>
           </div>
-          <h1 className="text-[26px] font-bold leading-snug text-ink desk:text-[34px] desk:font-medium">{h1For(path, a.title)}</h1>
+          {/* The title the panel keeps, not WordPress's H1 for the address:
+              the two were the same for every story but the ones the client
+              has since retitled, where the old H1 stayed (/news/flower-store/,
+              13 Dec). */}
+          <h1 className="text-[26px] font-bold leading-snug text-ink desk:text-[34px] desk:font-medium">{a.title}</h1>
           {a.subtitle && <p className="mt-3 text-base text-gray-text">{a.subtitle}</p>}
           {(a.published_at || author) && (
             <p className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-2 text-base text-gray-meta desk:mt-6">

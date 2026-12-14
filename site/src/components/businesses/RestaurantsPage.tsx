@@ -6,7 +6,7 @@ import { categoryPath } from '@/lib/routes';
 import { SITE_URL } from '@/lib/config';
 import {
   activeBusinesses, bizName, bizNeighborhood, bizPhoto, businessCategories, businessesInCategory, catName,
-  categoryCounts, foodPlaces, kosherLabel, primaryCategories, ratedFirst, sizedPhoto, bizDescription,
+  categoryCounts, categoryLinks, foodPlaces, kosherLabel, primaryCategories, ratedFirst, sizedPhoto, bizDescription,
   type BizCategory, type BizRow, type FoodPlace,
 } from '@/lib/data/businesses';
 import { banners } from '@/lib/data/banners';
@@ -16,6 +16,10 @@ import { RestaurantCard, type FoodCard } from './RestaurantCard';
 import { RotatingRow } from './RotatingRow';
 import { Rating } from './BusinessCard';
 import { Photo } from './Photo';
+import { RestaurantFacts, RestaurantIntro, restaurantQuestions, type GuideData } from './RestaurantGuide';
+import { restaurantsPageText } from '@/lib/data/restaurants-page';
+import { storyLink } from '@/lib/data/shabbat-links';
+import { faqPage } from '@/lib/faq';
 
 const catHref = (slug: string) => href(categoryPath(slug));
 
@@ -32,13 +36,42 @@ const catHref = (slug: string) => href(categoryPath(slug));
 export async function RestaurantsPage({ path }: { path: string }) {
   const lang = await getLang();
   const t = tr(lang);
-  const [places, phonePlaces, cats, counts, primary, all, top] = await Promise.all([
+  const [places, phonePlaces, cats, counts, primary, all, top, links, text, openGuide] = await Promise.all([
     foodPlaces(true), foodPlaces(false), businessCategories(), categoryCounts(), primaryCategories(), activeBusinesses(),
-    banners('RESTAURANTS_TOP'),
+    banners('RESTAURANTS_TOP'), categoryLinks(), restaurantsPageText(), storyLink('open-on-shabbat-food-modiin'),
   ]);
   const title = h1For(path, t('מסעדות במודיעין', 'Restaurants in Modiin'));
   const bySlug = new Map(cats.map((c) => [c.slug, c]));
   const restaurants = bySlug.get('restaurants');
+
+  // ── the words around the lists (RestaurantGuide) ──
+  const members = new Map<string, Set<string>>();
+  for (const l of links) {
+    if (!members.has(l.category_id)) members.set(l.category_id, new Set());
+    members.get(l.category_id)!.add(l.entity_id);
+  }
+  const inCategory = (slug: string) => members.get(bySlug.get(slug)?.id ?? '') ?? new Set<string>();
+  const restaurantIds = new Set<string>(restaurants ? [
+    ...(members.get(restaurants.id) ?? []),
+    ...cats.filter((c) => c.parent_id === restaurants.id).flatMap((c) => [...(members.get(c.id) ?? [])]),
+  ] : []);
+  const restaurantRows = ratedFirst(all.filter((b) => restaurantIds.has(b.id)).map((business) => ({ business }))).map((p) => p.business);
+  // The cuisines: the sub-categories that name a kind of food — not the
+  // kashrut ones, the places (Yishpro, the city centre) or the food trucks,
+  // as in the businesses' own structured data (restaurantCuisines).
+  const active = new Set(restaurantRows.map((b) => b.id));
+  const guide: GuideData = {
+    count: restaurantRows.length,
+    intro: text.intro,
+    cats: bySlug,
+    cuisines: (restaurants ? cats.filter((c) => c.parent_id === restaurants.id && !/כשר|^מסעדות|פודטראק/.test(c.name)) : [])
+      .map((c) => ({ c, n: [...(members.get(c.id) ?? [])].filter((id) => active.has(id)).length }))
+      .filter((x) => x.n > 0).sort((a, b) => b.n - a.n),
+    restaurants: restaurantRows,
+    inCategory,
+    openGuide,
+  };
+  const faq = faqPage(restaurantQuestions(guide, lang));
 
   // ── desktop ──
   const food = cats.filter((c) => c.slug === 'cafe-bakery' || c.slug === 'restaurants' || (!!restaurants && c.parent_id === restaurants.id));
@@ -116,6 +149,7 @@ export async function RestaurantsPage({ path }: { path: string }) {
           '@context': 'https://schema.org', '@type': 'ItemList', name: title,
           itemListElement: places.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + href(`/business/${p.business.slug}/`), name: p.business.name })),
         },
+        ...(faq ? [faq] : []),
       ]} />
 
       {/* The hero: on a phone the page's title bar and search. */}
@@ -162,6 +196,8 @@ export async function RestaurantsPage({ path }: { path: string }) {
           </Link>
         </div>
       </section>
+
+      <RestaurantIntro g={guide} lang={lang} />
 
       {/* ── desktop ── */}
       <div className="wrap hidden desk:block">
@@ -276,6 +312,9 @@ export async function RestaurantsPage({ path }: { path: string }) {
           </Link>
         </div>
       </div>
+
+      {/* Once for both layouts: the table and the questions, under the lists. */}
+      <div className="wrap"><RestaurantFacts g={guide} lang={lang} /></div>
     </div>
   );
 }

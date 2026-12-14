@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Like1, Buildings2, Call, Clock, Export, Gallery, Global, Instagram, Location, MessageText, MessageText1, Messages2, Reserve, Shop, Star1, Verify, ArrowLeft2 } from 'iconsax-react';
+import { Like1, Buildings2, Call, Clock, Export, Gallery, Global, Instagram, Location, MessageText, MessageText1, Messages2, Reserve, Shop, Star1, Verify, ArrowLeft2, ArrowDown2 } from 'iconsax-react';
 import { MessageBusiness } from '@/components/messages/MessageBusiness';
 import { getLang, tr, type Lang } from '@/lib/i18n';
 import { h1For, breadcrumb, href, SITE_NAME } from '@/lib/seo';
@@ -9,6 +9,7 @@ import {
   type Business, type BusinessCard, type Kind, type MenuItem,
 } from '@/lib/data/business';
 import { JsonLd } from '@/components/JsonLd';
+import { faqFromText, faqPage, type TextFaq } from '@/lib/faq';
 import { directionsUrl, shownPhone, telNumber, waNumber } from '@/lib/contact';
 import { BusinessUI, BackButton, CallMenu, CoverPhoto, ExpandableText, GalleryStrip, PhoneTabs, PhotoThumb, ShareMenu, ShowAllPhotos, TrackedLink } from './ui';
 import { DesktopReviews, PhoneReviews, ReviewAvatar, ReviewPhotos, type ReviewView } from './Reviews';
@@ -48,10 +49,54 @@ function openingHours(b: Business) {
   });
 }
 
+const HE_DAYS: Record<string, number> = { 'ראשון': 0, 'שני': 1, 'שלישי': 2, 'רביעי': 3, 'חמישי': 4, 'שישי': 5, 'שבת': 6 };
+
+/** The hours as written (hours_text), read as OpeningHoursSpecification
+ *  only when every line is one day as Google's listing writes it —
+ *  "יום ראשון12:00–23:00", "יום שישי 9:00–14:00, 17:00–22:00", "יום שבת
+ *  סגור", "יום שבת פתוח 24 שעות" — and each day appears once. Anything else
+ *  ("א-ה 8:00-23:00", a holiday note, Ensō's "יום שבת1") is not guessed at:
+ *  no hours in the data at all. A closed day is left out, which is how the
+ *  schema says closed. */
+function openingHoursFromText(text: string | null) {
+  if (!text) return [];
+  const byTime = new Map<string, string[]>();
+  const seen = new Set<number>();
+  const hm = (x: string) => x.padStart(5, '0');
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/[\u200e\u200f\u202f]/g, ' ').trim();
+    if (!line) continue;
+    const m = /^יום (ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת):?\s*(.+)$/.exec(line);
+    if (!m) return [];
+    const day = HE_DAYS[m[1]];
+    if (seen.has(day)) return [];
+    seen.add(day);
+    const rest = m[2].trim();
+    if (rest === 'סגור') continue;
+    const ranges = /^(פתוח )?24 שעות$/.test(rest)
+      ? [['00:00', '23:59']]
+      : rest.split(/\s*,\s*/).map((r) => /^(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})$/.exec(r));
+    if (ranges.some((r) => !r)) return [];
+    for (const r of ranges as string[][]) {
+      const [opens, closes] = r.length === 3 ? [hm(r[1]), hm(r[2])] : [r[0], r[1]];
+      if (+opens.slice(0, 2) > 23 || +closes.slice(0, 2) > 24) return [];
+      const key = `${opens}-${closes}`;
+      byTime.set(key, [...(byTime.get(key) ?? []), WEEKDAYS[day]]);
+    }
+  }
+  return [...byTime].map(([key, days]) => {
+    const [opens, closes] = key.split('-');
+    return { '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens, closes };
+  });
+}
+
 /** Everything the two layouts read, worked out once. */
 type View = {
   b: Business; lang: Lang; he: boolean; t: T; path: string;
   name: string; heading: string; kind: string | null; about: string;
+  /** The common questions at the end of the description, when it has them
+   *  (faqFromText): [about] is then the text before them. */
+  faq: TextFaq;
   cover: string | null; photos: string[]; hours: Hours[]; hoursText: string | null;
   reviews: ReviewView[]; menu: MenuItem[]; isPark: boolean; hasPlace: boolean;
   /** The business's own likes (00089). */
@@ -92,12 +137,14 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
   // A photo WordPress gave no alt text is described by the business's name.
   const alts = gallery.map((p) => p.alt ?? name);
   const full = b.full_description?.trim() || null;
+  const faq = faqFromText((full ?? b.short_description ?? '').trim());
   const v: View = {
     b, lang, he, t, path, name,
     // Google reads the Hebrew page: WordPress's H1 where the address had one.
     heading: he ? h1For(path, b.name) : name,
     kind: k ? localName(k.category.name, k.category.name_en, lang) : null,
-    about: (full ?? b.short_description ?? '').trim(),
+    about: faq.before,
+    faq,
     cover: b.cover_url || b.og_image_url || null,
     photos,
     hours: hoursOf(b),
@@ -148,8 +195,12 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
   // The hours the panel keeps (not Google's, which the page reads live), so
   // search can show them under the result; days with the same hours share
   // one entry.
+  // Where the panel has no day-by-day rows, the hours as written, when they
+  // read cleanly (most businesses keep only those).
   const spec = openingHours(b);
-  if (spec.length) ld.openingHoursSpecification = spec;
+  const fromText = spec.length ? [] : openingHoursFromText(v.hoursText);
+  if (spec.length || fromText.length) ld.openingHoursSpecification = spec.length ? spec : fromText;
+  if (cuisines?.length && b.cta_reserve_url?.trim()) ld.acceptsReservations = true;
   // The business's own site and Instagram, for Google to tie the page to
   // them. A link with a query is an ordering or tracking link (a few
   // businesses' "website" is one), not where the business lives: left out.
@@ -162,7 +213,7 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
   return (
     <BusinessUI businessId={b.id} photos={photos} alts={alts}>
       <GetAppProvider he={he} ios={stores.ios} android={stores.android}>
-      <JsonLd data={[ld, breadcrumb([[SITE_NAME, '/'], section, [b.name, path]])]} />
+      <JsonLd data={[ld, breadcrumb([[SITE_NAME, '/'], section, [b.name, path]]), faqPage(faq.items)].filter(Boolean)} />
       <div className="hidden desk:block"><Desktop v={v} kinds={more.kinds} more={more.cards} inNeighborhood={more.inNeighborhood} /></div>
       <div className="desk:hidden"><Phone v={v} /></div>
       </GetAppProvider>
@@ -185,6 +236,7 @@ function Desktop({ v, more, kinds, inNeighborhood }: { v: View; more: BusinessCa
         <div className="flex items-start gap-12 min-[1660px]:gap-[136px]">
           <div className="flex min-w-0 flex-1 flex-col gap-14">
             {v.about && <About v={v} />}
+            {v.faq.items.length > 0 && <Faq v={v} />}
             {hl.length > 0 && (
               <section>
                 <h2 className={title}>{t('נקודות בולטות', 'Highlights')}</h2>
@@ -325,6 +377,35 @@ function About({ v }: { v: View }) {
       <div className="mt-6 flex flex-col gap-[18px]">
         {paragraphs.map((p, i) => <p key={i} dir={dirOf(p)} className="whitespace-pre-line text-base leading-[1.6] text-[#3D3D3D]">{p}</p>)}
       </div>
+    </section>
+  );
+}
+
+/** The description's common questions as an accordion: the newsroom's
+ *  line ("שאלות נפוצות על …") the section's heading, each question a heading
+ *  that opens its answer, the closing note (if any) after them. The answers
+ *  are in the HTML while closed, for search to read with the FAQPage data.
+ *  [phone]: the phone's copy, with heading roles instead of tags. */
+function Faq({ v, phone = false }: { v: View; phone?: boolean }) {
+  const { faq } = v;
+  const H2 = phone ? 'p' : 'h2';
+  const H3 = phone ? 'p' : 'h3';
+  return (
+    <section className={phone ? 'mx-4 border-b border-line py-6' : 'max-w-[896px]'}>
+      <H2 {...(phone ? { role: 'heading', 'aria-level': 2 } : {})} dir={dirOf(faq.title)} className={phone ? phoneTitle : title}>{faq.title}</H2>
+      <div className={`${phone ? 'mt-3' : 'mt-6'} divide-y divide-line border-y border-line`}>
+        {faq.items.map((q, i) => (
+          <details key={i} className="group">
+            <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden ${phone ? 'py-3.5' : 'py-4'}`}>
+              <H3 {...(phone ? { role: 'heading', 'aria-level': 3 } : {})} dir={dirOf(q.question)}
+                className={phone ? 'text-sm font-semibold text-[#1F1F1F]' : 'text-lg font-semibold text-black'}>{q.question}</H3>
+              <ArrowDown2 size={phone ? 16 : 20} color="#123A72" className="shrink-0 transition-transform group-open:rotate-180" />
+            </summary>
+            <p dir={dirOf(q.answer)} className={`whitespace-pre-line pb-4 leading-[1.6] text-[#3D3D3D] ${phone ? 'text-sm' : 'text-base'}`}>{q.answer}</p>
+          </details>
+        ))}
+      </div>
+      {faq.after && <p dir={dirOf(faq.after)} className={`mt-4 whitespace-pre-line leading-[1.6] text-[#6D6D6D] ${phone ? 'text-xs' : 'text-sm'}`}>{faq.after}</p>}
     </section>
   );
 }
@@ -519,6 +600,16 @@ function SmallCard({ x, kind, lang }: { x: BusinessCard; kind?: Kind; lang: Lang
 
 const phoneTitle = 'text-base font-semibold text-[#1F1F1F]';
 
+/** A section title in the phone's copy of the page. Both layouts are in the
+ *  HTML, one hidden by the width, so real h2s here would give every heading
+ *  twice — "אודות …" and "מה חושבים תושבי העיר?" each appeared two times
+ *  (the client, 13 Dec). The desktop's h2s are the page's outline; here a
+ *  heading role keeps the titles headings to a screen reader on a phone,
+ *  where only this copy shows. */
+function PhoneHeading({ level, className, children }: { level: 2 | 3; className?: string; children: React.ReactNode }) {
+  return <p role="heading" aria-level={level} className={className}>{children}</p>;
+}
+
 function Phone({ v }: { v: View }) {
   const { b, t, he } = v;
   const kosher = kosherLabel(b.kosher_level);
@@ -638,11 +729,11 @@ function PhoneOverview({ v }: { v: View }) {
   return (
     <>
       <section className="mx-4 border-b border-line py-6">
-        <h2 className={phoneTitle}>{t(`אודות ${v.name}`, `About ${v.name}`)}</h2>
+        <PhoneHeading level={2} className={phoneTitle}>{t(`אודות ${v.name}`, `About ${v.name}`)}</PhoneHeading>
         {v.about && <div className="mt-3"><ExpandableText text={v.about} more={t('הצג עוד', 'See more')} less={t('הצג פחות', 'See less')} className="text-sm leading-[1.6] text-[#3D3D3D]" /></div>}
         {v.hours.length > 0 ? (
           <>
-            <h3 className={`mt-6 ${phoneTitle}`}>{t('שעות פתיחה', 'Working Hours')}</h3>
+            <PhoneHeading level={3} className={`mt-6 ${phoneTitle}`}>{t('שעות פתיחה', 'Working Hours')}</PhoneHeading>
             <ul className="mt-5 flex flex-col gap-5">
               {[1, 2, 3, 4, 5, 6, 7].map((d) => {
                 const h = byDay.get(d);
@@ -658,21 +749,22 @@ function PhoneOverview({ v }: { v: View }) {
           </>
         ) : v.hoursText ? (
           <>
-            <h3 className={`mt-6 ${phoneTitle}`}>{t('שעות פתיחה', 'Opening hours')}</h3>
+            <PhoneHeading level={3} className={`mt-6 ${phoneTitle}`}>{t('שעות פתיחה', 'Opening hours')}</PhoneHeading>
             <div className="mt-3"><HoursLines text={v.hoursText} he={he} /></div>
           </>
         ) : v.b.google_place_id ? <GoogleHours placeId={v.b.google_place_id} lang={v.lang} phone /> : null}
       </section>
+      {v.faq.items.length > 0 && <Faq v={v} phone />}
       {v.photos.length > 0 && (
         <section className="border-b border-line py-6">
-          <h2 className={`px-4 ${phoneTitle}`}>{t('גלריית העסק', 'Business Gallery')}</h2>
+          <PhoneHeading level={2} className={`px-4 ${phoneTitle}`}>{t('גלריית העסק', 'Business Gallery')}</PhoneHeading>
           <div className="mt-4 flex gap-2.5 overflow-x-auto px-4 [scrollbar-width:none]">
             {v.photos.map((_, i) => <PhotoThumb key={i} index={i} width={100} className="size-[100px] rounded-lg" />)}
           </div>
         </section>
       )}
       <section className="border-b border-line py-6">
-        <h2 className={`px-4 ${phoneTitle}`}>{t('מה חושבים תושבי העיר?', 'What Locals Are Saying')}</h2>
+        <PhoneHeading level={2} className={`px-4 ${phoneTitle}`}>{t('מה חושבים תושבי העיר?', 'What Locals Are Saying')}</PhoneHeading>
         <div className="mt-4"><PhoneSummary v={v} /></div>
         <div className="mt-6"><PhoneReviewList v={v} /></div>
       </section>
@@ -727,7 +819,7 @@ function PhoneMenu({ v }: { v: View }) {
     <div className="p-4">
       {sections(v.menu, false).map(([sec, items]) => (
         <div key={sec} className="pt-2">
-          {sec && <h3 className="mb-3 text-base font-semibold text-[#1F1F1F]">{sec}</h3>}
+          {sec && <PhoneHeading level={3} className="mb-3 text-base font-semibold text-[#1F1F1F]">{sec}</PhoneHeading>}
           {items.map((i) => (
             <div key={i.id} className="flex items-start gap-3 pb-3">
               <div className="min-w-0 flex-1">

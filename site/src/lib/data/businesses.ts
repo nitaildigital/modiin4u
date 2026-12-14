@@ -21,12 +21,14 @@ export type BizRow = {
   rating: number | null; review_count: number | null; kosher_level: string | null;
   has_delivery: boolean | null; phone: string | null; whatsapp: string | null; email: string | null;
   promoted_until: string | null; created_at: string | null;
+  /** For the restaurants page's questions (open on Shabbat, on Friday evening). */
+  open_on_shabbat: boolean | null; hours_text: string | null;
   neighborhoods: { name: string | null; name_en: string | null } | null;
 };
 
 const BIZ_FIELDS = 'id,slug,name,name_en,short_description,full_description,address,latitude,longitude,'
   + 'cover_url,og_image_url,logo_url,rating,review_count,kosher_level,has_delivery,phone,whatsapp,email,'
-  + 'promoted_until,created_at,neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
+  + 'open_on_shabbat,hours_text,promoted_until,created_at,neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
 
 /** The panel's business categories, in its order (fetchCategories). */
 export const businessCategories = cache(async (): Promise<BizCategory[]> => {
