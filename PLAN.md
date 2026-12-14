@@ -6573,3 +6573,60 @@ and the choices behind it:
   own address; the SEO-template H1 stays for old addresses.
 - Publisher Center was not set up: Google stopped taking new publications in
   April 2024 and ignores feeds since March 2025.
+
+## Shabbat page, restaurants page, business FAQ, redirects, scheduled articles (14 Dec)
+
+The client's second Discover/AI list (13 Dec).
+
+- **Shabbat times** (`/shabat-times-modiin/`). Title and H1 are the client's
+  ("זמני שבת במודיעין: כניסת שבת וצאת שבת השבוע"), with this week's times in
+  the title. Under the H1, one sentence with both times; then the card, a table
+  of the next 8 Shabbatot and festivals (one Hebcal calendar call, a
+  festival's span from its first candle lighting to its Havdalah), and
+  Friday's sunset from Hebcal's zmanim, the same elevated sunset its candle
+  lighting counts back from, cut to the minute so "20 minutes before" adds up.
+  How the times are counted (20 before, 30 after; some families 30 or 40 —
+  the client's words). Four FAQ answers built from the times and settings;
+  "what is open" points to the guide by its own title. Links: the newest
+  Torah column (newest story in עירוני titled "פרשת <a parasha Hebcal
+  named>" — "פרשת" alone also catches news), the guide, `/events/`.
+  WebPage `dateModified` is the Sunday the week began.
+- **Restaurants** (`/search-rest-modiin/`). Title, description and opening
+  words live in `app_settings.restaurants_page` (00095, seeded with the
+  client's title and description), edited in Businesses → "עמוד המסעדות";
+  `{count}` is the restaurants counted from the data. Quick links go to
+  existing categories; mehadrin has none (two restaurants are marked so), so
+  it has no link. Delivery uses the list's `?delivery=1`. A cuisine table
+  (the cuisine sub-categories, as in `servesCuisine`) and five FAQ answers,
+  each from the data: kosher (category or kosher level), open on Shabbat
+  (flag or category), Friday evening (Friday hours as published, closing at
+  20:00 or later), dairy, Yishpro.
+- **Business FAQ.** A description's block "שאלות נפוצות על …" (question lines
+  ending in "?", the answer on the lines after) becomes FAQPage data and an
+  accordion (the newsroom's line as the H2, an H3 per question). A blank
+  line and a non-question line end it; 42 end with a holiday-hours note,
+  which stays a paragraph. 113 businesses have one.
+- **Hours in the data.** Most businesses have only `hours_text`. It becomes
+  `openingHoursSpecification` only when every line is one day in Google's
+  form; otherwise nothing is guessed. `acceptsReservations` when a
+  restaurant has a reservation link. Ensō's "יום שבת1" was already so on
+  WordPress; the import cut nothing (162 match the old site; 8 were edited
+  since). Six more rows have a joined or cut line; listed for the client.
+- **Duplicate headings.** Both layouts are in the HTML, so every heading
+  appeared twice. The phone copy's titles are `role="heading"` paragraphs;
+  the desktop's h2s are the outline.
+- **Article H1** is the panel's title. WordPress's H1 matched it on every
+  story but the two the client retitled. Business pages keep WordPress's
+  H1 on purpose (it is often the fuller name).
+- **Redirects at once.** The panel, after saving a redirect, POSTs
+  `/__redirects/refresh/`. The middleware reads the list again (at most once
+  in 3 s, no input taken) and, for each address whose rule changed, fetches
+  it through nginx with `X-Modiin4u-Refresh: 1` in each cached language.
+  nginx honours that header only from the server's own addresses
+  (`cache.conf` map) and stores the fresh copy. Without the call, the
+  five-minute read still catches up.
+- **Scheduled articles.** Status `scheduled` (00093) with the time in
+  `published_at`; pg_cron publishes due ones every minute (00094), so the
+  push trigger fires as for a hand publish. The read policies show only
+  `published`. The panel allows a future date only for a scheduled article,
+  needs a cover for one, and dates an early hand publish now.
