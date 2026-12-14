@@ -6630,3 +6630,25 @@ The client's second Discover/AI list (13 Dec).
   push trigger fires as for a hand publish. The read policies show only
   `published`. The panel allows a future date only for a scheduled article,
   needs a cover for one, and dates an early hand publish now.
+
+## No Municipal section in the app (14 Dec, M4U-113)
+
+- **Why.** App Review turned 1.0.0 (12) down on 4 Dec under 5.1.1(ix), and
+  both of Apple's screenshots were of the Municipal tab. A main tab named
+  for the municipality, with a government building for its icon and tiles
+  for health, emergency, institutions, education and forms, reads as
+  government and health services. Apple publishes those only from an
+  organization's account. The private-app notice (build 12) and the
+  renames of 10 Dec changed the wording, not the tab (Michael's review).
+- **What.** The fifth tab is "גלו" / "Discover" with a compass. It holds Shabbat times, parking and parks,
+  with no search, no notice and no service tiles. `/municipal/<section>`
+  opens the tab. The iPad's wide layout drops the Municipal card from its
+  home page and shows the same tab. Clinics and pharmacies stay in the
+  business directory.
+- **Commented out, not removed** (Harshit). Michael suggested iOS only;
+  commenting out takes it from the Android app too. Uncomment the lines
+  marked M4U-113 once the account is an organization's. The website keeps
+  its municipal page, and the unused alert strip stays in the code.
+- **Store listing** (`docs/release-1.0.0-13/`): the municipal lines are
+  out of both descriptions, there is a new Review Note, and the "city
+  services" screenshot must be replaced.
