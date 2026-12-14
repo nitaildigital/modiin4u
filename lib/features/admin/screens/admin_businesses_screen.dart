@@ -16,6 +16,7 @@ import '../widgets/admin_load_error.dart';
 import '../widgets/seo_preview.dart';
 import '../widgets/image_upload_field.dart';
 import '../admin_language.dart';
+import 'admin_restaurants_page_settings.dart';
 
 class AdminBusinessesScreen extends ConsumerStatefulWidget {
   const AdminBusinessesScreen({super.key});
@@ -95,6 +96,13 @@ class _AdminBusinessesScreenState extends ConsumerState<AdminBusinessesScreen> {
             null => null,
           },
           actions: [
+            AdminToolbarButton(
+              label: tr('עמוד המסעדות', 'Restaurants page'),
+              icon: Icons.restaurant_outlined,
+              primary: false,
+              onPressed: () => AdminEditorPage.open<void>(context, const AdminRestaurantsPageSettings()),
+            ),
+            const SizedBox(width: 8),
             AdminToolbarButton(
               label: tr('עסק חדש', 'New business'),
               onPressed: () => _showBusinessEditor(context, ref),

@@ -347,7 +347,10 @@ class AdminArticleListNotifier
 
   Future<void> updateStatus(String id, String status) async {
     final before = _rowById(id);
-    await updateRow('articles', id, {'status': status});
+    // A scheduled article published from the list goes out now, so it is
+    // dated now rather than at the time it was waiting for.
+    final early = status == 'published' && before?['status'] == 'scheduled';
+    await updateRow('articles', id, {'status': status, if (early) 'published_at': nowForDatabase()});
     if (status == 'published') await _stampFirstPublication(id);
     await recordAdminAction(
       action: auditActionFor({'status': status}),

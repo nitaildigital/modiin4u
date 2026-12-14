@@ -88,10 +88,10 @@ class _AdminRedirectsScreenState extends ConsumerState<AdminRedirectsScreen> {
             tr(
               'כשכתובת של עמוד משתנה או שעמוד יורד, הפניה שולחת מבקרים וגוגל מהכתובת הישנה לחדשה. '
                   'קבועה (301) מעבירה לכתובת החדשה את מקומה של הישנה בגוגל; זמנית (302) לא. '
-                  'הפניה שכובתה נשארת ברשימה ואפשר להפעיל אותה שוב. שינוי מגיע לאתר תוך כ-5 דקות.',
+                  'הפניה שכובתה נשארת ברשימה ואפשר להפעיל אותה שוב. שינוי מגיע לאתר תוך שניות.',
               'When a page\'s address changes or a page goes, a redirect sends visitors and Google from the old address to the new one. '
                   'Permanent (301) passes the old address\'s place in Google to the new one; temporary (302) does not. '
-                  'A redirect turned off stays in the list and can be turned on again. A change reaches the site within about 5 minutes.',
+                  'A redirect turned off stays in the list and can be turned on again. A change reaches the site within seconds.',
             ),
             style: k.body.copyWith(fontSize: 13),
           ),

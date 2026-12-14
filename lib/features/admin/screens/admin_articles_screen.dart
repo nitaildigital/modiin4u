@@ -75,6 +75,12 @@ class _AdminArticlesScreenState extends ConsumerState<AdminArticlesScreen> {
                   .read(adminArticleListProvider.notifier)
                   .setStatusFilter('published');
             }),
+            AdminFilterChip(tr('מתוזמן', 'Scheduled'), _statusFilter == 'scheduled', () {
+              setState(() => _statusFilter = 'scheduled');
+              ref
+                  .read(adminArticleListProvider.notifier)
+                  .setStatusFilter('scheduled');
+            }),
             AdminFilterChip(tr('טיוטה', 'Draft'), _statusFilter == 'draft', () {
               setState(() => _statusFilter = 'draft');
               ref
@@ -930,6 +936,8 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
                     for (final (value, label) in [
                       ('draft', tr('טיוטה', 'Draft')),
                       ('published', tr('פורסם', 'Published')),
+                      // Published on its own at the date below (00094).
+                      ('scheduled', tr('מתוזמן', 'Scheduled')),
                       ('archived', tr('ארכיון', 'Archive')),
                       // Only offered to an article already there; the trash
                       // screen is where articles are sent to it.
@@ -955,7 +963,9 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  tr('נקבע בפרסום הראשון ונשאר קבוע, אלא אם משנים אותו כאן.', 'Set at first publication and kept, unless changed here.'),
+                  _status == 'scheduled'
+                      ? tr('הכתבה תתפרסם מעצמה בתאריך ובשעה האלה (שעון ישראל).', 'The article publishes itself at this date and time (Israel time).')
+                      : tr('נקבע בפרסום הראשון ונשאר קבוע, אלא אם משנים אותו כאן.', 'Set at first publication and kept, unless changed here.'),
                   style: k.hint.copyWith(fontSize: 12),
                 ),
                 const SizedBox(height: 8),
@@ -1308,11 +1318,12 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
     final date = await showDatePicker(
       locale: adminLocale,
       context: context,
-      initialDate: initial.isAfter(now) ? now : initial,
+      initialDate: initial.isAfter(now) && _status != 'scheduled' ? now : initial,
       firstDate: DateTime(2000),
-      // Nothing publishes an article at a future time, so a future date
-      // would only put it at the top of the feed dated tomorrow.
-      lastDate: now,
+      // A future date only for a scheduled article, which is published at
+      // it; on a published one it would put it at the top of the feed dated
+      // tomorrow.
+      lastDate: _status == 'scheduled' ? now.add(const Duration(days: 365)) : now,
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
@@ -1561,15 +1572,32 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
     // A story goes live only with its main picture (the client, 10 Dec).
     // Only when it is being published: the 52 older stories without one
     // stay editable as they are.
-    final publishing = !asDraft && _status == 'published' && _baseline['status'] != 'published';
+    // A scheduled one too: it goes live later without anyone looking.
+    final publishing = !asDraft && (_status == 'published' || _status == 'scheduled') && _baseline['status'] != _status;
     if (publishing && _coverImageUrl.text.trim().isEmpty) {
       _noImage(context);
       return;
     }
+    final now = israelNow();
+    final scheduling = !asDraft && _status == 'scheduled';
+    if (scheduling && (_publishedAt == null || !_publishedAt!.isAfter(now))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(tr('כדי לתזמן כתבה, בחרו תאריך ושעה עתידיים בשדה "תאריך פרסום".',
+              'To schedule an article, choose a future date and time under "Publication date".')),
+        ),
+      );
+      return;
+    }
 
     final fields = _collect(asDraft: asDraft);
-    if (_publishedAtChanged && _publishedAt != null) {
+    if (scheduling || (_publishedAtChanged && _publishedAt != null)) {
       fields['published_at'] = israelToStored(_publishedAt!);
+    }
+    // Published by hand before its time (a scheduled one set to published):
+    // it is out now, so it is dated now rather than in the future.
+    if (!asDraft && _status == 'published' && _publishedAt != null && _publishedAt!.isAfter(now)) {
+      fields['published_at'] = israelToStored(now);
     }
 
     // Null when the links could not be read: then they are not touched.
@@ -1757,6 +1785,7 @@ class _StatusPill extends StatelessWidget {
     final k = AdminKit.of(context);
     final (label, color) = switch (status) {
       'published' => (tr('פורסם', 'Published'), k.success),
+      'scheduled' => (tr('מתוזמן', 'Scheduled'), k.warning),
       'draft' => (tr('טיוטה', 'Draft'), k.inkSoft),
       'archived' => (tr('ארכיון', 'Archive'), k.muted),
       'trash' => (tr('פח', 'Trash'), k.danger),

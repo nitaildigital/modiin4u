@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import 'admin_table_notifier.dart';
 
@@ -22,6 +24,35 @@ class AdminRedirectListNotifier extends AdminTableNotifier {
         orderBy: 'created_at',
         hasStatus: false,
       );
+
+  @override
+  Future<void> create(Map<String, dynamic> row) async {
+    await super.create(row);
+    await refreshSiteRedirects();
+  }
+
+  @override
+  Future<void> update(String id, Map<String, dynamic> fields) async {
+    await super.update(id, fields);
+    await refreshSiteRedirects();
+  }
+}
+
+/// Asks the website to read its redirects now and refresh the cached copies
+/// of the addresses that changed (site/src/lib/redirects.ts,
+/// refreshRedirects) — otherwise a new redirect took effect only at the
+/// site's next five-minute read, and a page nginx had kept could hide it a
+/// minute more (the client, 13 Dec). A plain POST with no body, so the
+/// browser sends it without asking first. The save has already happened: if
+/// the site does not answer, the redirect still arrives at the next read.
+Future<void> refreshSiteRedirects() async {
+  try {
+    await http
+        .post(Uri.parse('https://www.modiin4u.co.il/__redirects/refresh/'))
+        .timeout(const Duration(seconds: 20));
+  } catch (e) {
+    debugPrint('Redirects refresh: $e');
+  }
 }
 
 /// The site's own host names: a link to one of them is an address on the
