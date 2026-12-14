@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'package:go_router/go_router.dart';
 
+/// Not shown anywhere: no screen builds it. Kept for later. It links to the
+/// Municipal page, so it stays unused while that page's tiles are commented
+/// out for App Review (M4U-113).
 class MunicipalAlertStrip extends StatefulWidget {
   const MunicipalAlertStrip({super.key});
 

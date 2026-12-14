@@ -551,7 +551,8 @@ class _WebHomeContentState extends ConsumerState<WebHomeContent> with WebLanguag
       // Municipal page at all — no card, no navbar or footer link — though
       // the phone's bottom bar has one. The icon is the app's own municipal
       // building, drawn in the same line style as the cards'.
-      (_t('Municipal', 'עירייה'), 'municipal', _t('City services & Shabbat', 'שירותי עירייה ושבת'), '/municipal'),
+      // Commented out (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's):
+      // (_t('Municipal', 'עירייה'), 'municipal', _t('City services & Shabbat', 'שירותי עירייה ושבת'), '/municipal'),
     ];
 
     Widget card((String, String, String, String) cat) {

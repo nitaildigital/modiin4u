@@ -84,10 +84,20 @@ class ShellScaffold extends StatelessWidget {
                       isActive: currentIndex == 3,
                       onTap: () => context.go('/news'),
                     ),
+                    // The Municipal tab, commented out (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's):
+                    // _NavItem(
+                    //   icon: IconsaxPlusLinear.bank,
+                    //   activeIcon: IconsaxPlusBold.bank,
+                    //   label: L.of(context).municipal,
+                    //   isActive: currentIndex == 4,
+                    //   onTap: () => context.go('/municipal'),
+                    // ),
                     _NavItem(
-                      icon: IconsaxPlusLinear.bank,
-                      activeIcon: IconsaxPlusBold.bank,
-                      label: L.of(context).municipal,
+                      icon: IconsaxPlusLinear.discover,
+                      activeIcon: IconsaxPlusBold.discover,
+                      label: Localizations.localeOf(context).languageCode == 'he'
+                          ? 'גלו'
+                          : 'Discover',
                       isActive: currentIndex == 4,
                       onTap: () => context.go('/municipal'),
                     ),

@@ -10,8 +10,9 @@ import '../../../l10n/month_names.dart';
 import '../providers/municipal_links.dart';
 import '../providers/shabbat_providers.dart';
 import '../widgets/shabbat_widgets.dart';
-import '../widgets/unofficial_notice.dart';
-import 'web_municipal_screen.dart';
+// Commented out with the Municipal page (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's):
+// import '../widgets/unofficial_notice.dart';
+// import 'web_municipal_screen.dart';
 import '../providers/parking_providers.dart';
 
 /// Municipal – responsive wrapper.
@@ -22,7 +23,9 @@ class MunicipalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth > 1100) return const WebMunicipalContent();
+        // The desktop page, also what an iPad in landscape shows; commented
+        // out with its service tiles (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's).
+        // if (constraints.maxWidth > 1100) return const WebMunicipalContent();
         return const _MobileMunicipalContent();
       },
     );
@@ -52,17 +55,18 @@ class _MobileMunicipalContentState extends State<_MobileMunicipalContent> {
     // Icons are the Figma "Municipal" frame's (643:6301).
     _Service(l.svcParking, 'assets/icons/m_municipal_parking.svg', '/parking'),
     _Service(l.svcShabbat, 'assets/icons/m_municipal_shabbat.svg', '/shabbat'),
-    _Service(
-      l.svcInstitutions,
-      'assets/icons/m_municipal_institutions.svg',
-      '/municipal/institutions',
-    ),
-    _Service(l.svcHealth, 'assets/icons/m_municipal_health.svg', '/municipal/health'),
-    _Service(l.svcEducation, 'assets/icons/m_municipal_education.svg', '/municipal/education'),
-    _Service(l.svcTransport, 'assets/icons/m_municipal_transport.svg', '/municipal/transport'),
-    _Service(l.svcEmergency, 'assets/icons/m_municipal_emergency.svg', '/municipal/emergency'),
+    // Commented out (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's):
+    // _Service(
+    //   l.svcInstitutions,
+    //   'assets/icons/m_municipal_institutions.svg',
+    //   '/municipal/institutions',
+    // ),
+    // _Service(l.svcHealth, 'assets/icons/m_municipal_health.svg', '/municipal/health'),
+    // _Service(l.svcEducation, 'assets/icons/m_municipal_education.svg', '/municipal/education'),
+    // _Service(l.svcTransport, 'assets/icons/m_municipal_transport.svg', '/municipal/transport'),
+    // _Service(l.svcEmergency, 'assets/icons/m_municipal_emergency.svg', '/municipal/emergency'),
     _Service(l.svcParks, 'assets/icons/m_municipal_parks.svg', '/parks'),
-    _Service(l.svcForms, 'assets/icons/m_municipal_forms.svg', kMunicipalFormsUrl),
+    // _Service(l.svcForms, 'assets/icons/m_municipal_forms.svg', kMunicipalFormsUrl),
   ];
 
   @override
@@ -80,7 +84,10 @@ class _MobileMunicipalContentState extends State<_MobileMunicipalContent> {
               // Title
               // ═══════════════════════════════════
               Text(
-                l.municipal,
+                // l.municipal — the Municipal page's title.
+                Localizations.localeOf(context).languageCode == 'he'
+                    ? 'גלו'
+                    : 'Discover',
                 style: TextStyle(
                   fontFamily: AppFonts.inter,
                   fontSize: 16,
@@ -93,55 +100,56 @@ class _MobileMunicipalContentState extends State<_MobileMunicipalContent> {
               // ═══════════════════════════════════
               // Search bar
               // ═══════════════════════════════════
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: const Color(0xFFE7E7E7)),
-                    borderRadius: BorderRadius.circular(50),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        IconsaxPlusLinear.search_normal_1,
-                        size: 18,
-                        color: Color(0xFF6D6D6D),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-                          textInputAction: TextInputAction.search,
-                          style: TextStyle(
-                            fontFamily: AppFonts.inter,
-                            fontSize: 14,
-                            color: Colors.black,
-                          ),
-                          decoration: InputDecoration(
-                            isCollapsed: true,
-                            // The theme fills fields grey; the pill is the box.
-                            filled: false,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            hintText: l.searchMunicipal,
-                            hintStyle: TextStyle(
-                              fontFamily: AppFonts.inter,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: const Color(0xFF6D6D6D),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
+              // The search bar, for the nine tiles; commented out (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's).
+              // Padding(
+              //   padding: const EdgeInsets.symmetric(horizontal: 16),
+              //   child: Container(
+              //     height: 48,
+              //     padding: const EdgeInsets.symmetric(horizontal: 16),
+              //     decoration: BoxDecoration(
+              //       color: Colors.white,
+              //       border: Border.all(color: const Color(0xFFE7E7E7)),
+              //       borderRadius: BorderRadius.circular(50),
+              //     ),
+              //     child: Row(
+              //       children: [
+              //         const Icon(
+              //           IconsaxPlusLinear.search_normal_1,
+              //           size: 18,
+              //           color: Color(0xFF6D6D6D),
+              //         ),
+              //         const SizedBox(width: 8),
+              //         Expanded(
+              //           child: TextField(
+              //             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+              //             textInputAction: TextInputAction.search,
+              //             style: TextStyle(
+              //               fontFamily: AppFonts.inter,
+              //               fontSize: 14,
+              //               color: Colors.black,
+              //             ),
+              //             decoration: InputDecoration(
+              //               isCollapsed: true,
+              //               // The theme fills fields grey; the pill is the box.
+              //               filled: false,
+              //               border: InputBorder.none,
+              //               enabledBorder: InputBorder.none,
+              //               focusedBorder: InputBorder.none,
+              //               hintText: l.searchMunicipal,
+              //               hintStyle: TextStyle(
+              //                 fontFamily: AppFonts.inter,
+              //                 fontSize: 14,
+              //                 fontWeight: FontWeight.w400,
+              //                 color: const Color(0xFF6D6D6D),
+              //               ),
+              //             ),
+              //           ),
+              //         ),
+              //       ],
+              //     ),
+              //   ),
+              // ),
+              // const SizedBox(height: 20),
 
               // ═══════════════════════════════════
               // Scrollable content
@@ -154,8 +162,9 @@ class _MobileMunicipalContentState extends State<_MobileMunicipalContent> {
                     children: [
                       // Not the municipality's app, and its sources: first,
                       // where it is seen before anything else (Google Play).
-                      const UnofficialNotice(),
-                      const SizedBox(height: 24),
+                      // Commented out (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's):
+                      // const UnofficialNotice(),
+                      // const SizedBox(height: 24),
 
                       // ── Quick Info ──
                       Text(
@@ -184,7 +193,10 @@ class _MobileMunicipalContentState extends State<_MobileMunicipalContent> {
 
                       // ── Municipal Services ──
                       Text(
-                        l.municipalServices,
+                        // l.municipalServices — the Municipal page's heading.
+                        Localizations.localeOf(context).languageCode == 'he'
+                            ? 'עוד במודיעין'
+                            : "More in Modi'in",
                         style: TextStyle(
                           fontFamily: AppFonts.inter,
                           fontSize: 16,
@@ -192,16 +204,16 @@ class _MobileMunicipalContentState extends State<_MobileMunicipalContent> {
                           color: const Color(0xFF1F1F1F),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l.exploreServices,
-                        style: TextStyle(
-                          fontFamily: AppFonts.inter,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF6D6D6D),
-                        ),
-                      ),
+                      // const SizedBox(height: 4),
+                      // Text(
+                      //   l.exploreServices,
+                      //   style: TextStyle(
+                      //     fontFamily: AppFonts.inter,
+                      //     fontSize: 14,
+                      //     fontWeight: FontWeight.w400,
+                      //     color: const Color(0xFF6D6D6D),
+                      //   ),
+                      // ),
                       const SizedBox(height: 15),
 
                       // Service grid 3×3

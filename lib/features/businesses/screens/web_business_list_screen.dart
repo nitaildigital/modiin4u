@@ -161,7 +161,8 @@ class _WebBusinessListContentState extends ConsumerState<WebBusinessListContent>
                       const SizedBox(width: 8),
                       Text(
                         widget.parks
-                            ? _t('Municipal Services', 'שירותי עירייה')
+                            // ? _t('Municipal Services', 'שירותי עירייה')
+                            ? _t('Discover', 'גלו')
                             : _t('All Businesses', 'כל העסקים'),
                         style: TextStyle(
                           fontFamily: AppFonts.inter,

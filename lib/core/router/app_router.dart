@@ -648,11 +648,14 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/municipal/:section',
       parentNavigatorKey: _rootNavigatorKey,
-      redirect: (context, state) =>
-          MunicipalSection.fromSlug(state.pathParameters['section'] ?? '') ==
-              null
-          ? '/municipal'
-          : null,
+      // Every section opens the tab now, the tiles being commented out
+      // (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's); an old link or a chat answer can still name one.
+      redirect: (context, state) => '/municipal',
+      // redirect: (context, state) =>
+      //     MunicipalSection.fromSlug(state.pathParameters['section'] ?? '') ==
+      //         null
+      //     ? '/municipal'
+      //     : null,
       pageBuilder: (context, state) => _slideTransition(
         MunicipalPlacesScreen(
           section: MunicipalSection.fromSlug(state.pathParameters['section']!)!,
