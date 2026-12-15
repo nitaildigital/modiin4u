@@ -6657,3 +6657,26 @@ The client's second Discover/AI list (13 Dec).
   card, as that layout has no bottom bar; the tab there has the wide
   layout's own bar; the Parking page's back link and the English name of
   one event category no longer say "Municipal".
+
+## "Join the Facebook group" strip (15 Dec)
+
+- **What.** The client's brief: a strip under the headline of every article
+  and the name of every business page, linking to the residents' group
+  (`GroupStrip`, `.m4u-gstrip` in globals.css). Not on
+  /news/modiin-modiinim-facebook-group/, which is about the group. The
+  design starts from his example: the same parts and his drawn faces, a
+  card rather than a pill, and on a phone two of the faces on the logo's
+  edge, where his example hid them.
+- **His rules.** Part of the page from the server at a fixed height (no
+  layout shift), movement by transform and opacity only and none under
+  "reduce motion", a new tab, `join_fb_group` to GA4 with the placement and
+  the path.
+- **On a phone's article** the picture is above the headline (his choice,
+  23 Oct), so the strip is under the date but below the picture.
+- **The member count** is one number in the panel (Home builder → "קבוצת
+  הפייסבוק"; `facebook_group` in app_settings, no migration). Until it is
+  saved there, the site shows the brief's 54,000.
+- **The business cover's** text starts 40 px higher, or a name of two lines
+  pushed the address out of it.
+- The English headlines are ours, for the client to approve. He saw
+  the preview and approved it before it went live.

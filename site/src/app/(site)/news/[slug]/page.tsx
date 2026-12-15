@@ -20,6 +20,11 @@ import { ownPhoto, ownPhotoSet } from '@/lib/photos';
 import { authorOf } from '@/lib/data/authors';
 import { imageSize } from '@/lib/data/image-sizes';
 import { faqFromHtml, faqPage } from '@/lib/faq';
+import { groupMembers } from '@/lib/data/facebook-group';
+import { GroupStrip } from '@/components/group/GroupStrip';
+
+/** The story about the Facebook group itself, which has no strip to join it. */
+const GROUP_STORY = 'modiin-modiinim-facebook-group';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -56,9 +61,9 @@ export default async function ArticlePage({ params }: Props) {
   const t = tr(lang);
   const path = `/news/${slug}/`;
   const image = a.featured_image || a.og_image;
-  const [cats, comments, side, defaults, stores, author, size] = await Promise.all([
+  const [cats, comments, side, defaults, stores, author, size, members] = await Promise.all([
     categoriesOf('article', a.id), articleComments(a.id), banners('NEWS_SIDEBAR'), articleBannerDefaults(), storeLinks(),
-    authorOf(a.author_id), imageSize(image),
+    authorOf(a.author_id), imageSize(image), groupMembers(),
   ]);
   const [likes, own] = await Promise.all([reactionCounts('comment', comments.map((c) => c.id)), reactionCounts('article', [a.id])]);
   const articleLikes = own[a.id]?.likes ?? 0;
@@ -172,6 +177,7 @@ export default async function ArticlePage({ params }: Props) {
               )}
             </p>
           )}
+          {slug !== GROUP_STORY && <div className="mt-5 desk:mt-6"><GroupStrip placement="article" members={members} lang={lang} /></div>}
           <hr className="mt-5 border-line desk:hidden" />
         </div>
       </div>

@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../providers/admin_home_builder_provider.dart';
 import '../admin_language.dart';
 import '../ui/admin_kit.dart';
+import 'admin_facebook_group_settings.dart';
 
 class AdminHomeBuilderScreen extends ConsumerStatefulWidget {
   const AdminHomeBuilderScreen({super.key});
@@ -46,6 +47,12 @@ class _AdminHomeBuilderScreenState
             ],
           ),
           actions: [
+            AdminToolbarButton(
+              primary: false,
+              icon: Icons.groups_outlined,
+              label: tr('קבוצת הפייסבוק', 'Facebook group'),
+              onPressed: () => AdminEditorPage.open<void>(context, const AdminFacebookGroupSettings()),
+            ),
             AdminToolbarButton(
               primary: false,
               icon: Icons.publish,

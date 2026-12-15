@@ -9,6 +9,8 @@ import {
   type Business, type BusinessCard, type Kind, type MenuItem,
 } from '@/lib/data/business';
 import { JsonLd } from '@/components/JsonLd';
+import { groupMembers } from '@/lib/data/facebook-group';
+import { GroupStrip } from '@/components/group/GroupStrip';
 import { faqFromText, faqPage, type TextFaq } from '@/lib/faq';
 import { directionsUrl, shownPhone, telNumber, waNumber } from '@/lib/contact';
 import { BusinessUI, BackButton, CallMenu, CoverPhoto, ExpandableText, GalleryStrip, PhoneTabs, PhotoThumb, ShareMenu, ShowAllPhotos, TrackedLink } from './ui';
@@ -92,6 +94,8 @@ function openingHoursFromText(text: string | null) {
 
 /** Everything the two layouts read, worked out once. */
 type View = {
+  /** The Facebook group's size, for the strip under the name. */
+  members: number;
   b: Business; lang: Lang; he: boolean; t: T; path: string;
   name: string; heading: string; kind: string | null; about: string;
   /** The common questions at the end of the description, when it has them
@@ -121,11 +125,12 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
     b.kind === 'park' ? null : restaurantCuisines(b.id),
   ]);
   const replies = await reviewReplies(raw.map((r) => r.id));
-  const [reviewCounts, replyCounts, stores, own] = await Promise.all([
+  const [reviewCounts, replyCounts, stores, own, members] = await Promise.all([
     reactionCounts('review', raw.map((r) => r.id)),
     reactionCounts('comment', Object.values(replies).flat().map((x) => x.id)),
     storeLinks(),
     reactionCounts('business', [b.id]),
+    groupMembers(),
   ]);
   const likes = own[b.id]?.likes ?? 0;
   const resident = t('תושב', 'Resident');
@@ -139,7 +144,7 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
   const full = b.full_description?.trim() || null;
   const faq = faqFromText((full ?? b.short_description ?? '').trim());
   const v: View = {
-    b, lang, he, t, path, name,
+    b, lang, he, t, path, name, members,
     // Google reads the Hebrew page: WordPress's H1 where the address had one.
     heading: he ? h1For(path, b.name) : name,
     kind: k ? localName(k.category.name, k.category.name_en, lang) : null,
@@ -315,11 +320,14 @@ function Hero({ v }: { v: View }) {
       <div className="absolute inset-y-0 start-0 w-1/2"
         style={{ backgroundImage: `linear-gradient(to ${he ? 'left' : 'right'}, rgba(0,0,0,.8) 1.2%, rgba(0,0,0,.8) 52.3%, rgba(0,0,0,0))` }} />
       <div className="wrap relative h-full"><div className="relative h-full">
-        <div className="absolute inset-x-0 top-[158px] flex items-start gap-[33px]">
+        {/* 158 in the design; 40 higher to make room for the group's strip,
+            or a name of two lines pushed the address out of the cover. */}
+        <div className="absolute inset-x-0 top-[118px] flex items-start gap-[33px]">
           <HeroLogo url={b.logo_url} isPark={v.isPark} />
           <div className="min-w-0 flex-1">
             <p role="heading" aria-level={1} dir={dirOf(v.heading)} className="line-clamp-2 font-nunito text-[48px] font-semibold leading-[1.23] text-white">{v.heading}</p>
             {facts && <p className="mt-3.5 text-base text-white">{facts}</p>}
+            <div className="mt-5"><GroupStrip placement="business" members={v.members} lang={v.lang} /></div>
             <div className="mt-6 flex gap-4">
               {count > 0 && <GlassPill icon="/web/business/star14.svg" label={t(`${(b.rating ?? 0).toFixed(1)} · ${count} ביקורות`, `${(b.rating ?? 0).toFixed(1)} · ${count} reviews`)} />}
               {kosher && <GlassPill icon="/web/business/check14.svg" label={he ? kosher : 'Kosher'} />}
@@ -662,6 +670,7 @@ function Phone({ v }: { v: View }) {
       <div className="mt-3 px-4">
         <h1 className="font-nunito text-[28px] font-semibold leading-tight text-black">{v.heading}</h1>
         <p className="mt-1.5 text-sm text-[#6D6D6D]">{v.kind ?? b.short_description ?? b.full_description ?? ''}</p>
+        <div className="mt-4"><GroupStrip placement="business" members={v.members} lang={v.lang} /></div>
       </div>
 
       <div className="mt-4 flex items-center px-4 text-sm">

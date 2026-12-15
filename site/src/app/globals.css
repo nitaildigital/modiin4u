@@ -69,3 +69,72 @@ html body #personaai-proactive-bubble { display: none !important; }
 /* The bar along the top while a tapped link's page is on its way
    (NavProgress): most of the way out quickly, then slowly. */
 @keyframes nav-progress { from { width: 0; } 20% { width: 45%; } to { width: 88%; } }
+
+/* "Join the residents' Facebook group" (GroupStrip; the client's brief, 15
+   Dec). Its height is fixed, and what moves is only transform and opacity,
+   so it never shifts the page; nothing moves for a reader who asked their
+   device for less motion. */
+.m4u-gstrip {
+  position: relative; display: flex; align-items: center; gap: 14px; box-sizing: border-box;
+  width: 100%; max-width: 560px; min-height: 72px; padding: 10px 14px;
+  border: 1px solid rgba(8, 102, 255, .22); border-radius: 18px;
+  background: linear-gradient(to left, #E3EEFF, #F6FAFF 55%, #fff);
+  box-shadow: 0 4px 16px rgba(18, 58, 114, .10);
+  color: #123A72; text-decoration: none; transition: transform .2s ease;
+}
+[dir="ltr"] .m4u-gstrip { background: linear-gradient(to right, #E3EEFF, #F6FAFF 55%, #fff); }
+.m4u-gstrip:focus-visible { outline: 3px solid #0866FF; outline-offset: 2px; }
+.m4u-gstrip__people { display: flex; flex: none; align-items: center; }
+.m4u-gstrip__logo { position: relative; z-index: 1; flex: none; width: 46px; height: 46px; }
+.m4u-gstrip__logo svg { position: relative; display: block; width: 100%; height: 100%; border: 2px solid #fff; border-radius: 50%; background: #fff; }
+.m4u-gstrip__logo::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: #0866FF; opacity: 0; animation: m4u-ping 4.8s ease-out infinite; }
+.m4u-gstrip__face, .m4u-gstrip__count {
+  flex: none; width: 34px; height: 34px; margin-inline-start: -10px; overflow: hidden;
+  border: 2px solid #fff; border-radius: 50%; background: #fff;
+}
+.m4u-gstrip__face { animation: m4u-hello 4.8s ease-in-out infinite; }
+.m4u-gstrip__face:nth-child(3) { animation-delay: .15s; }
+.m4u-gstrip__face:nth-child(4) { animation-delay: .3s; }
+.m4u-gstrip__face svg { display: block; width: 100%; height: 100%; }
+.m4u-gstrip__count { display: flex; align-items: center; justify-content: center; background: #123A72; color: #fff; font-size: 9px; font-weight: 700; }
+.m4u-gstrip__text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.25; }
+.m4u-gstrip__title { font-size: 17px; font-weight: 700; }
+.m4u-gstrip__sub { color: #4B5D78; font-size: 13px; }
+.m4u-gstrip__btn {
+  position: relative; display: inline-flex; flex: none; align-items: center; gap: 6px; overflow: hidden;
+  min-height: 44px; padding: 0 18px; border-radius: 999px; background: #0866FF; color: #fff; font-size: 15px; font-weight: 700;
+}
+.m4u-gstrip__btn::after {
+  content: ""; position: absolute; inset-block: 0; left: 0; width: 45%; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent);
+  animation: m4u-shine 4.8s ease-in-out 1.2s infinite;
+}
+.m4u-gstrip__arrow { width: 14px; height: 14px; transition: transform .2s ease; }
+[dir="ltr"] .m4u-gstrip__arrow { transform: scaleX(-1); }
+@media (hover: hover) {
+  .m4u-gstrip:hover { transform: translateY(-2px); }
+  .m4u-gstrip:hover .m4u-gstrip__btn { background: #0652C9; }
+  .m4u-gstrip:hover .m4u-gstrip__arrow { transform: translateX(-4px); }
+  [dir="ltr"] .m4u-gstrip:hover .m4u-gstrip__arrow { transform: translateX(4px) scaleX(-1); }
+}
+/* A phone: one row. The people gather on the logo's edge, smaller, so the
+   community is still there beside the words and the button. */
+@media (max-width: 560px) {
+  .m4u-gstrip { gap: 8px; min-height: 64px; padding: 8px; border-radius: 16px; }
+  .m4u-gstrip__people { position: relative; width: 48px; height: 46px; }
+  .m4u-gstrip__logo { position: absolute; top: 0; inset-inline-start: 0; z-index: 0; width: 36px; height: 36px; }
+  .m4u-gstrip__face { position: absolute; bottom: 0; z-index: 1; width: 22px; height: 22px; margin: 0; border-width: 1.5px; }
+  .m4u-gstrip__face:nth-child(2) { inset-inline-start: 10px; }
+  .m4u-gstrip__face:nth-child(3) { inset-inline-start: 26px; }
+  .m4u-gstrip__face:nth-child(4), .m4u-gstrip__count { display: none; }
+  .m4u-gstrip__title { font-size: clamp(13px, 3.8vw, 16px); white-space: nowrap; }
+  .m4u-gstrip__sub { font-size: clamp(10.5px, 3.05vw, 13px); white-space: nowrap; }
+  .m4u-gstrip__btn { min-height: 40px; padding: 0 12px; font-size: 14px; }
+  .m4u-gstrip__arrow { display: none; }
+}
+@keyframes m4u-ping { 0% { transform: scale(1); opacity: .4; } 25%, 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes m4u-hello { 0%, 14%, 100% { transform: none; } 7% { transform: translateY(-4px); } }
+@keyframes m4u-shine { 0% { transform: translateX(260%) skewX(-18deg); opacity: 1; } 22% { transform: translateX(-130%) skewX(-18deg); opacity: 1; } 23%, 100% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .m4u-gstrip, .m4u-gstrip *, .m4u-gstrip *::before, .m4u-gstrip *::after { animation: none !important; transition: none !important; }
+}
