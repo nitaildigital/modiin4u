@@ -133,7 +133,8 @@ class _WebParkingContentState extends ConsumerState<WebParkingContent>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      l.municipalServices,
+                      // l.municipalServices — commented out (App Review, M4U-113).
+                      _isHebrew ? 'גלו' : 'Discover',
                       style: TextStyle(
                         fontFamily: AppFonts.inter,
                         fontSize: 14,

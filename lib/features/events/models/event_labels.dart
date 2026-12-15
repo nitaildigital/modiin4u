@@ -124,8 +124,12 @@ class EventLabels {
   static const _englishCategory = {
     'concerts': 'Music',
     'music': 'Music',
-    'community': 'Municipal & Community',
-    'municipal-community': 'Municipal & Community',
+    // 'Municipal & Community' in the design; commented out (App Review,
+    // 5.1.1(ix), M4U-113).
+    // 'community': 'Municipal & Community',
+    // 'municipal-community': 'Municipal & Community',
+    'community': 'Community',
+    'municipal-community': 'Community',
     'kids': 'Kids & Family',
     'kids-family': 'Kids & Family',
     'sports-events': 'Sports',

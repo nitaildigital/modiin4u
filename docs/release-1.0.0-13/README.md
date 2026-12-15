@@ -20,9 +20,11 @@ organization's account, and the client's is a person's (Michael's review,
     directory.
 - **Old links:** `/municipal/<section>` links, such as an old link or an
   answer from the chat, open the Discover tab.
-- **iPad:** in landscape the iPad shows the wide (desktop) layout. Its home
-  page no longer has the Municipal card, and the tab is the same Discover
-  page.
+- **iPad:** in landscape the iPad shows the wide (desktop) layout, which has
+  no bottom bar. Its home page has a Discover card in place of the Municipal
+  one, and the Discover page has the wide layout's top bar.
+- **Wording:** the Parking page's back link (iPad landscape) and the English
+  name of one event category no longer say "Municipal".
 - **Alert strip:** the municipal alert strip is not shown anywhere. It was
   already unused; the file is kept.
 
@@ -36,7 +38,8 @@ keeps its municipal page.
 - `/municipal/health` and `/municipal/emergency` open the Discover tab.
 - The home screen has no municipal strip.
 
-**Not checked:** iPad. The only simulator on this machine is an iPhone.
+**iPad:** checked on 15 Dec in a browser at the iPad Air 11-inch's landscape
+size (1180 × 820), not on an iPad: this machine has no iPad simulator.
 
 ## Before building
 
@@ -54,7 +57,8 @@ keeps its municipal page.
 
 The store descriptions below are the descriptions of 1.0.0 (12)
 (`docs/release-1.0.0-12/store-descriptions.md`) with the municipal wording
-removed. Nothing else is changed.
+removed, and without the emoji icons (Harshit, 15 Dec). Nothing else is
+changed.
 
 **Changes in the English description:**
 - **Opening paragraph:** shortened to one sentence that says the app is
@@ -62,8 +66,7 @@ removed. Nothing else is changed.
 - **"municipal announcements":** removed.
 - **"municipal points of interest":** changed to "points of interest".
 - **"Municipal Information & Utilities" section:**
-  - Its heading is now "Shabbat Times, Parking & Parks", and its icon is
-    🧭 instead of 🏛️.
+  - Its heading is now "Shabbat Times, Parking & Parks".
   - The line "Emergency numbers, municipal forms, and city services" is
     removed.
 - **"Smart City Assistant":** renamed "Smart Local Assistant". It now
@@ -80,34 +83,34 @@ Welcome to Modiin4u (מודיעין בשבילך) – the all-in-one local compa
 
 Whether you are a longtime resident or new to town, Modiin4u connects you directly with everything happening across the city in one fast, beautiful app.
 
-🌟 Key Features:
+Key Features:
 
-🍽️ Local Businesses & Dining
+Local Businesses & Dining
 • Comprehensive local business directory: opening hours, kosher details, and contact info.
 • Explore the best cafés, restaurants, and shops with authentic resident reviews.
 • One-tap navigation via Waze or Google Maps.
 
-📰 Real-Time City News & Alerts
+Real-Time City News & Alerts
 • Stay updated with local news, community stories, and traffic updates.
 • Instant push notifications for important local alerts and events.
 
-🎉 Events, Culture & Leisure
+Events, Culture & Leisure
 • Live city events calendar: concerts, kids' activities, sports, and cultural happenings.
 • Discover nearby parks, playgrounds, and points of interest.
 
-🎁 Exclusive Local Deals
+Exclusive Local Deals
 • Special discount coupons and resident promotions from local shops and restaurants.
 • Claim deals and support the local Modi'in community.
 
-🏡 Real Estate & Neighborhoods
+Real Estate & Neighborhoods
 • Search apartments for rent or sale across Modi'in neighborhoods.
 • Post your own listing directly with photos and property details.
 
-🧭 Shabbat Times, Parking & Parks
+Shabbat Times, Parking & Parks
 • Shabbat entrance and exit times.
 • City parking lots with real-time location and navigation.
 
-💬 Smart Local Assistant (Ask)
+Smart Local Assistant (Ask)
 • Fast AI answers to common local questions.
 
 Download Modiin4u today and experience the best of Modi'in right in your pocket!
@@ -122,37 +125,37 @@ Download Modiin4u today and experience the best of Modi'in right in your pocket!
 
 בין אם אתם תושבים ותיקים ובין אם חדשים בעיר, מודיעין בשבילך מרכזת במקום אחד את כל המידע והאירועים שאתם צריכים בחיי היומיום:
 
-🌟 מה תמצאו באפליקציה?
+מה תמצאו באפליקציה?
 
-🍽️ מדריך מסעדות ועסקים מקומיים
+מדריך מסעדות ועסקים מקומיים
 • אינדקס עסקים מקיף: שעות פתיחה, תפריטים, כשרות ודרכי התקשרות.
 • מסעדות, בתי קפה וברים עם ביקורות אמיתיות של תושבים.
 • ניווט מהיר בוויז ובגוגל מפות ישירות לבית העסק.
 
-📰 חדשות ועדכונים מקומיים בזמן אמת
+חדשות ועדכונים מקומיים בזמן אמת
 • מבזקי חדשות מקומיים, חינוך וספורט.
 • עדכוני תנועה ועבודות בכבישים במודיעין.
 • התראות פוש על אירועים ונושאים שחשוב לדעת.
 
-🎉 אירועים, תרבות ופנאי
+אירועים, תרבות ופנאי
 • לוח אירועים מקומי: הופעות, פעילויות לילדים, חוגים וסדנאות.
 • פארקים, גינות שעשועים ומוקדי עניין בעיר.
 • אפשרות לשריין מקום ולשתף עם חברים.
 
-🎁 מבצעים והטבות בלעדיות
+מבצעים והטבות בלעדיות
 • קופונים והטבות שוות במיוחד לעסקים מקומיים בעיר.
 • חיסכון אמיתי במסעדות, שירותים וקניות במודיעין.
 
-🏡 נדל"ן בעיר
+נדל"ן בעיר
 • לוח דירות להשכרה ולמכירה במודיעין.
 • מידע על שכונות העיר ותמונות מהשטח.
 • פרסום דירה בקלות ישירות מתוך האפליקציה.
 
-🧭 שבת, חניה ופארקים
+שבת, חניה ופארקים
 • זמני כניסת ויציאת שבת ולוח חגים.
 • איתור חניונים פנויים בעיר וניווט אליהם.
 
-💬 עוזר חכם (Ask)
+עוזר חכם (Ask)
 • מענה מיידי לשאלות על העיר בלחיצת כפתור.
 
 הורידו עכשיו את "מודיעין בשבילך" והישארו מחוברים לכל מה שקורה בעיר שלכם!

@@ -7,6 +7,7 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/month_names.dart';
+import '../../../shared/widgets/web_chrome.dart';
 import '../providers/municipal_links.dart';
 import '../providers/shabbat_providers.dart';
 import '../widgets/shabbat_widgets.dart';
@@ -26,8 +27,41 @@ class MunicipalScreen extends StatelessWidget {
         // The desktop page, also what an iPad in landscape shows; commented
         // out with its service tiles (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's).
         // if (constraints.maxWidth > 1100) return const WebMunicipalContent();
+        if (constraints.maxWidth > 1100) return const _WideDiscover();
         return const _MobileMunicipalContent();
       },
+    );
+  }
+}
+
+/// The tab on an iPad in landscape, which has no bottom bar: the same
+/// content under the wide layout's own bar, so there is a way on from it.
+class _WideDiscover extends StatefulWidget {
+  const _WideDiscover();
+
+  @override
+  State<_WideDiscover> createState() => _WideDiscoverState();
+}
+
+class _WideDiscoverState extends State<_WideDiscover> with WebLanguageState<_WideDiscover> {
+  @override
+  Widget build(BuildContext context) {
+    final hebrew = webIsHebrew.value;
+    return Localizations.override(
+      context: context,
+      locale: Locale(hebrew ? 'he' : 'en'),
+      child: Directionality(
+        textDirection: hebrew ? TextDirection.rtl : TextDirection.ltr,
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          body: Column(
+            children: [
+              WebNavbar(isHebrew: hebrew),
+              const Expanded(child: _MobileMunicipalContent()),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

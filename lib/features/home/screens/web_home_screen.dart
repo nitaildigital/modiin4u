@@ -553,6 +553,9 @@ class _WebHomeContentState extends ConsumerState<WebHomeContent> with WebLanguag
       // building, drawn in the same line style as the cards'.
       // Commented out (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's):
       // (_t('Municipal', 'עירייה'), 'municipal', _t('City services & Shabbat', 'שירותי עירייה ושבת'), '/municipal'),
+      // In its place: an iPad in landscape has no bottom bar, and this is
+      // its only way to the Shabbat times, the parking and the parks.
+      (_t('Discover', 'גלו'), 'discover', _t('Shabbat, Parking & Parks', 'שבת, חניה ופארקים'), '/municipal'),
     ];
 
     Widget card((String, String, String, String) cat) {

@@ -6652,3 +6652,8 @@ The client's second Discover/AI list (13 Dec).
 - **Store listing** (`docs/release-1.0.0-13/`): the municipal lines are
   out of both descriptions, there is a new Review Note, and the "city
   services" screenshot must be replaced.
+- **iPad** (15 Dec; the ticket says Apple reviewed on an iPad Air 11-inch,
+  whose landscape is the wide layout). The wide home page has a Discover
+  card, as that layout has no bottom bar; the tab there has the wide
+  layout's own bar; the Parking page's back link and the English name of
+  one event category no longer say "Municipal".
