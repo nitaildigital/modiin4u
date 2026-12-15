@@ -17,6 +17,7 @@ import '../../../shared/widgets/error_retry.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../businesses/models/business.dart';
+import '../../businesses/widgets/business_marks.dart';
 import '../../businesses/providers/business_providers.dart';
 import '../../events/models/event.dart';
 import '../../events/models/event_labels.dart';
@@ -931,6 +932,7 @@ const _cardGradients = <List<Color>>[
 List<Color> _gradientFor(String id) => _cardGradients[id.hashCode.abs() % _cardGradients.length];
 
 class _BusinessData {
+  final Business business;
   final String id;
   final String? imageUrl;
   final String name;
@@ -943,6 +945,7 @@ class _BusinessData {
   final List<Color> gradientColors;
 
   const _BusinessData({
+    required this.business,
     required this.id,
     this.imageUrl,
     required this.name,
@@ -956,6 +959,7 @@ class _BusinessData {
   });
 
   factory _BusinessData.from(Business b, {required String kind}) => _BusinessData(
+    business: b,
     id: b.id,
     imageUrl: b.imageUrl,
     name: b.name,
@@ -1008,12 +1012,11 @@ class _BusinessCard extends StatelessWidget {
                   top: 8,
                   child: FavoriteButton(kind: FavoriteKind.business, id: data.id),
                 ),
-                // Kosher badge
-                if (data.isKosher)
-                  Positioned(
-                    left: 8,
-                    bottom: 8,
-                    child: Container(
+                // The heart is on the right in both languages, so the marks
+                // are on the left.
+                BusinessMarks(data.business, small: true, inset: 8, left: true, foot: [
+                  if (data.isKosher)
+                    Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                       decoration: BoxDecoration(
                         color: const Color(0xFF0033AC),
@@ -1036,7 +1039,7 @@ class _BusinessCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ),
+                ]),
               ],
             ),
 

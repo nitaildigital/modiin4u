@@ -10,6 +10,7 @@ import '../../favorites/repositories/favorite_repository.dart';
 import '../../favorites/widgets/favorite_button.dart';
 import '../models/business.dart';
 import '../providers/business_providers.dart';
+import 'business_marks.dart';
 
 /// One business on a phone's category page — the mobile "Bars" frame's card.
 ///
@@ -61,11 +62,9 @@ class MBusinessPlaceCard extends ConsumerWidget {
                     color: const Color(0xFF123A72),
                   ),
                 ),
-                if (business.hours.isNotEmpty && business.isOpenNow)
-                  PositionedDirectional(
-                    start: 12,
-                    bottom: 12,
-                    child: Container(
+                BusinessMarks(business, foot: [
+                  if (business.hours.isNotEmpty && business.isOpenNow)
+                    Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 5,
@@ -84,7 +83,7 @@ class MBusinessPlaceCard extends ConsumerWidget {
                         ),
                       ),
                     ),
-                  ),
+                ]),
               ],
             ),
           ),

@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../businesses/models/business.dart';
+import '../../businesses/widgets/business_marks.dart';
 import '../../../shared/widgets/web_chrome.dart' show WebLanguageState, WebNavbar, webIsHebrew;
 
 import '../../../core/theme/app_colors.dart';
@@ -782,7 +784,12 @@ class _ListingRow extends StatelessWidget {
                 height: 162,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: _Thumbnail(url: l.imageUrl, background: l.imageBg),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: _Thumbnail(url: l.imageUrl, background: l.imageBg)),
+                      BusinessMarks(l.business),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 24),
@@ -1129,6 +1136,7 @@ class _MapCard extends StatelessWidget {
               isHebrew: isHebrew,
               onTap: onOpen,
               place: RestaurantPlace(
+                business: l.business,
                 name: l.name,
                 type: l.cuisine == null ? kind : '$kind · ${l.cuisine}',
                 address: l.address,
@@ -1177,6 +1185,8 @@ class _Option {
 }
 
 class _Listing {
+  final Business business;
+
   /// The business row's id, so a click opens the place it names.
   final String id;
   final String name, subtitle, address;
@@ -1206,6 +1216,7 @@ class _Listing {
   final Color imageBg;
 
   const _Listing({
+    required this.business,
     required this.id,
     required this.name,
     required this.subtitle,
@@ -1228,6 +1239,7 @@ class _Listing {
   factory _Listing.of(FoodPlace place, Color placeholder, {required bool takeaway}) {
     final b = place.business;
     return _Listing(
+      business: b,
       id: b.id,
       name: b.name,
       // Its own description where it has one ("Wok and Sushi | Asian

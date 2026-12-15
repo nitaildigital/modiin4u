@@ -5,6 +5,8 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/network_photo.dart' show nativeDecodeWidth, sizedPhotoUrl;
+import '../../businesses/models/business.dart';
+import '../../businesses/widgets/business_marks.dart';
 import '../providers/restaurant_providers.dart' show FoodKind;
 import '../../../shared/widgets/web_contact_menu.dart';
 
@@ -52,7 +54,11 @@ class RestaurantPlace {
 
   /// The place's WhatsApp number, when it has one.
   final String? whatsapp;
+
+  /// The row itself, for its "Sponsored" and "Open on Shabbat" marks.
+  final Business business;
   const RestaurantPlace({
+    required this.business,
     required this.name,
     required this.type,
     required this.address,
@@ -264,15 +270,13 @@ class RestaurantCardState extends State<RestaurantCard> {
               end: 14,
               child: _pill(p.pill!),
             ),
-          if (p.isKosher)
-            PositionedDirectional(
-              top: 161,
-              start: 12,
-              child: _pill(
+          BusinessMarks(p.business, foot: [
+            if (p.isKosher)
+              _pill(
                 _t('Kosher', 'כשר'),
                 icon: SvgPicture.asset('$_kCardAsset/card_kosher.svg', width: 14, height: 14),
               ),
-            ),
+          ]),
         ],
       ),
     );

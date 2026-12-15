@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase/supabase_config.dart';
 import 'admin_table_notifier.dart';
+import 'site_refresh.dart';
 
 /// The directory, as the admin panel sees it.
 ///
@@ -105,19 +108,20 @@ final adminBusinessCategoryNamesProvider =
       return out;
     });
 
-/// The categories one business belongs to, as ids.
-final businessCategoryIdsProvider = FutureProvider.family<List<String>, String>(
-  (ref, businessId) async {
-    final rows = await SupabaseConfig.client
-        .from('entity_categories')
-        .select('category_id')
-        .eq('entity_type', 'business')
-        .eq('entity_id', businessId);
-    return List<Map<String, dynamic>>.from(
-      rows,
-    ).map((r) => r['category_id'] as String).toList();
-  },
-);
+/// The categories one business belongs to, by id, each with the place set
+/// for it there (00096) or null. Read afresh each time the editor opens: a
+/// category's own screen changes these places too.
+Future<Map<String, int?>> fetchBusinessPlaces(String businessId) async {
+  final rows = await SupabaseConfig.client
+      .from('entity_categories')
+      .select('category_id, sort_order')
+      .eq('entity_type', 'business')
+      .eq('entity_id', businessId);
+  return {
+    for (final r in List<Map<String, dynamic>>.from(rows))
+      r['category_id'] as String: (r['sort_order'] as num?)?.toInt(),
+  };
+}
 
 /// One business's opening hours, keyed 1 = Monday .. 7 = Sunday.
 ///
@@ -305,6 +309,7 @@ class AdminBusinessListNotifier
       before: before,
       label: before?['name'] as String?,
     );
+    unawaited(refreshSite(businesses: [id]));
     await load();
   }
 
@@ -359,6 +364,14 @@ class AdminBusinessListNotifier
         {'entity_type': 'business', 'entity_id': businessId, 'category_id': id},
     ]);
   }
+
+  /// This business's place in one category, or null for none. One already
+  /// standing there moves down (`set_business_position`, 00096).
+  Future<void> setPosition(String businessId, String categoryId, int? position) =>
+      SupabaseConfig.client.rpc(
+        'set_business_position',
+        params: {'p_business': businessId, 'p_category': categoryId, 'p_position': position},
+      );
 
   // ── Opening hours ──
 

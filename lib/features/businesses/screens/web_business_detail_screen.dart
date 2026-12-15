@@ -21,6 +21,7 @@ import '../models/business.dart';
 import '../models/business_review.dart';
 import '../models/review_reply.dart';
 import '../providers/business_providers.dart';
+import '../widgets/business_marks.dart';
 import '../../municipal/services/google_place.dart';
 import '../../../shared/widgets/web_contact_menu.dart';
 
@@ -1527,7 +1528,12 @@ class _SmallBusinessCard extends StatelessWidget {
               SizedBox(
                 height: 200,
                 width: double.infinity,
-                child: NetworkPhoto(url: x.imageUrl ?? x.logoUrl, icon: IconsaxPlusLinear.shop, iconSize: 40),
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: NetworkPhoto(url: x.imageUrl ?? x.logoUrl, icon: IconsaxPlusLinear.shop, iconSize: 40)),
+                    BusinessMarks(x),
+                  ],
+                ),
               ),
               Expanded(
                 child: Stack(

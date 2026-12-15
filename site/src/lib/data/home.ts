@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { isPromoted, PROMOTION_FIELDS, type Promotion } from '../promotion';
 import { db } from '../supabase';
 import type { Lang } from '../i18n';
 
@@ -104,11 +105,12 @@ export type Biz = {
   cover_url: string | null; og_image_url: string | null; logo_url: string | null;
   address: string | null; phone: string | null; whatsapp: string | null; email: string | null;
   rating: number | null; review_count: number | null; kosher_level: string | null;
-  latitude: number | null; longitude: number | null; promoted_until: string | null;
+  latitude: number | null; longitude: number | null; open_on_shabbat: boolean | null;
   neighborhoods: { name: string | null; name_en: string | null } | null;
-};
+} & Promotion;
 
-const BIZ = 'id,slug,name,name_en,short_description,full_description,cover_url,og_image_url,logo_url,address,phone,whatsapp,email,rating,review_count,kosher_level,latitude,longitude,promoted_until,neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
+const BIZ = 'id,slug,name,name_en,short_description,full_description,cover_url,og_image_url,logo_url,address,phone,whatsapp,email,rating,review_count,kosher_level,latitude,longitude,open_on_shabbat,'
+  + PROMOTION_FIELDS + ',neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
 
 /** Every active business (not parks), a running promotion first, then the
  *  newest, those without a picture at the foot —
@@ -128,7 +130,6 @@ export const bizDescription = (b: Biz) => (b.short_description ?? b.full_descrip
 export const bizName = (b: Biz, lang: Lang) => (lang === 'en' && b.name_en?.trim()) || b.name;
 export const bizNeighborhood = (b: Biz, lang: Lang) =>
   (lang === 'en' && b.neighborhoods?.name_en?.trim()) || b.neighborhoods?.name || '';
-export const isPromoted = (b: Biz) => !!b.promoted_until && Date.parse(b.promoted_until) > Date.now();
 
 /** The kosher certificate as the cards name it, or null for none. */
 export function kosherLabel(level: string | null): string | null {
@@ -152,14 +153,14 @@ export const businessCategories = cache(async (): Promise<Cat[]> => {
 export const catName = (c: Pick<Cat, 'name' | 'name_en'>, lang: Lang) => (lang === 'en' && c.name_en?.trim()) || c.name;
 
 /** Every business-to-category link, read a thousand at a time (the API's
- *  page size), so the filing stays whole as it grows. In the table's own
- *  order, as the app reads them: where a business is filed under two
+ *  page size), so the filing stays whole as it grows. Sorted as
+ *  the app sorts them: where a business is filed under two
  *  sub-categories, the first link names it. */
 export const businessLinks = cache(async (): Promise<{ entity_id: string; category_id: string }[]> => {
   const out: { entity_id: string; category_id: string }[] = [];
   for (let from = 0; ; from += 1000) {
     const { data } = await db.from('entity_categories').select('entity_id,category_id')
-      .eq('entity_type', 'business').range(from, from + 999);
+      .eq('entity_type', 'business').order('entity_id').order('category_id').range(from, from + 999);
     out.push(...((data ?? []) as typeof out));
     if (!data || data.length < 1000) break;
   }
@@ -201,13 +202,13 @@ const hasPhoto = (b: Biz) => !!bizImage(b);
  *  without — never padded with anything invented. */
 export const recommendedBusinesses = cache(async (count: number): Promise<Biz[]> => {
   const [picksRaw, all] = await Promise.all([
-    db.from('businesses').select(BIZ + ',is_recommended,featured_start,featured_end')
+    db.from('businesses').select(BIZ + ',is_recommended')
       .eq('status', 'active').eq('kind', 'business').or('is_recommended.eq.true,is_featured.eq.true')
       .order('updated_at', { ascending: false }),
     activeBusinesses(),
   ]);
   const now = Date.now();
-  const picked = ((picksRaw.data ?? []) as unknown as (Biz & { is_recommended: boolean | null; featured_start: string | null; featured_end: string | null })[])
+  const picked = ((picksRaw.data ?? []) as unknown as (Biz & { is_recommended: boolean | null })[])
     .filter((r) => r.is_recommended || (!(r.featured_start && Date.parse(r.featured_start) > now) && !(r.featured_end && Date.parse(r.featured_end) < now)));
   const picks = [...picked.filter(hasPhoto), ...picked.filter((b) => !hasPhoto(b))];
   const ids = new Set(picks.map((b) => b.id));

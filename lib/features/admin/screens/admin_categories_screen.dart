@@ -8,6 +8,7 @@ import '../../../shared/widgets/network_photo.dart';
 import '../providers/admin_categories_provider.dart';
 import '../widgets/image_upload_field.dart';
 import '../widgets/admin_load_error.dart';
+import '../widgets/category_order_dialog.dart';
 import '../widgets/seo_preview.dart';
 import '../admin_language.dart';
 import '../ui/admin_kit.dart';
@@ -268,6 +269,17 @@ class _AdminCategoriesScreenState extends ConsumerState<AdminCategoriesScreen> {
                                         ),
                                       ),
                                     ),
+                                    if (scope == 'business')
+                                      PopupMenuItem(
+                                        value: 'order',
+                                        child: Text(
+                                          tr('סדר העסקים', 'Business order'),
+                                          style: TextStyle(
+                                            fontFamily: AppFonts.rubik,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
                                     PopupMenuItem(
                                       value: 'toggle',
                                       child: Text(
@@ -312,6 +324,8 @@ class _AdminCategoriesScreenState extends ConsumerState<AdminCategoriesScreen> {
     switch (action) {
       case 'edit':
         _showEditor(context, ref, category: c);
+      case 'order':
+        showCategoryOrder(context, c);
       case 'toggle':
         runAdminAction(context, () => notifier.toggleActive(id));
     }
@@ -328,6 +342,18 @@ class _AdminCategoriesScreenState extends ConsumerState<AdminCategoriesScreen> {
       builder: (ctx) => _CategoryEditorDialog(category: category),
     );
   }
+}
+
+/// Which businesses open the category's page, and in what order.
+void showCategoryOrder(BuildContext context, Map<String, dynamic> category) {
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => CategoryOrderDialog(
+      categoryId: category['id'] as String,
+      categoryName: category['name'] as String? ?? '',
+    ),
+  );
 }
 
 // ─── Editor Dialog ───
@@ -492,6 +518,17 @@ class _CategoryEditorDialogState extends ConsumerState<_CategoryEditorDialog> {
                   child: ListView(
                     padding: const EdgeInsets.all(20),
                     children: [
+                      if (_isEditing && widget.category!['scope'] == 'business') ...[
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: AdminButton.secondary(
+                            icon: Icons.drag_indicator,
+                            label: tr('סדר העסקים בקטגוריה', 'Order of the businesses'),
+                            onPressed: () => showCategoryOrder(context, widget.category!),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       _field(
                         tr('שם *', 'Name *'),
                         _name,

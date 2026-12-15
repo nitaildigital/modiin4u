@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/network_photo.dart' show decodeWidth;
+import 'business_marks.dart';
 
 class BusinessCard extends StatelessWidget {
   final String name;
@@ -16,6 +17,10 @@ class BusinessCard extends StatelessWidget {
   /// no open/closed tag is shown rather than claiming it is closed.
   final bool? isOpen;
   final String? kosher;
+  final bool isPromoted;
+
+  /// "Open on Shabbat" in the reader's language, or null.
+  final String? shabbat;
   final String neighborhood;
   final String? imageUrl;
   final VoidCallback? onTap;
@@ -28,6 +33,8 @@ class BusinessCard extends StatelessWidget {
     required this.reviewCount,
     this.isOpen,
     this.kosher,
+    this.isPromoted = false,
+    this.shabbat,
     required this.neighborhood,
     this.imageUrl,
     this.onTap,
@@ -49,7 +56,13 @@ class BusinessCard extends StatelessWidget {
               borderRadius: const BorderRadius.horizontal(
                 right: Radius.circular(12),
               ),
-              child: _Thumbnail(url: imageUrl),
+              child: Stack(
+                children: [
+                  _Thumbnail(url: imageUrl),
+                  if (isPromoted)
+                    const PositionedDirectional(top: 6, start: 6, child: SponsoredMark(small: true)),
+                ],
+              ),
             ),
             Expanded(
               child: Padding(
@@ -127,25 +140,11 @@ class BusinessCard extends StatelessWidget {
                         ],
                         if (kosher != null) ...[
                           const SizedBox(width: 10),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.midBlue.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              kosher!,
-                              style: TextStyle(
-                                fontFamily: AppFonts.rubik,
-                                fontSize: 11,
-                                color: AppColors.midBlue,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
+                          _chip(kosher!),
+                        ],
+                        if (shabbat != null) ...[
+                          const SizedBox(width: 10),
+                          Flexible(child: _chip(shabbat!)),
                         ],
                       ],
                     ),
@@ -159,6 +158,25 @@ class BusinessCard extends StatelessWidget {
     );
   }
 }
+
+Widget _chip(String label) => Container(
+  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+  decoration: BoxDecoration(
+    color: AppColors.midBlue.withValues(alpha: 0.08),
+    borderRadius: BorderRadius.circular(4),
+  ),
+  child: Text(
+    label,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      fontFamily: AppFonts.rubik,
+      fontSize: 11,
+      color: AppColors.midBlue,
+      fontWeight: FontWeight.w500,
+    ),
+  ),
+);
 
 class _StatusTag extends StatelessWidget {
   final bool isOpen;

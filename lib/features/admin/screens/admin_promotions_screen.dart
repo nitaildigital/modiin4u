@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -6,6 +8,7 @@ import '../../../core/supabase/supabase_config.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../business_owner/data/owner_data.dart' show PromotionRequest;
 import '../admin_language.dart';
+import '../providers/site_refresh.dart';
 import '../ui/admin_kit.dart';
 
 /// Promotion requests from businesses (00069): a business asks to put its
@@ -203,6 +206,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
         'admin_decide_promotion',
         params: {'p_request': widget.request.id, 'p_approve': approve, 'p_reason': reason},
       );
+      if (approve) _refreshSite();
       ref.invalidate(_requestsProvider);
     } catch (e) {
       if (mounted) {
@@ -213,6 +217,13 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
     }
   }
 
+  /// A business's promotion moves it in its categories: shown there now.
+  void _refreshSite() {
+    if (widget.request.entityType == 'business') {
+      unawaited(refreshSite(businesses: [widget.request.entityId]));
+    }
+  }
+
   Future<void> _endNow() async {
     setState(() => _busy = true);
     try {
@@ -220,6 +231,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
         'admin_end_promotion',
         params: {'p_type': widget.request.entityType, 'p_id': widget.request.entityId},
       );
+      _refreshSite();
       ref.invalidate(_requestsProvider);
     } catch (e) {
       if (mounted) {

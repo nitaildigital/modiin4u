@@ -6680,3 +6680,33 @@ The client's second Discover/AI list (13 Dec).
   pushed the address out of it.
 - The English headlines are ours, for the client to approve. He saw
   the preview and approved it before it went live.
+
+## Order of businesses in a category, and promotion (15 Dec)
+
+- **The client's order.** In every category: the places set by hand (1
+  first), then the promoted, then the order there was before. The JSON-LD
+  list follows the cards. The panel sets a place in two spots: Categories →
+  "סדר העסקים" (drag) and the business editor, beside its categories.
+- **A place belongs to one category** (`entity_categories.sort_order`,
+  00096). One in "pizzerias" says nothing about "restaurants" above it.
+  Taking a place that is in use moves the others down.
+- **Promoted** is `is_featured` within its dates, or `promoted_until` (the
+  owners' approved requests) still ahead. It is worked out when the page is
+  drawn, so it ends by itself. Such a card says "ממומן" / "Sponsored".
+- **A fixed order for the rest.** 492 of the 746 businesses were imported
+  with one creation time, so "newest first" left them in whatever order the
+  database kept, which changed whenever one was saved. The id settles it.
+- **At once on the site.** The panel calls the site's `/api/refresh/` after
+  a save, with the admin's own sign-in; the site forgets the tables it read
+  and renews nginx's copies of the business's page and its categories. Next
+  15.5 renews a named tag once per process, so each refresh makes a new one.
+- **Left as they were:** the restaurants page's desktop rows (by rating) and
+  the search.
+- **Order of release:** 00096 before the site, the panel or an app build;
+  all three read the new column.
+- **Live since 15 Dec** (00096, site, panel), with the Facebook strip. The
+  app has it from the build after 13.
+- **New icons in the panel.** nginx lets browsers keep the icon font for
+  seven days under one address, and the build puts only the icons in use
+  into it. An icon new to a build is invisible to anyone who opened the
+  panel that week, so this one uses icons the old font already had.

@@ -38,6 +38,34 @@ final businessCategoryLinksProvider = FutureProvider<List<Map<String, dynamic>>>
   (ref) => ref.watch(businessRepositoryProvider).fetchCategoryLinks(),
 );
 
+/// The places the panel gave in one category (00096), by business id: 1 is
+/// the first on its page. Empty for a category nobody has ordered.
+final categoryPlacesProvider = FutureProvider.family<Map<String, int>, String>((ref, categoryId) async {
+  final links = await ref.watch(businessCategoryLinksProvider.future);
+  return {
+    for (final l in links)
+      if (l['category_id'] == categoryId && l['sort_order'] != null)
+        l['entity_id'] as String: (l['sort_order'] as num).toInt(),
+  };
+});
+
+/// [rows] with those that have a place first, in its order, and the rest as
+/// they came — for the lists that read every business and narrow to a
+/// category themselves ([BusinessRepository.fetchAll] orders its own).
+List<T> placedFirst<T>(List<T> rows, Map<String, int> places, String Function(T) idOf) {
+  if (places.isEmpty) return rows;
+  // Dart's sort may swap equals, so the arrival order decides a tie.
+  final placed = [
+    for (final (i, r) in rows.indexed)
+      if (places[idOf(r)] case final int place) (place, i, r),
+  ]..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+  return [
+    for (final p in placed) p.$3,
+    for (final r in rows)
+      if (!places.containsKey(idOf(r))) r,
+  ];
+}
+
 /// Every active business, newest first.
 final businessesProvider = FutureProvider<List<Business>>((ref) async {
   final hiddenIds = ref.watch(hiddenContentProvider);

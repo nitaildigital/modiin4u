@@ -1,5 +1,6 @@
 import snapshot from '@/data/redirects.json';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
+import { freshCopies } from './page-cache';
 
 /** The panel's redirects (Redirects section, table `redirects`): an old
  *  address sent to a new one, as Yoast's redirect manager did on WordPress.
@@ -107,10 +108,6 @@ function changed(a: Map<string, Rule>, b: Map<string, Rule>): string[] {
  *  the minute-long page cache catches up with on its own. */
 const MAX_REFRESH = 30;
 
-/** The languages a page is cached in (proxy.conf: the key ends in the
- *  `lang` cookie): none, Hebrew, English. */
-const CACHE_LANGS = ['', 'he', 'en'];
-
 let refreshing: Promise<number> | null = null;
 let refreshedAt = 0;
 
@@ -131,16 +128,7 @@ export function refreshRedirects(siteUrl: string): Promise<number> {
     const before = rules;
     await read();
     const paths = loaded ? changed(before, rules).slice(0, MAX_REFRESH) : [];
-    // Only the live server's nginx honours the refresh header, and only from
-    // the server itself (deploy/next/cache.conf); a local run skips it.
-    if (process.env.NODE_ENV === 'production') {
-      await Promise.all(paths.flatMap((p) => CACHE_LANGS.map((lang) => fetch(siteUrl + locationOf(p), {
-        headers: { 'X-Modiin4u-Refresh': '1', ...(lang ? { Cookie: `lang=${lang}` } : {}) },
-        redirect: 'manual',
-        cache: 'no-store',
-        signal: AbortSignal.timeout(8000),
-      }).catch(() => null))));
-    }
+    await freshCopies(paths.map((p) => siteUrl + locationOf(p)));
     return paths.length;
   })().finally(() => { refreshing = null; refreshedAt = Date.now(); });
   return refreshing;

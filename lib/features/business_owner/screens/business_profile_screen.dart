@@ -161,7 +161,9 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
 
   Widget _promoteButton(Business b) {
     final pending = ref.watch(pendingPromotionProvider(b.id));
-    if (b.isPromoted) {
+    // The owner's own request, not the panel's switch: that one has no date
+    // to show here, and does not stop the owner asking.
+    if (b.promotedUntil?.isAfter(DateTime.now()) ?? false) {
       return MButton(
         label: mTr(
           context,

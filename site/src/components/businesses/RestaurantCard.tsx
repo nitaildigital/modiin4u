@@ -3,6 +3,7 @@ import { TruckFast } from 'iconsax-react';
 import { CardPill, KindBadge, Rating } from './BusinessCard';
 import { ContactButton } from './ContactButton';
 import { Photo } from './Photo';
+import { ShabbatPill, SponsoredPill } from './BizPills';
 
 /** One place to eat as the Restaurants page draws it (RestaurantPlace). */
 export type FoodCard = {
@@ -13,7 +14,7 @@ export type FoodCard = {
   kind: 'restaurant' | 'cafe' | 'bar';
   /** The cuisine in the photograph's pill (large card only). */
   pill: string | null;
-  kosher: boolean; delivery: boolean;
+  kosher: boolean; delivery: boolean; shabbat: boolean; promoted: boolean;
   phone: string | null; whatsapp: string | null;
 };
 
@@ -29,11 +30,13 @@ export function RestaurantCard({ p, lang, compact = false, showDelivery = false 
     <article className={`group relative flex flex-col overflow-hidden rounded-xl border border-line bg-white ${compact ? 'h-[348px]' : 'h-[404px]'}`}>
       <div className="relative h-[200px] shrink-0">
         <Photo src={p.photo} alt={p.name} glyph={null} className="size-full" />
-        {!compact && p.pill && <CardPill className="absolute end-3.5 top-[15px] flex max-w-[70%]"><span dir="auto" className="truncate">{p.pill}</span></CardPill>}
-        {p.kosher && (
-          <CardPill className="absolute start-3 top-[161px] flex">
-            <img src="/web/home/card_kosher.svg" alt="" className="size-3.5" />{t('כשר', 'Kosher')}
-          </CardPill>
+        {!compact && p.pill && <CardPill className={`absolute end-3.5 top-[15px] flex ${p.promoted ? 'max-w-[58%]' : 'max-w-[70%]'}`}><span dir="auto" className="truncate">{p.pill}</span></CardPill>}
+        {p.promoted && <SponsoredPill lang={lang} className="absolute start-3 top-[15px]" />}
+        {(p.kosher || p.shabbat) && (
+          <span className="absolute start-3 top-[161px] flex gap-1.5">
+            {p.kosher && <CardPill className="flex"><img src="/web/home/card_kosher.svg" alt="" className="size-3.5" />{t('כשר', 'Kosher')}</CardPill>}
+            {p.shabbat && <ShabbatPill lang={lang} />}
+          </span>
         )}
       </div>
       <KindBadge kind={p.kind} />

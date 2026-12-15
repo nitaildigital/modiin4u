@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../restaurants/providers/restaurant_providers.dart' show categoriesBySlugProvider;
 import '../models/business.dart';
 import '../providers/business_providers.dart';
+import '../widgets/business_marks.dart';
 import '../../../shared/widgets/web_chrome.dart';
 import '../../../shared/widgets/network_photo.dart' show NetworkPhoto, nativeDecodeWidth, photoTargetWidth, sizedPhotoUrl;
 import '../../../shared/widgets/web_contact_menu.dart';
@@ -210,7 +211,10 @@ class _WebBusinessesContentState extends ConsumerState<WebBusinessesContent>
             for (final c in _categoriesById.values)
               if (c.parentId == _selectedCategory) c.id,
           };
-    return _businesses.where((b) {
+    final order = _selectedCategory == null
+        ? const <String, int>{}
+        : ref.watch(categoryPlacesProvider(_selectedCategory!)).valueOrNull ?? const <String, int>{};
+    return placedFirst(_businesses, order, (b) => b.id).where((b) {
       if (selected != null && !b.categoryIds.any(selected.contains)) {
         return false;
       }
@@ -1554,15 +1558,13 @@ class _WebBusinessCardState extends State<WebBusinessCard> {
                     ),
                     if (categoryName.isNotEmpty)
                       PositionedDirectional(top: 15, end: 14, child: _pill(categoryName)),
-                    if (b.kosherLabel != null)
-                      PositionedDirectional(
-                        top: 161,
-                        start: 12,
-                        child: _pill(
+                    BusinessMarks(b, foot: [
+                      if (b.kosherLabel != null)
+                        _pill(
                           widget.isHebrew ? b.kosherLabel! : 'Kosher',
                           icon: SvgPicture.asset('$_kCardAsset/card_kosher.svg', width: 14, height: 14),
                         ),
-                      ),
+                    ]),
                   ],
                 ),
               ),

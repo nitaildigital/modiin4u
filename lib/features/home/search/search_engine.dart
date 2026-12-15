@@ -272,7 +272,9 @@ class SearchIndex {
       for (final b in _answering(
         _businesses,
         words,
-        first: (b) => b.isPromoted ? 0 : 1,
+        // An approved request only, as the website's search: the panel's
+        // "Promoted" switch is for the category pages (15 Dec).
+        first: (b) => b.promotedUntil?.isAfter(DateTime.now()) ?? false ? 0 : 1,
         last: (a, b) => picture(a) - picture(b),
       ).take(100))
         SearchHit(

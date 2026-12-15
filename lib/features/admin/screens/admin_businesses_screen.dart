@@ -10,6 +10,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../ui/admin_kit.dart';
 import '../providers/admin_businesses_provider.dart';
+import '../providers/site_refresh.dart';
+import '../widgets/admin_form_pickers.dart';
 import '../widgets/business_stats_dialog.dart';
 import '../widgets/admin_gallery_editor.dart';
 import '../widgets/admin_load_error.dart';
@@ -997,6 +999,9 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
     _logoUrl.dispose();
     _coverUrl.dispose();
     _ogImageUrl.dispose();
+    for (final c in _placeCtl.values) {
+      c.dispose();
+    }
     _featuredStart.dispose();
     _featuredEnd.dispose();
     _gallery.dispose();
@@ -1565,8 +1570,7 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
         ),
         const SizedBox(height: 8),
         // The homepage's "recommended" strip takes a business marked
-        // recommended at any time, or one marked featured inside the dates
-        // below.
+        // recommended at any time, or one promoted inside its dates below.
         Wrap(
           spacing: 8,
           runSpacing: 4,
@@ -1575,11 +1579,6 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
               tr('מומלץ (תמיד בדף הבית)', 'Recommended (always on the home page)'),
               _isRecommended,
               (v) => setState(() => _isRecommended = v),
-            ),
-            _toggle(
-              tr('מקודם / Featured', 'Featured'),
-              _isFeatured,
-              (v) => setState(() => _isFeatured = v),
             ),
             _toggle(
               tr('מאומת / Verified', 'Verified'),
@@ -1593,34 +1592,57 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _field(
-                tr('קידום מתאריך (YYYY-MM-DD)', 'Promoted from (YYYY-MM-DD)'),
-                _featuredStart,
-                validator: _dateValidator,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _field(
-                tr('קידום עד תאריך (כולל)', 'Promoted until (inclusive)'),
-                _featuredEnd,
-                validator: _dateValidator,
-              ),
-            ),
-          ],
-        ),
-        Text(
-          tr('ריק = ללא הגבלה. התאריכים חלים על ״מקודם״ בלבד.', 'Empty = no limit. The dates apply to "Featured" only.'),
-          style: TextStyle(
-            fontFamily: AppFonts.rubik,
-            fontSize: 12,
-            color: AppColors.adminTextLight,
+        const SizedBox(height: 8),
+        // The client, 15 Dec: promoted stands after the places set by hand
+        // and before everyone else, in all its categories, says "Sponsored"
+        // on its cards, and ends by itself when the date passes.
+        AdminSwitchRow(
+          label: tr('מקודם (ממומן)', 'Promoted (sponsored)'),
+          description: tr(
+            'מופיע לפני שאר העסקים בכל הקטגוריות שלו ובדף הבית, עם התווית ״ממומן״',
+            'Shown before other businesses in all its categories and on the home page, labelled "Sponsored"',
           ),
+          value: _isFeatured,
+          onChanged: (v) => setState(() => _isFeatured = v),
         ),
+        if (_isFeatured) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: AdminDateField(
+                  label: tr('מתאריך', 'From'),
+                  value: _featuredStart.text,
+                  onChanged: (v) => setState(() => _featuredStart.text = v ?? ''),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AdminDateField(
+                  label: tr('עד תאריך (כולל)', 'Until (inclusive)'),
+                  value: _featuredEnd.text,
+                  onChanged: (v) => setState(() => _featuredEnd.text = v ?? ''),
+                ),
+              ),
+            ],
+          ),
+          Text(
+            _featuredEnd.text.isEmpty
+                ? tr('ללא תאריך סיום העסק נשאר מקודם עד שתכבו את המתג.', 'With no end date it stays promoted until you switch it off.')
+                : tr('הקידום נכבה לבד בסוף היום הזה.', 'The promotion ends by itself at the end of that day.'),
+            style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 12, color: AppColors.adminTextLight),
+          ),
+        ],
+        if (DateTime.tryParse(widget.business?['promoted_until'] as String? ?? '') case final until?
+            when until.isAfter(DateTime.now()))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              tr('בנוסף, קידום שאושר במסך הקידומים פעיל עד ${_dateText(until.toIso8601String())}.',
+                  'Also, a promotion approved on the Promotions screen runs until ${_dateText(until.toIso8601String())}.'),
+              style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 12, color: AppColors.adminTextLight),
+            ),
+          ),
       ],
     );
   }
@@ -1791,11 +1813,26 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
   Set<String> _categoryIds = {};
   bool _categoriesTouched = false;
 
+  /// The categories and places as they were read, to write only what
+  /// changed and to refresh the page of a category it was taken out of.
+  Map<String, int?> _savedPlaces = {};
+
+  /// The place typed for each category: 1 opens its page; empty is none.
+  final _placeCtl = <String, TextEditingController>{};
+  TextEditingController _placeOf(String categoryId) => _placeCtl.putIfAbsent(
+    categoryId,
+    () => TextEditingController(text: _savedPlaces[categoryId]?.toString() ?? ''),
+  );
+
   Future<void> _loadCategories() async {
     final id = widget.business!['id'] as String;
     try {
-      final ids = await ref.read(businessCategoryIdsProvider(id).future);
-      if (mounted) setState(() => _categoryIds = ids.toSet());
+      final places = await fetchBusinessPlaces(id);
+      if (!mounted) return;
+      setState(() {
+        _savedPlaces = places;
+        _categoryIds = places.keys.toSet();
+      });
     } catch (_) {
       // Leave it empty; saving without touching it changes nothing.
     }
@@ -1901,11 +1938,72 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
                 children: [for (final c in orphans) _categoryChip(c)],
               ),
             ],
+            _placeFields(list),
           ],
         );
       },
     );
   }
+
+  /// The business's place in each category it is in (the client, 15 Dec).
+  Widget _placeFields(List<Map<String, dynamic>> categories) {
+    final mine = categories.where((c) => _categoryIds.contains(c['id'])).toList();
+    if (mine.isEmpty) return const SizedBox();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('מיקום בקטגוריה', 'Position in category'),
+            style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 12, color: AppColors.adminTextMedium),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            tr('1 = ראשון בעמוד הקטגוריה. ריק = ללא מיקום קבוע. אם המקום תפוס, העסק שנמצא בו יורד מקום אחד.',
+                '1 = first on the category page. Empty = no fixed place. If the place is taken, the business there moves down one.'),
+            style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 12, color: AppColors.adminTextLight),
+          ),
+          const SizedBox(height: 8),
+          for (final c in mine)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 72,
+                    child: TextFormField(
+                      controller: _placeOf(c['id'] as String),
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 13),
+                      decoration: InputDecoration(
+                        hintText: '-',
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      c['name'] as String,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 13, color: AppColors.navy),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Whether what is typed is a place: empty, or a whole number from 1.
+  static bool _isPlace(String text) => text.trim().isEmpty || (int.tryParse(text.trim()) ?? 0) > 0;
 
   Widget _categoryChip(Map<String, dynamic> c, {bool bold = false}) {
     return FilterChip(
@@ -2169,6 +2267,15 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
       _fail(tr('תאריכי הקידום צריכים להיות בפורמט YYYY-MM-DD.', 'The promotion dates must be in the format YYYY-MM-DD.'));
       return;
     }
+    final from = _parseDate(_featuredStart.text), until = _parseDate(_featuredEnd.text);
+    if (_isFeatured && from != null && until != null && until.isBefore(from)) {
+      _fail(tr('תאריך סיום הקידום מוקדם מתאריך ההתחלה.', 'The promotion ends before it starts.'));
+      return;
+    }
+    if (_categoryIds.any((c) => !_isPlace(_placeCtl[c]?.text ?? ''))) {
+      _fail(tr('מיקום בקטגוריה הוא מספר שלם מ-1 ומעלה, או ריק.', 'A position in a category is a whole number from 1, or empty.'));
+      return;
+    }
     final badDay = [
       for (var d = DateTime.monday; d <= DateTime.sunday; d++)
         if (!(_dayClosed[d] ?? false) &&
@@ -2260,8 +2367,17 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
       if (_categoriesTouched) {
         await notifier.setCategories(id, _categoryIds.toList());
         _categoriesTouched = false;
-        ref.invalidate(businessCategoryIdsProvider(id));
         ref.invalidate(adminBusinessCategoryNamesProvider);
+      }
+      final before = _savedPlaces.keys.toSet();
+      for (final c in _categoryIds) {
+        // Not shown, so not changed.
+        final typed = _placeCtl[c]?.text.trim();
+        if (typed == null) continue;
+        final place = int.tryParse(typed);
+        if (place == _savedPlaces[c]) continue;
+        await notifier.setPosition(id, c, place);
+        _savedPlaces = {..._savedPlaces, c: place};
       }
       if (_menuLoaded) {
         // Lines with no name are rows someone started and left; they are
@@ -2277,6 +2393,7 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
       }
       await _gallery.save(id);
 
+      unawaited(refreshSite(businesses: [id], categories: before));
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) _fail(tr('השמירה נכשלה: ${_errorText(e)}', 'Saving failed: ${_errorText(e)}'));

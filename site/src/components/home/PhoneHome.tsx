@@ -7,6 +7,8 @@ import {
   foodPlaces, homeArticles, kosherLabel, liveOffers, primaryCategories, roomsText, shekels, upcomingEvents,
 } from '@/lib/data/home';
 import { dayBadge, phoneDateLine, tintOf } from './format';
+import { ShabbatPill, SponsoredPill } from '@/components/businesses/BizPills';
+import { isPromoted } from '@/lib/promotion';
 import { ownPhoto } from '@/lib/photos';
 import { NearRow } from '@/components/near/NearRow';
 import { NearButton } from '@/components/near/NearButton';
@@ -94,11 +96,15 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
                         in it: fetched at once and before the rest, not when
                         scrolled to. */}
                     {img && <img src={ownPhoto(img, 600) ?? img} alt={bizName(b, lang)} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : undefined} className="size-full object-cover" />}
-                    {kosherLabel(b.kosher_level) && (
-                      <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-[50px] bg-[#0033AC] px-2 py-1.5 text-[10px] font-medium leading-none text-white">
-                        <Verify size={12} color="#fff" variant="Bold" />{t('כשר', 'Kosher')}
-                      </span>
-                    )}
+                    {isPromoted(b) && <SponsoredPill lang={lang} size="sm" className="absolute start-2 top-2" />}
+                    <span className="absolute bottom-2 left-2 flex items-center gap-1.5">
+                      {kosherLabel(b.kosher_level) && (
+                        <span className="flex items-center gap-1 rounded-[50px] bg-[#0033AC] px-2 py-1.5 text-[10px] font-medium leading-none text-white">
+                          <Verify size={12} color="#fff" variant="Bold" />{t('כשר', 'Kosher')}
+                        </span>
+                      )}
+                      {b.open_on_shabbat && <ShabbatPill lang={lang} size="sm" />}
+                    </span>
                   </span>
                   <span dir="auto" className="mt-2.5 block truncate text-start font-nunito text-base font-semibold text-navy">{bizName(b, lang)}</span>
                   <span className="mt-2 flex items-center gap-1.5 text-xs text-[#6D6D6D]">

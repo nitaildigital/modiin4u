@@ -9,6 +9,7 @@ import '../../../core/theme/app_fonts.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/web_chrome.dart';
 import '../../businesses/models/business.dart';
+import '../../businesses/widgets/business_marks.dart';
 import '../../businesses/providers/business_providers.dart';
 import '../models/listing.dart';
 import '../screens/my_apartments_screen.dart' show formatShekels;
@@ -910,7 +911,12 @@ class _DetailBusinessCardState extends ConsumerState<DetailBusinessCard> {
     final photo = SizedBox(
       height: large ? 200 : 150,
       width: double.infinity,
-      child: NetworkPhoto(url: b.imageUrl ?? b.logoUrl, icon: IconsaxPlusLinear.shop, iconSize: 36),
+      child: Stack(
+        children: [
+          Positioned.fill(child: NetworkPhoto(url: b.imageUrl ?? b.logoUrl, icon: IconsaxPlusLinear.shop, iconSize: 36)),
+          BusinessMarks(b),
+        ],
+      ),
     );
 
     final body = Padding(

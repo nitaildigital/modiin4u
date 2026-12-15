@@ -6,6 +6,7 @@ import {
 } from '@/lib/data/businesses';
 import type { BizCard } from './BusinessCard';
 import { searchFields } from '@/lib/search-text';
+import { isPromoted } from '@/lib/promotion';
 
 /** A business row as the cards draw it, in the reader's language. [primary]
  *  is the row's most specific category (primaryCategories()). */
@@ -26,6 +27,8 @@ export function toCard(b: BizRow, lang: Lang, primary: PrimaryCategory | undefin
     rating: Number(b.rating ?? 0),
     reviews: b.review_count ?? 0,
     kosher: kosherLabel(b.kosher_level),
+    shabbat: !!b.open_on_shabbat,
+    promoted: isPromoted(b),
     delivery: !!b.has_delivery,
     phone: (b.phone ?? '').trim() || null,
     whatsapp: b.whatsapp,

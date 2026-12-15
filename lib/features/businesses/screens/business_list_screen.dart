@@ -358,11 +358,16 @@ class _MobileBusinessListState extends ConsumerState<_MobileBusinessList> {
     } else if (foodSlug != null) {
       provider = foodMapPlacesProvider;
       final places = ref.watch(foodMapPlacesProvider);
+      final order = ref.watch(categoryPlacesProvider(category!.id)).valueOrNull ?? const <String, int>{};
       businesses = places.whenData(
-        (all) => [
-          for (final p in all)
-            if (p.slugs.contains(foodSlug)) p.business,
-        ],
+        (all) => placedFirst(
+          [
+            for (final p in all)
+              if (p.slugs.contains(foodSlug)) p.business,
+          ],
+          order,
+          (b) => b.id,
+        ),
       );
       slugs = {
         for (final p in places.valueOrNull ?? const <FoodPlace>[])
@@ -654,6 +659,12 @@ class BusinessListTile extends ConsumerWidget {
           : Localizations.localeOf(context).languageCode == 'he'
           ? business.kosherLabel
           : L.of(context).kosher,
+      isPromoted: business.isPromoted,
+      shabbat: !business.openOnShabbat
+          ? null
+          : Localizations.localeOf(context).languageCode == 'he'
+          ? 'פתוח בשבת'
+          : 'Open on Shabbat',
       neighborhood: business.neighborhood,
       imageUrl: business.imageUrl,
       onTap: () => context.push('/business/${business.id}'),

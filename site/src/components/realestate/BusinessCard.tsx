@@ -3,6 +3,8 @@ import { Shop } from 'iconsax-react';
 import { href } from '@/lib/seo';
 import type { Lang } from '@/lib/i18n';
 import { localName, type HoodBusiness } from '@/lib/data/realestate';
+import { isPromoted } from '@/lib/promotion';
+import { ShabbatPill, SponsoredPill } from '@/components/businesses/BizPills';
 import { photo } from './format';
 
 const A = '/web/realestate';
@@ -30,6 +32,8 @@ export function BusinessCard({ b, lang, large = false }: { b: HoodBusiness; lang
       {image
         ? <img src={photo(image, 310)} alt={name} loading="lazy" className={`w-full object-cover ${large ? 'h-[200px]' : 'h-[150px]'}`} />
         : <span className={`flex w-full items-center justify-center bg-[linear-gradient(135deg,#0058B5,#010A36)] text-white/30 ${large ? 'h-[200px]' : 'h-[150px]'}`}><Shop size={36} color="currentColor" /></span>}
+      {isPromoted(b) && <SponsoredPill lang={lang} className="absolute start-3 top-3" />}
+      {b.open_on_shabbat && <ShabbatPill lang={lang} className={`absolute start-3 ${large ? 'top-[161px]' : 'top-[111px]'}`} />}
       {large && badge && (
         <span className="absolute end-3.5 top-[178px] flex size-11 items-center justify-center">
           <img src={`${A}/${badge[0]}.svg`} alt="" className="absolute inset-0 size-11" />

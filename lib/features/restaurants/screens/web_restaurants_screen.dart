@@ -150,6 +150,7 @@ class _WebRestaurantsContentState extends ConsumerState<WebRestaurantsContent>
     return _Entry(
       b.id,
       RestaurantPlace(
+        business: b,
         name: b.name,
         type: compact && place.cuisineName != null ? '$kind · ${place.cuisineName}' : kind,
         address: b.address,

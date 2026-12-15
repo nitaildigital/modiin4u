@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { PROMOTION_FIELDS, type Promotion } from '../promotion';
 import { db } from '../supabase';
 import { isUuid } from '../params';
 import type { Lang } from '../i18n';
@@ -194,18 +195,19 @@ export type HoodBusiness = {
   id: string; slug: string | null; name: string; name_en: string | null;
   short_description: string | null; full_description: string | null; address: string | null;
   cover_url: string | null; og_image_url: string | null; logo_url: string | null;
-  rating: number | null; review_count: number | null;
+  rating: number | null; review_count: number | null; open_on_shabbat: boolean | null;
   neighborhoods: { name: string; name_en: string | null } | null;
   /** What it is (its category in the reader's language), and the root
    *  category's slug, for the café / restaurant badge. */
   kind?: { name: string; rootSlug: string } | null;
-};
+} & Promotion;
 
 /** Active businesses there, promoted first then newest (BusinessRepository
  *  .fetchAll), the ones with a photograph first (neighborhoodBusinessesProvider). */
 export async function hoodBusinesses(hoodId: string, lang: Lang): Promise<HoodBusiness[]> {
   const fields = 'id,slug,name,name_en,short_description,full_description,address,cover_url,og_image_url,logo_url,'
-    + 'rating,review_count,neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
+    + `rating,review_count,open_on_shabbat,${PROMOTION_FIELDS},`
+    + 'neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
   const { data } = await db.from('businesses').select(fields).eq('status', 'active').eq('kind', 'business')
     .eq('neighborhood_id', hoodId)
     .order('promoted_until', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
@@ -230,7 +232,7 @@ const businessCategories = cache(async (): Promise<Cat[]> => {
 async function primaryCategories(ids: string[], lang: Lang): Promise<Record<string, { name: string; rootSlug: string }>> {
   const [cats, { data: links }] = await Promise.all([
     businessCategories(),
-    db.from('entity_categories').select('entity_id,category_id').eq('entity_type', 'business').in('entity_id', ids),
+    db.from('entity_categories').select('entity_id,category_id').eq('entity_type', 'business').in('entity_id', ids).order('entity_id').order('category_id'),
   ]);
   const byId = new Map(cats.map((c) => [c.id, c]));
   const chosen = new Map<string, Cat>();

@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { PROMOTION_FIELDS, type Promotion } from '../promotion';
 import { db } from '../supabase';
 import { isUuid } from '../params';
 import type { Lang } from '../i18n';
@@ -122,7 +123,7 @@ const categoryLinks = cache(async (): Promise<{ entity_id: string; category_id: 
   const out: { entity_id: string; category_id: string }[] = [];
   for (let from = 0; ; from += 1000) {
     const { data } = await db.from('entity_categories').select('entity_id,category_id')
-      .eq('entity_type', 'business').range(from, from + 999);
+      .eq('entity_type', 'business').order('entity_id').order('category_id').range(from, from + 999);
     out.push(...((data ?? []) as typeof out));
     if (!data || data.length < 1000) break;
   }
@@ -177,17 +178,18 @@ export type BusinessCard = {
   id: string; slug: string | null; name: string; name_en: string | null;
   short_description: string | null; full_description: string | null; address: string | null;
   cover_url: string | null; og_image_url: string | null; logo_url: string | null;
-  rating: number | null; review_count: number | null; neighborhood_id: string | null;
+  rating: number | null; review_count: number | null; neighborhood_id: string | null; open_on_shabbat: boolean | null;
   neighborhoods: { name: string; name_en: string | null } | null;
-};
+} & Promotion;
 
 /** Every active business (not parks), promoted first, then newest
  *  (businessesProvider → fetchAll). */
 const activeBusinesses = cache(async (): Promise<BusinessCard[]> => {
   const { data } = await db.from('businesses')
-    .select('id,slug,name,name_en,short_description,full_description,address,cover_url,og_image_url,logo_url,rating,review_count,neighborhood_id,neighborhoods!businesses_neighborhood_id_fkey(name,name_en)')
+    .select('id,slug,name,name_en,short_description,full_description,address,cover_url,og_image_url,logo_url,rating,review_count,neighborhood_id,'
+      + `open_on_shabbat,${PROMOTION_FIELDS},neighborhoods!businesses_neighborhood_id_fkey(name,name_en)`)
     .eq('status', 'active').eq('kind', 'business')
-    .order('promoted_until', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+    .order('promoted_until', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).order('id');
   return (data ?? []) as unknown as BusinessCard[];
 });
 

@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_config.dart';
 import '../../../shared/search_text.dart';
+import '../models/business.dart' show promotedNow;
 
 class BusinessRepository {
   final SupabaseClient _client = SupabaseConfig.client;
@@ -18,8 +19,9 @@ class BusinessRepository {
     // Categories live in `entity_categories`, so narrow to the ids in that
     // category first rather than trying to filter across the join.
     List<String>? ids;
+    var places = const <String, int>{};
     if (categoryId != null && categoryId.isNotEmpty) {
-      ids = await fetchBusinessIdsInCategory(categoryId);
+      (ids: ids, places: places) = await fetchBusinessIdsInCategory(categoryId);
       if (ids.isEmpty) return const [];
     }
 
@@ -47,42 +49,47 @@ class BusinessRepository {
       );
     }
 
-    // A business with a promotion running stands first (00069 clears one
-    // when it ends, so a plain descending order is enough). A database
-    // without 00069 has no such column, and the list must still load.
-    try {
-      final data = await query
-          .order('promoted_until', ascending: false, nullsFirst: false)
-          .order('created_at', ascending: false);
-      return _coverlessLast(List<Map<String, dynamic>>.from(data));
-    } on PostgrestException catch (e) {
-      if (!e.message.contains('promoted_until')) rethrow;
-      final data = await query.order('created_at', ascending: false);
-      return _coverlessLast(List<Map<String, dynamic>>.from(data));
-    }
+    final data = await query
+        .order('promoted_until', ascending: false, nullsFirst: false)
+        .order('created_at', ascending: false)
+        // Hundreds were imported with one creation time; the id keeps theirs
+        // a fixed order, the same as the website's.
+        .order('id', ascending: true);
+    return _inOrder(List<Map<String, dynamic>>.from(data), places);
   }
 
-  /// A business without a cover photo goes to the foot of its list (the
-  /// client, TestFlight 11 Oct: in every category, the ones showing only the
-  /// blue placeholder last). A running promotion still stands first; within
-  /// each group the order the database gave is kept.
-  static List<Map<String, dynamic>> _coverlessLast(List<Map<String, dynamic>> rows) {
-    final now = DateTime.now();
-    bool promoted(Map<String, dynamic> r) =>
-        (DateTime.tryParse(r['promoted_until'] as String? ?? '')?.isAfter(now)) ?? false;
+  /// The order of a list (the client, 15 Dec; the website's
+  /// businessesInCategory): in a category, those given a place in it by the
+  /// panel, 1 first; then the promoted ([promotedNow]); then the rest, the
+  /// ones without a cover photo at the foot (TestFlight 11 Oct). Within each
+  /// group the order the database gave is kept.
+  static List<Map<String, dynamic>> _inOrder(List<Map<String, dynamic>> rows, Map<String, int> places) {
     bool hasCover(Map<String, dynamic> r) => ((r['cover_url'] as String?) ?? '').trim().isNotEmpty;
-    return [
-      ...rows.where(promoted),
-      ...rows.where((r) => !promoted(r) && hasCover(r)),
-      ...rows.where((r) => !promoted(r) && !hasCover(r)),
-    ];
+    int group(Map<String, dynamic> r) => places.containsKey(r['id'])
+        ? 0
+        : promotedNow(r)
+        ? 1
+        : hasCover(r)
+        ? 2
+        : 3;
+    // Dart's sort may swap equals, so the arrival order decides a tie.
+    final keyed = [
+      for (final (i, r) in rows.indexed) (group(r), places[r['id']] ?? 0, i, r),
+    ]..sort((a, b) {
+        if (a.$1 != b.$1) return a.$1.compareTo(b.$1);
+        return a.$2 != b.$2 ? a.$2.compareTo(b.$2) : a.$3.compareTo(b.$3);
+      });
+    return [for (final k in keyed) k.$4];
   }
 
   /// Business ids linked to a category, named by its id or its slug — the
   /// site links Professionals as `/businesses/category/services`. A main
   /// category includes the businesses filed only under one of its
   /// sub-categories, as the old site's category pages did.
-  Future<List<String>> fetchBusinessIdsInCategory(String categoryIdOrSlug) async {
+  ///
+  /// With them, the places the panel gave in this category itself (00096);
+  /// one in a sub-category says nothing about the main one's list.
+  Future<({List<String> ids, Map<String, int> places})> fetchBusinessIdsInCategory(String categoryIdOrSlug) async {
     // A category the panel switched off lists nothing, by id or by address.
     final row = await _client
         .from('categories')
@@ -91,7 +98,7 @@ class BusinessRepository {
         .eq('is_active', true)
         .eq(_uuid.hasMatch(categoryIdOrSlug) ? 'id' : 'slug', categoryIdOrSlug)
         .maybeSingle();
-    if (row == null) return const [];
+    if (row == null) return (ids: const <String>[], places: const <String, int>{});
     final categoryId = row['id'] as String;
     final children = await _client
         .from('categories')
@@ -100,15 +107,21 @@ class BusinessRepository {
         .eq('is_active', true);
     final data = await _client
         .from('entity_categories')
-        .select('entity_id')
+        .select('entity_id, category_id, sort_order')
         .eq('entity_type', 'business')
         .inFilter('category_id', [
           categoryId,
           for (final c in List<Map<String, dynamic>>.from(children)) c['id'] as String,
         ]);
-    return {
-      for (final r in List<Map<String, dynamic>>.from(data)) r['entity_id'] as String,
-    }.toList();
+    final links = List<Map<String, dynamic>>.from(data);
+    return (
+      ids: {for (final r in links) r['entity_id'] as String}.toList(),
+      places: {
+        for (final r in links)
+          if (r['category_id'] == categoryId && r['sort_order'] != null)
+            r['entity_id'] as String: (r['sort_order'] as num).toInt(),
+      },
+    );
   }
 
   /// How many businesses sit in each category, keyed by category id. A main
@@ -169,7 +182,7 @@ class BusinessRepository {
     for (var from = 0; ; from += page) {
       final data = await _client
           .from('entity_categories')
-          .select('entity_id, category_id')
+          .select('entity_id, category_id, sort_order')
           .eq('entity_type', 'business')
           .order('entity_id')
           .order('category_id')

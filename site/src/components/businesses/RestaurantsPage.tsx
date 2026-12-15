@@ -20,6 +20,8 @@ import { RestaurantFacts, RestaurantIntro, restaurantQuestions, type GuideData }
 import { restaurantsPageText } from '@/lib/data/restaurants-page';
 import { storyLink } from '@/lib/data/shabbat-links';
 import { faqPage } from '@/lib/faq';
+import { isPromoted } from '@/lib/promotion';
+import { ShabbatPill, SponsoredPill } from './BizPills';
 
 const catHref = (slug: string) => href(categoryPath(slug));
 
@@ -97,7 +99,7 @@ export async function RestaurantsPage({ path }: { path: string }) {
       type: compact && cuisine ? `${kindLabel(p.kind)} · ${cuisine}` : kindLabel(p.kind),
       address: b.address ?? '', photo: sizedPhoto(bizPhoto(b), 800),
       rating: Number(b.rating ?? 0), reviews: b.review_count ?? 0, kind: p.kind,
-      pill: compact ? null : cuisine, kosher: !!kosherLabel(b.kosher_level), delivery: !!b.has_delivery,
+      pill: compact ? null : cuisine, kosher: !!kosherLabel(b.kosher_level), delivery: !!b.has_delivery, shabbat: !!b.open_on_shabbat, promoted: isPromoted(b),
       phone: (b.phone ?? '').trim() || null, whatsapp: b.whatsapp,
     };
   };
@@ -291,7 +293,11 @@ export async function RestaurantsPage({ path }: { path: string }) {
             <ul className="mt-3 flex gap-5 overflow-x-auto px-[18px] pb-1 [scrollbar-width:none]">
               {topRated.map((b) => (
                 <li key={b.id} className="relative w-[250px] shrink-0">
-                  <Photo src={sizedPhoto(bizPhoto(b), 400)} alt={bizName(b, lang)} icon={32} className="h-[150px] w-full rounded-xl" />
+                  <div className="relative">
+                    <Photo src={sizedPhoto(bizPhoto(b), 400)} alt={bizName(b, lang)} icon={32} className="h-[150px] w-full rounded-xl" />
+                    {isPromoted(b) && <SponsoredPill lang={lang} className="absolute start-2 top-2" />}
+                    {b.open_on_shabbat && <ShabbatPill lang={lang} className="absolute bottom-2 start-2" />}
+                  </div>
                   <h3 dir="auto" className="mt-3 truncate font-nunito text-xl font-semibold text-navy">
                     <Link prefetch={false} href={href(`/business/${b.slug}/`)} className="after:absolute after:inset-0">{bizName(b, lang)}</Link>
                   </h3>
@@ -375,11 +381,15 @@ function PhoneSection({ title, more, to, rows, kindOf, lang, lead = false }: {
               {/* 600 wide for a card a phone draws ~360 wide: 800 was most of
                   the page's 1.4 MB of photos on PageSpeed's phone (15 Oct). */}
               <Photo src={sizedPhoto(bizPhoto(b), 600)} alt={bizName(b, lang)} className="h-[200px] w-full rounded-xl" priority={lead && i === 0} />
-              {kosherLabel(b.kosher_level) && (
-                <span className="absolute bottom-3 start-3 flex h-[27px] items-center gap-1.5 rounded-full bg-[#0033AC] px-2 text-xs font-medium text-white">
-                  <ShieldTick size={14} color="#fff" />{lang === 'he' ? 'כשר' : 'Kosher'}
-                </span>
-              )}
+              {isPromoted(b) && <SponsoredPill lang={lang} className="absolute start-3 top-3" />}
+              <span className="absolute bottom-3 start-3 flex gap-1.5">
+                {kosherLabel(b.kosher_level) && (
+                  <span className="flex h-[27px] items-center gap-1.5 rounded-full bg-[#0033AC] px-2 text-xs font-medium text-white">
+                    <ShieldTick size={14} color="#fff" />{lang === 'he' ? 'כשר' : 'Kosher'}
+                  </span>
+                )}
+                {b.open_on_shabbat && <ShabbatPill lang={lang} />}
+              </span>
               <span className="absolute -bottom-5 end-3 grid size-10 place-items-center rounded-full border-2 border-white bg-[#31AC4E]">
                 <Verify size={20} color="#fff" variant="Bold" />
               </span>

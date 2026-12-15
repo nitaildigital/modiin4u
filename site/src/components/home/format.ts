@@ -1,6 +1,7 @@
 import type { Lang } from '@/lib/i18n';
 import { href } from '@/lib/seo';
 import { bizDescription, bizImage, bizName, bizNeighborhood, catName, kosherLabel, type Biz, type Kind } from '@/lib/data/home';
+import { isPromoted } from '@/lib/promotion';
 import type { BizCardData } from './Cards';
 
 const HE_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -58,6 +59,8 @@ export function cardOf(b: Biz, kind: Kind | undefined, lang: Lang): BizCardData 
     logo: b.logo_url,
     category,
     kosher: kosherLabel(b.kosher_level),
+    shabbat: !!b.open_on_shabbat,
+    promoted: isPromoted(b),
     rating: b.rating ?? 0,
     reviews: b.review_count ?? 0,
     phone: b.phone,

@@ -1,5 +1,18 @@
 import '../../../core/providers/content_language.dart';
 
+/// Whether a `businesses` row is promoted now (the client, 15 Dec): the
+/// panel's "Promoted" switch inside its dates — an empty date is no limit —
+/// or an approved promotion request (00069) still running. The website asks
+/// the same (site/src/lib/promotion.ts).
+bool promotedNow(Map<String, dynamic> row) {
+  final now = DateTime.now();
+  DateTime? at(String column) => DateTime.tryParse(row[column] as String? ?? '');
+  if (at('promoted_until')?.isAfter(now) ?? false) return true;
+  return row['is_featured'] == true &&
+      !(at('featured_start')?.isAfter(now) ?? false) &&
+      !(at('featured_end')?.isBefore(now) ?? false);
+}
+
 class BusinessHours {
   final int dayOfWeek; // 1=Monday, 7=Sunday
   final String? openTime; // "09:00"
@@ -110,8 +123,10 @@ class Business {
   /// Until when an approved promotion (00069) puts it at the top of the
   /// lists; null when it has none running.
   final DateTime? promotedUntil;
-  bool get isPromoted =>
-      promotedUntil != null && promotedUntil!.isAfter(DateTime.now());
+
+  /// Promoted when the row was read ([promotedNow]): it stands before the
+  /// others in its lists, and its card says "Sponsored".
+  final bool isPromoted;
   final DateTime createdAt;
 
   Business({
@@ -155,6 +170,7 @@ class Business {
     this.isPark = false,
     this.ownerId,
     this.promotedUntil,
+    this.isPromoted = false,
     DateTime? createdAt,
   }) : nameHe = name,
        neighborhoodHe = neighborhood,
@@ -233,6 +249,7 @@ class Business {
       status: status ?? this.status,
       ownerId: ownerId ?? this.ownerId,
       promotedUntil: promotedUntil,
+      isPromoted: isPromoted,
       createdAt: createdAt,
     );
   }
@@ -361,6 +378,7 @@ class Business {
       isPark: json['kind'] == 'park',
       ownerId: json['owner_id'] as String?,
       promotedUntil: DateTime.tryParse(json['promoted_until'] as String? ?? ''),
+      isPromoted: promotedNow(json),
       createdAt: json['created_at'] is String
           ? DateTime.tryParse(json['created_at'] as String)
           : null,

@@ -8,6 +8,8 @@ import { ListMap, type Facet, type ListMapItem } from '@/components/map/ListMap'
 import { Photo } from '@/components/businesses/Photo';
 import { Rating } from '@/components/businesses/BusinessCard';
 import { searchFields } from '@/lib/search-text';
+import { isPromoted } from '@/lib/promotion';
+import { SponsoredPill } from '@/components/businesses/BizPills';
 
 export async function generateMetadata(): Promise<Metadata> {
   // The restaurants on a map: /search-rest-modiin/ and the category pages are the
@@ -23,15 +25,19 @@ function PlaceRow({ p, lang, kind }: { p: FoodPlace; lang: Lang; kind: string })
   const cuisine = p.cuisine ? catName(p.cuisine, lang) : null;
   return (
     <div className="flex gap-4">
-      <Photo src={sizedPhoto(bizPhoto(b), 400)} alt="" className="h-[92px] w-[120px] shrink-0 rounded-xl" icon={28} />
+      <span className="relative h-[92px] w-[120px] shrink-0">
+        <Photo src={sizedPhoto(bizPhoto(b), 400)} alt="" className="size-full rounded-xl" icon={28} />
+        {isPromoted(b) && <SponsoredPill lang={lang} size="sm" className="absolute start-1.5 top-1.5" />}
+      </span>
       <span className="min-w-0 flex-1">
         <span dir="auto" className="block truncate font-nunito text-base font-semibold text-navy">{bizName(b, lang)}</span>
         <span className="mt-1 block truncate text-xs text-gray-text">{kind}{cuisine ? ` · ${cuisine}` : ''}</span>
         <span className="mt-1.5 block"><Rating rating={Number(b.rating ?? 0)} reviews={b.review_count ?? 0} rated={Number(b.rating ?? 0) > 0 || (b.review_count ?? 0) > 0} lang={lang} /></span>
         {b.address && <span dir="auto" className="mt-1.5 block truncate text-xs text-[#3D3D3D]">{b.address}</span>}
-        <span className="mt-2 flex gap-2">
+        <span className="mt-2 flex flex-wrap gap-2">
           {kosherLabel(b.kosher_level) && <span className="rounded-md bg-surface px-2 py-0.5 text-xs text-navy">{t('כשר', 'Kosher')}</span>}
           {b.has_delivery && <span className="rounded-md bg-surface px-2 py-0.5 text-xs text-navy">{t('משלוחים', 'Delivery')}</span>}
+          {b.open_on_shabbat && <span className="rounded-md bg-surface px-2 py-0.5 text-xs text-navy">{t('פתוח בשבת', 'Open on Shabbat')}</span>}
         </span>
       </span>
     </div>

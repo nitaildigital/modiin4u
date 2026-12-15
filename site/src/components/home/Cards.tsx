@@ -1,4 +1,5 @@
 import { ContactButton } from './ContactButton';
+import { ShabbatPill, SponsoredPill } from '@/components/businesses/BizPills';
 import { ownPhoto } from '@/lib/photos';
 
 /** What a business card prints, worked out on the server: only what the
@@ -7,6 +8,7 @@ import { ownPhoto } from '@/lib/photos';
 export type BizCardData = {
   id: string; href: string; name: string; subtitle: string; address: string;
   image: string | null; logo: string | null; category: string; kosher: string | null;
+  shabbat: boolean; promoted: boolean;
   rating: number; reviews: number; phone: string | null; whatsapp: string | null; email: string | null;
   /** The round badge on the photograph's edge: cafés and restaurants only. */
   badge: 'cafe' | 'restaurant' | null;
@@ -44,10 +46,12 @@ export function BusinessCard({ b, lang }: { b: BizCardData; lang: 'he' | 'en' })
     <article className="group/card relative flex h-[404px] flex-col overflow-hidden rounded-xl border border-line bg-white">
       <div className="relative h-[200px] shrink-0">
         <Photo src={b.image ?? b.logo} alt={b.name} className="size-full" />
-        {b.category && <span className="absolute end-3.5 top-[15px] max-w-[80%]"><Pill><span className="truncate">{b.category}</span></Pill></span>}
-        {b.kosher && (
-          <span className="absolute start-3 top-[161px]">
-            <Pill><img src="/web/home/card_kosher.svg" alt="" width={14} height={14} className="size-3.5" />{lang === 'he' ? b.kosher : 'Kosher'}</Pill>
+        {b.category && <span className={`absolute end-3.5 top-[15px] ${b.promoted ? 'max-w-[58%]' : 'max-w-[80%]'}`}><Pill><span className="truncate">{b.category}</span></Pill></span>}
+        {b.promoted && <SponsoredPill lang={lang} className="absolute start-3 top-[15px]" />}
+        {(b.kosher || b.shabbat) && (
+          <span className="absolute start-3 top-[161px] flex gap-1.5">
+            {b.kosher && <Pill><img src="/web/home/card_kosher.svg" alt="" width={14} height={14} className="size-3.5" />{lang === 'he' ? b.kosher : 'Kosher'}</Pill>}
+            {b.shabbat && <ShabbatPill lang={lang} />}
           </span>
         )}
       </div>
@@ -101,6 +105,8 @@ export function ProfessionalCard({ b, trade, lang }: { b: BizCardData; trade: st
   const face = b.logo ?? b.image;
   return (
     <article className="group/card relative flex h-[302px] flex-col items-center rounded-xl border border-line p-5">
+      {b.promoted && <SponsoredPill lang={lang} size="sm" className="absolute start-2.5 top-2.5" />}
+      {b.shabbat && <ShabbatPill lang={lang} size="sm" className="absolute end-2.5 top-2.5" />}
       {face
         ? <img src={ownPhoto(face, 400) ?? face} alt={b.name} loading="lazy" className="size-[120px] shrink-0 rounded-full object-cover" />
         : <span className="flex size-[120px] shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#DDE4EC,#C0CCD8)]" />}

@@ -9,6 +9,7 @@ import '../../../shared/widgets/error_retry.dart';
 import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../businesses/models/business.dart';
+import '../../businesses/widgets/business_marks.dart';
 import '../../businesses/providers/business_providers.dart';
 import '../providers/restaurant_providers.dart';
 import 'web_restaurants_screen.dart';
@@ -540,6 +541,7 @@ class _Cuisine {
 }
 
 class _Place {
+  final Business business;
   final String id;
   final String name;
   final String type;
@@ -551,6 +553,7 @@ class _Place {
   final _BadgeColor badgeColor = _BadgeColor.green;
 
   const _Place(
+    this.business,
     this.id,
     this.name,
     this.type,
@@ -562,6 +565,7 @@ class _Place {
   });
 
   factory _Place.from(Business b, String kind) => _Place(
+    b,
     b.id,
     b.name,
     kind,
@@ -574,6 +578,7 @@ class _Place {
 }
 
 class _HPlace {
+  final Business business;
   final String id;
   final String name;
   final String type;
@@ -585,6 +590,7 @@ class _HPlace {
   final String? deliveryTime = null;
 
   const _HPlace(
+    this.business,
     this.id,
     this.name,
     this.type,
@@ -596,6 +602,7 @@ class _HPlace {
   );
 
   factory _HPlace.from(Business b, String kind) => _HPlace(
+    b,
     b.id,
     b.name,
     kind,
@@ -723,12 +730,10 @@ class _PlaceCard extends StatelessWidget {
                   ),
                 ),
 
-                // Kosher badge
-                if (place.isKosher)
-                  PositionedDirectional(
-                    start: 12,
-                    bottom: 12,
-                    child: Container(
+                // The kosher certificate, "Open on Shabbat" and "Sponsored".
+                BusinessMarks(place.business, foot: [
+                  if (place.isKosher)
+                    Container(
                       height: 27,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
@@ -756,7 +761,7 @@ class _PlaceCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ),
+                ]),
 
                 // Heart button
                 PositionedDirectional(
@@ -929,6 +934,8 @@ class _HPlaceCard extends StatelessWidget {
                     icon: IconsaxPlusBold.reserve,
                     iconSize: 32,
                   ),
+                  // On the left: the heart is on the right in both languages.
+                  BusinessMarks(place.business, small: true, inset: 8, left: true),
                   Positioned(
                     right: 8,
                     top: 8,

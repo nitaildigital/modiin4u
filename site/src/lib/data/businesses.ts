@@ -3,6 +3,7 @@ import { db } from '../supabase';
 import type { Lang } from '../i18n';
 import { plain } from '../seo';
 import { ownPhoto } from '../photos';
+import { isPromoted, PROMOTION_FIELDS, type Promotion } from '../promotion';
 
 /** A business category as the directory reads it (`categories`, scope
  *  business, switched on in the panel). */
@@ -20,15 +21,17 @@ export type BizRow = {
   cover_url: string | null; og_image_url: string | null; logo_url: string | null;
   rating: number | null; review_count: number | null; kosher_level: string | null;
   has_delivery: boolean | null; phone: string | null; whatsapp: string | null; email: string | null;
-  promoted_until: string | null; created_at: string | null;
-  /** For the restaurants page's questions (open on Shabbat, on Friday evening). */
+  created_at: string | null;
+  /** For the cards' mark, and the restaurants page's questions (open on
+   *  Shabbat, on Friday evening). */
   open_on_shabbat: boolean | null; hours_text: string | null;
   neighborhoods: { name: string | null; name_en: string | null } | null;
-};
+} & Promotion;
 
 const BIZ_FIELDS = 'id,slug,name,name_en,short_description,full_description,address,latitude,longitude,'
   + 'cover_url,og_image_url,logo_url,rating,review_count,kosher_level,has_delivery,phone,whatsapp,email,'
-  + 'open_on_shabbat,hours_text,promoted_until,created_at,neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
+  + `open_on_shabbat,hours_text,${PROMOTION_FIELDS},created_at,`
+  + 'neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
 
 /** The panel's business categories, in its order (fetchCategories). */
 export const businessCategories = cache(async (): Promise<BizCategory[]> => {
@@ -53,15 +56,21 @@ export const switchedOffCategorySlugs = cache(async (): Promise<Set<string>> => 
   return new Set(((data ?? []) as { slug: string }[]).map((c) => c.slug));
 });
 
+/** A business filed under a category; `sort_order` is the place set for it
+ *  there in the panel (00096), or null. */
+export type CategoryLink = { entity_id: string; category_id: string; sort_order: number | null };
+
 /** Every business-to-category link (fetchCategoryLinks): one read for the
  *  whole directory rather than one per list, a thousand at a time (the
  *  API's page size, as home.ts reads them) — a single read stops at a
- *  thousand without saying so, and there were 627 links on 6 Nov. */
-export const categoryLinks = cache(async (): Promise<{ entity_id: string; category_id: string }[]> => {
-  const out: { entity_id: string; category_id: string }[] = [];
+ *  thousand without saying so, and there were 627 links on 6 Nov. Sorted,
+ *  because the first link names a card and the table's own order changes
+ *  whenever a place is saved (00096). */
+export const categoryLinks = cache(async (): Promise<CategoryLink[]> => {
+  const out: CategoryLink[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from('entity_categories').select('entity_id,category_id')
-      .eq('entity_type', 'business').range(from, from + 999);
+    const { data, error } = await db.from('entity_categories').select('entity_id,category_id,sort_order')
+      .eq('entity_type', 'business').order('entity_id').order('category_id').range(from, from + 999);
     if (error) throw new Error(`entity_categories: ${error.message}`);
     out.push(...((data ?? []) as typeof out));
     if (!data || data.length < 1000) break;
@@ -69,22 +78,19 @@ export const categoryLinks = cache(async (): Promise<{ entity_id: string; catego
   return out;
 });
 
-/** Whether an approved promotion (00069) is running now. */
-export function isPromoted(b: Pick<BizRow, 'promoted_until'>): boolean {
-  return !!b.promoted_until && new Date(b.promoted_until).getTime() > Date.now();
-}
-
-/** Every active business in the directory (businessesProvider): a promotion
- *  running first, then newest first, and those without a picture at the
+/** Every active business in the directory (businessesProvider): those
+ *  promoted now first (isPromoted), then newest first, and those without a picture at the
  *  foot (the client, TestFlight 11 Oct: in every category, the ones showing
  *  only the blue placeholder last). The database orders by promoted_until,
  *  which 00069 clears when it ends; the stable pass after it keeps a lapsed
- *  one from standing first should the clearing lag. */
+ *  one from standing first should the clearing lag. The id settles a tie:
+ *  hundreds were imported with one creation time, and without it their order
+ *  changed whenever one of them was saved. */
 export const activeBusinesses = cache(async (): Promise<BizRow[]> => {
   const { data, error } = await db.from('businesses').select(BIZ_FIELDS)
     .eq('status', 'active').eq('kind', 'business')
     .order('promoted_until', { ascending: false, nullsFirst: false })
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false }).order('id');
   if (error) throw new Error(`businesses: ${error.message}`);
   const rows = (data ?? []) as unknown as BizRow[];
   const rest = rows.filter((b) => !isPromoted(b));
@@ -100,10 +106,20 @@ export async function idsInCategory(categoryId: string): Promise<Set<string>> {
   return new Set(links.filter((l) => within.has(l.category_id)).map((l) => l.entity_id));
 }
 
-/** The active businesses in a category, in the directory's order. */
+/** The active businesses in a category, in the order its page lists them
+ *  (the client, 15 Dec): those given a place in this category in the panel,
+ *  1 first; then the promoted; then the rest in the directory's order. A
+ *  place belongs to its own category: one in "pizza" says nothing about
+ *  "restaurants" above it. */
 export async function businessesInCategory(categoryId: string): Promise<BizRow[]> {
-  const [ids, all] = await Promise.all([idsInCategory(categoryId), activeBusinesses()]);
-  return all.filter((b) => ids.has(b.id));
+  const [ids, all, links] = await Promise.all([idsInCategory(categoryId), activeBusinesses(), categoryLinks()]);
+  const place = new Map(links.filter((l) => l.category_id === categoryId && l.sort_order != null).map((l) => [l.entity_id, l.sort_order!]));
+  const rows = all.filter((b) => ids.has(b.id));
+  // A stable sort: two at the same place keep the directory's order.
+  return [
+    ...rows.filter((b) => place.has(b.id)).sort((a, b) => place.get(a.id)! - place.get(b.id)!),
+    ...rows.filter((b) => !place.has(b.id)),
+  ];
 }
 
 /** How many businesses sit in each category, a main category counting its

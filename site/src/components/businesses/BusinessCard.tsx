@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BRAND_BG, Photo } from './Photo';
 import { ContactButton } from './ContactButton';
+import { ShabbatPill, SponsoredPill } from './BizPills';
 
 /** One business as the lists draw it — every text already in the reader's
  *  language, so the card can be drawn on the server or in a list that
@@ -24,6 +25,9 @@ export type BizCard = {
   reviews: number;
   /** The certificate's Hebrew name; the English page prints "Kosher". */
   kosher: string | null;
+  shabbat: boolean;
+  /** A paid place (isPromoted): the card says so. */
+  promoted: boolean;
   delivery: boolean;
   phone: string | null;
   whatsapp: string | null;
@@ -102,14 +106,23 @@ export function BusinessCard({ b, lang, variant = 'place' }: { b: BizCard; lang:
           bg={tile ? 'bg-midblue/8 desk:bg-[linear-gradient(to_bottom_right,#0058B5,#010A36)]' : BRAND_BG} iconClass={tile ? 'text-midblue/30 desk:text-white/30' : 'text-white/30'}
           className={tile ? 'size-full' : 'size-full rounded-xl desk:rounded-none'} />
         {b.category && (
-          <CardPill className="absolute end-3.5 top-[15px] hidden max-w-[70%] desk:flex">
+          <CardPill className={`absolute end-3.5 top-[15px] hidden desk:flex ${b.promoted ? 'max-w-[58%]' : 'max-w-[70%]'}`}>
             <span dir="auto" className="truncate">{b.category}</span>
           </CardPill>
         )}
-        {kosher && (
-          <CardPill className="absolute start-3 top-[161px] hidden desk:flex">
-            <img src="/web/home/card_kosher.svg" alt="" className="size-3.5" />{kosher}
-          </CardPill>
+        {/* The phone's row has a thumbnail of 110: the small mark on it, and
+            the Shabbat one in the line under the name. */}
+        {b.promoted && (tile ? (
+          <>
+            <SponsoredPill lang={lang} size="sm" className="absolute start-1.5 top-1.5 desk:hidden" />
+            <span className="absolute start-3 top-[15px] hidden desk:flex"><SponsoredPill lang={lang} /></span>
+          </>
+        ) : <SponsoredPill lang={lang} className="absolute start-3 top-[15px]" />)}
+        {(kosher || b.shabbat) && (
+          <span className={`absolute start-3 top-[161px] gap-1.5 desk:flex ${tile || !b.shabbat ? 'hidden' : 'flex'}`}>
+            {kosher && <CardPill className="hidden desk:flex"><img src="/web/home/card_kosher.svg" alt="" className="size-3.5" />{kosher}</CardPill>}
+            {b.shabbat && <ShabbatPill lang={lang} />}
+          </span>
         )}
       </div>
       {b.badge && <KindBadge kind={b.badge} className="hidden desk:grid" />}
@@ -140,6 +153,7 @@ export function BusinessCard({ b, lang, variant = 'place' }: { b: BizCard; lang:
         <div className={`flex items-center gap-2.5 ${tile ? 'mt-2 desk:mt-4' : 'mt-3 desk:mt-4'}`}>
           <Rating rating={b.rating} reviews={b.reviews} lang={lang} small={tile} />
           {tile && kosher && <span className="rounded bg-midblue/8 px-1.5 py-0.5 font-rubik text-[11px] font-medium text-midblue desk:hidden">{kosher}</span>}
+          {tile && b.shabbat && <span className="truncate rounded bg-midblue/8 px-1.5 py-0.5 font-rubik text-[11px] font-medium text-midblue desk:hidden">{t('פתוח בשבת', 'Open on Shabbat')}</span>}
         </div>
         {b.phone && (
           <div className="mt-4 hidden desk:block">

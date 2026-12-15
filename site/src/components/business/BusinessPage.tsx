@@ -9,6 +9,8 @@ import {
   type Business, type BusinessCard, type Kind, type MenuItem,
 } from '@/lib/data/business';
 import { JsonLd } from '@/components/JsonLd';
+import { isPromoted } from '@/lib/promotion';
+import { ShabbatPill, SponsoredPill } from '@/components/businesses/BizPills';
 import { groupMembers } from '@/lib/data/facebook-group';
 import { GroupStrip } from '@/components/group/GroupStrip';
 import { faqFromText, faqPage, type TextFaq } from '@/lib/faq';
@@ -574,8 +576,10 @@ function SmallCard({ x, kind, lang }: { x: BusinessCard; kind?: Kind; lang: Lang
   const photo = x.cover_url || x.og_image_url || x.logo_url;
   return (
     <Link prefetch={false} href={href(`/business/${x.slug || x.id}/`)} className="flex h-[348px] flex-col overflow-hidden rounded-xl border border-line bg-white">
-      <span className="flex h-[200px] shrink-0 items-center justify-center bg-gradient-to-r from-[#0058B5] to-[#010A36]">
+      <span className="relative flex h-[200px] shrink-0 items-center justify-center bg-gradient-to-r from-[#0058B5] to-[#010A36]">
         {photo ? <img src={sized(photo, 320)} alt="" loading="lazy" className="size-full object-cover" /> : <Shop size={40} color="rgba(255,255,255,0.6)" />}
+        {isPromoted(x) && <SponsoredPill lang={lang} className="absolute start-3 top-3" />}
+        {x.open_on_shabbat && <ShabbatPill lang={lang} className="absolute bottom-3 start-3" />}
       </span>
       <span className="relative flex-1 p-4">
         {badge && (

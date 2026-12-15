@@ -8,6 +8,7 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
+import '../../businesses/widgets/business_marks.dart';
 import '../../../core/router/app_router.dart' show AppNavigation;
 import '../../../core/theme/app_fonts.dart';
 import '../../../l10n/app_localizations.dart';
@@ -339,6 +340,7 @@ class _PlaceCard extends StatelessWidget {
                         child: _CoverImage(url: business.imageUrl),
                       ),
                     ),
+                    BusinessMarks(business, small: true, inset: 6, left: true),
                     Positioned(
                       right: 4,
                       top: 4,

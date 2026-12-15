@@ -15,6 +15,7 @@ import '../../../shared/widgets/network_photo.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/web_chrome.dart';
 import '../../businesses/models/business.dart';
+import '../../businesses/widgets/business_marks.dart';
 import '../../businesses/providers/business_providers.dart';
 import '../../map/data/map_pois.dart';
 import '../../map/providers/map_providers.dart';
@@ -1955,15 +1956,13 @@ class _BusinessCardState extends State<_BusinessCard> {
                         end: 14,
                         child: _Pill(label: categoryName),
                       ),
-                    if (b.kosherLabel != null)
-                      PositionedDirectional(
-                        top: 161,
-                        start: 12,
-                        child: _Pill(
+                    BusinessMarks(b, foot: [
+                      if (b.kosherLabel != null)
+                        _Pill(
                           label: widget.isHebrew ? b.kosherLabel! : 'Kosher',
                           icon: SvgPicture.asset('$_kAsset/card_kosher.svg', width: 14, height: 14),
                         ),
-                      ),
+                    ]),
                   ],
                 ),
               ),
