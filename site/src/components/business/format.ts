@@ -1,6 +1,5 @@
 import { ownPhoto } from '@/lib/photos';
 import type { Lang } from '@/lib/i18n';
-import type { Business } from '@/lib/data/business';
 
 const HEBREW = /[֐-׿]/;
 
@@ -41,66 +40,6 @@ export function kosherLabel(level: string | null): string | null {
     case 'other': return 'כשר';
     default: return null;
   }
-}
-
-/** What the row says the place offers — only the true ones. */
-export function highlights(b: Business, t: (he: string, en: string) => string): string[] {
-  return [
-    kosherLabel(b.kosher_level) ? t('כשר', 'Kosher') : null,
-    b.has_delivery ? t('משלוחים', 'Delivery') : null,
-    b.has_outdoor ? t('ישיבה בחוץ', 'Outdoor seating') : null,
-    b.is_accessible ? t('נגיש', 'Accessible') : null,
-    b.has_parking ? t('חניה', 'Parking') : null,
-    b.pet_friendly ? t('ידידותי לחיות מחמד', 'Pet friendly') : null,
-    b.open_on_shabbat ? t('פתוח בשבת', 'Open on Shabbat') : null,
-  ].filter((s): s is string => !!s);
-}
-
-/** One day's opening, as the page prints it: 1 = Monday … 7 = Sunday. */
-export type Hours = { day: number; open: string | null; close: string | null };
-
-const hhmm = (raw: string | null) => {
-  if (!raw) return null;
-  const p = raw.split(':');
-  return p.length >= 2 ? `${p[0]}:${p[1]}` : raw;
-};
-
-/** The table keeps 0 = Sunday … 6 = Saturday; the page counts Monday first
- *  (BusinessHours.fromJson). */
-export function hoursOf(b: Business): Hours[] {
-  return (b.business_hours ?? []).map((h) => ({
-    day: h.day_of_week == null ? 1 : h.day_of_week === 0 ? 7 : h.day_of_week,
-    open: hhmm(h.open_time),
-    close: hhmm(h.close_time),
-  }));
-}
-
-/** Now, in Modi'in: the weekday (1 = Monday) and the minute of the day. */
-function israelNow(): { day: number; minutes: number } {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    .formatToParts(new Date());
-  const wd = parts.find((p) => p.type === 'weekday')?.value ?? 'Mon';
-  const day = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(wd) + 1 || 1;
-  const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 0);
-  const m = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
-  return { day, minutes: h * 60 + m };
-}
-
-/** Whether it is open at [now], and when that opening closes
- *  (Business.openRangeAt). A closing time at or before the opening one is the
- *  next day's, so after midnight it is yesterday's row that still holds. */
-export function openNow(hours: Hours[], now = israelNow()): { open: boolean; closes: string | null } {
-  const mins = (s: string) => { const [a, b] = s.split(':'); return Number(a) * 60 + Number(b); };
-  const yesterday = now.day === 1 ? 7 : now.day - 1;
-  for (const h of hours) {
-    if (!h.open || !h.close || (h.day !== now.day && h.day !== yesterday)) continue;
-    const o = mins(h.open);
-    let c = mins(h.close);
-    if (c <= o) c += 24 * 60;
-    const at = h.day === now.day ? now.minutes : now.minutes + 24 * 60;
-    if (at >= o && at < c) return { open: true, closes: h.close };
-  }
-  return { open: false, closes: null };
 }
 
 /** "21:30" in Hebrew; "9:30 PM" in English, as the design prints it. */

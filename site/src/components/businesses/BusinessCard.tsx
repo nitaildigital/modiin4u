@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { BRAND_BG, Photo } from './Photo';
 import { ContactButton } from './ContactButton';
-import { ShabbatPill, SponsoredPill } from './BizPills';
+import { DealPill, ShabbatPill, SponsoredPill } from './BizPills';
+import { CardLogo, CardWhatsApp } from './CardParts';
+import { LiveStatus } from '@/components/business/OpenStatus';
+import type { Spans } from '@/lib/hours';
 
 /** One business as the lists draw it — every text already in the reader's
  *  language, so the card can be drawn on the server or in a list that
@@ -21,11 +24,19 @@ export type BizCard = {
   address: string;
   neighborhood: string;
   photo: string | null;
+  /** Where it is, for the map; null when not known. */
+  point: [number, number] | null;
+  /** On the photograph's edge, in place of the round badge. */
+  logo: string | null;
+  /** The week's openings, for the live status; null when not known. */
+  hours: Spans | null;
   rating: number;
   reviews: number;
   /** The certificate's Hebrew name; the English page prints "Kosher". */
   kosher: string | null;
   shabbat: boolean;
+  /** The running deal's tag (dealTag), or null for none. */
+  deal: string | null;
   /** A paid place (isPromoted): the card says so. */
   promoted: boolean;
   delivery: boolean;
@@ -61,12 +72,10 @@ export function CardPill({ children, className = '' }: { children: React.ReactNo
   return <span className={`items-center gap-1.5 rounded-full bg-[#0033AC] px-2 py-1.5 text-xs font-medium leading-[15px] text-white ${className}`}>{children}</span>;
 }
 
-/** The stars, or "Not rated yet" — a gold star beside "0.0 (0)" reads as a
- *  bad score rather than none. [small] is the phone row's smaller type. */
-export function Rating({ rating, reviews, lang, small = false, rated = reviews > 0 }: { rating: number; reviews: number; lang: 'he' | 'en'; small?: boolean; rated?: boolean }) {
-  if (!rated) {
-    return <span className={small ? 'text-xs text-gray-light desk:text-sm desk:text-[#6D6D6D]' : 'text-sm text-[#6D6D6D]'}>{lang === 'he' ? 'אין דירוג עדיין' : 'Not rated yet'}</span>;
-  }
+/** The stars; nothing until someone has rated it (the client, 15 Dec: no
+ *  "not rated yet"). [small] is the phone row's smaller type. */
+export function Rating({ rating, reviews, small = false, rated = reviews > 0 }: { rating: number; reviews: number; lang: 'he' | 'en'; small?: boolean; rated?: boolean }) {
+  if (!rated) return null;
   return (
     <span className={`flex items-center gap-2 ${small ? 'text-[13px] desk:text-sm' : 'text-sm'}`}>
       <img src="/web/home/card_star.svg" alt="" className="size-4" />
@@ -79,34 +88,36 @@ export function Rating({ rating, reviews, lang, small = false, rated = reviews >
 /** One business (WebBusinessCard): at desktop width the design's 404-high
  *  card — the photograph with the category pill and the kosher mark, the
  *  round café or restaurant badge on its edge, then the name, its line, the
- *  address, the rating and Contact. Below 1100 it is the phone's card:
- *  `tile` the directory's row with a square thumbnail (business_card.dart),
- *  `place` a category page's photograph card (m_business_place_card.dart).
+ *  address, whether it is open now, the rating, Contact and WhatsApp.
+ *  `place` is that card at every width (the client, 15 Dec: one card
+ *  everywhere); `tile` is, below 1100, the directory's row with a square
+ *  thumbnail (business_card.dart).
  *
  *  It prints what the row carries and nothing else: the rating only once a
  *  review has earned one, no view count (no column holds one), no heart
  *  (saving belongs to an account, and accounts to the app), and Contact
  *  only where there is a number or an address to reach. */
-export function BusinessCard({ b, lang, variant = 'place' }: { b: BizCard; lang: 'he' | 'en'; variant?: 'tile' | 'place' }) {
+export function BusinessCard({ b, lang, variant = 'place', priority = false }: { b: BizCard; lang: 'he' | 'en'; variant?: 'tile' | 'place'; priority?: boolean }) {
   const t = (he: string, en: string) => (lang === 'he' ? he : en);
   // Directory text reads in its own direction but lines up with the page.
   const align = lang === 'he' ? 'text-right' : 'text-left';
   const tile = variant === 'tile';
+  const desk = tile ? 'hidden desk:flex' : 'flex';
   const kosher = b.kosher ? (lang === 'he' ? b.kosher : 'Kosher') : null;
-  const phoneLine = tile ? [b.kind, b.neighborhood].filter(Boolean).join(' · ') : b.kind;
+  const phoneLine = [b.kind, b.neighborhood].filter(Boolean).join(' · ');
 
   return (
     <article className={tile
       ? 'group relative flex h-[110px] overflow-hidden rounded-xl border-[0.5px] border-line bg-white desk:h-[404px] desk:flex-col desk:border'
-      : 'group relative flex flex-col desk:h-[404px] desk:overflow-hidden desk:rounded-xl desk:border desk:border-line desk:bg-white'}>
+      : 'group relative flex h-[404px] flex-col overflow-hidden rounded-xl border border-line bg-white'}>
       <div className={tile ? 'relative w-[110px] shrink-0 desk:h-[200px] desk:w-full' : 'relative h-[200px] w-full shrink-0'}>
         {/* The phone's row has a pale tint behind its thumbnail, the cards
             the brand gradient. */}
-        <Photo src={b.photo} alt={b.name} icon={tile ? 34 : 40} whole
+        <Photo src={b.photo} alt={b.name} priority={priority} icon={tile ? 34 : 40} whole
           bg={tile ? 'bg-midblue/8 desk:bg-[linear-gradient(to_bottom_right,#0058B5,#010A36)]' : BRAND_BG} iconClass={tile ? 'text-midblue/30 desk:text-white/30' : 'text-white/30'}
-          className={tile ? 'size-full' : 'size-full rounded-xl desk:rounded-none'} />
+          className={tile ? 'size-full' : 'size-full'} />
         {b.category && (
-          <CardPill className={`absolute end-3.5 top-[15px] hidden desk:flex ${b.promoted ? 'max-w-[58%]' : 'max-w-[70%]'}`}>
+          <CardPill className={`absolute end-3.5 top-[15px] ${desk} ${b.promoted ? 'max-w-[58%]' : 'max-w-[70%]'}`}>
             <span dir="auto" className="truncate">{b.category}</span>
           </CardPill>
         )}
@@ -118,18 +129,19 @@ export function BusinessCard({ b, lang, variant = 'place' }: { b: BizCard; lang:
             <span className="absolute start-3 top-[15px] hidden desk:flex"><SponsoredPill lang={lang} /></span>
           </>
         ) : <SponsoredPill lang={lang} className="absolute start-3 top-[15px]" />)}
-        {(kosher || b.shabbat) && (
-          <span className={`absolute start-3 top-[161px] gap-1.5 desk:flex ${tile || !b.shabbat ? 'hidden' : 'flex'}`}>
-            {kosher && <CardPill className="hidden desk:flex"><img src="/web/home/card_kosher.svg" alt="" className="size-3.5" />{kosher}</CardPill>}
-            {b.shabbat && <ShabbatPill lang={lang} />}
+        {(kosher || b.shabbat || b.deal) && (
+          <span className={`absolute start-3 top-[161px] gap-1.5 ${desk}`}>
+            {kosher && <CardPill className="flex"><img src="/web/home/card_kosher.svg" alt="" className="size-3.5" />{kosher}</CardPill>}
+            {b.deal ? <DealPill label={b.deal} /> : b.shabbat && <ShabbatPill lang={lang} />}
           </span>
         )}
       </div>
-      {b.badge && <KindBadge kind={b.badge} className="hidden desk:grid" />}
+      {b.logo ? <CardLogo url={b.logo} className={`top-[156px] ${tile ? 'hidden desk:grid' : ''}`} />
+        : b.badge && <KindBadge kind={b.badge} className={tile ? 'hidden desk:grid' : ''} />}
 
       {/* Not positioned: the name's link covers the whole card from here. */}
-      <div className={tile ? 'min-w-0 flex-1 p-3 desk:p-4' : 'min-w-0 pt-4 desk:p-4'}>
-        <div className="desk:h-[50px]">
+      <div className={tile ? 'min-w-0 flex-1 p-3 desk:p-4' : 'min-w-0 p-4'}>
+        <div className={tile ? 'desk:h-[50px]' : 'h-[50px]'}>
           <h3 className={`truncate ${align} ${tile
             ? 'font-rubik text-[15px] font-semibold text-ink desk:font-nunito desk:text-xl desk:leading-[1.25] desk:text-navy'
             : 'font-nunito text-xl font-semibold leading-[1.25] text-navy'}`}>
@@ -139,30 +151,33 @@ export function BusinessCard({ b, lang, variant = 'place' }: { b: BizCard; lang:
                 server's cache, for each card scrolled into view (6 Nov). */}
             <Link prefetch={false} href={b.href} dir="auto" className="after:absolute after:inset-0">{b.name}</Link>
           </h3>
-          {phoneLine && (
-            <p dir="auto" className={`truncate ${align} desk:hidden ${tile ? 'mt-1 font-rubik text-[13px] text-gray-text' : 'mt-2 text-sm text-gray-text'}`}>{phoneLine}</p>
+          {tile && phoneLine && (
+            <p dir="auto" className={`truncate ${align} mt-1 font-rubik text-[13px] text-gray-text desk:hidden`}>{phoneLine}</p>
           )}
-          {b.subtitle && <p dir="auto" className={`mt-2 hidden truncate text-sm leading-[17px] text-gray-text desk:block ${align}`}>{b.subtitle}</p>}
+          {b.subtitle && <p dir="auto" className={`mt-2 truncate text-sm leading-[17px] text-gray-text ${tile ? 'hidden desk:block' : ''} ${align}`}>{b.subtitle}</p>}
         </div>
         {b.address && (
-          <p className={`items-center gap-2 text-sm text-gray-text ${tile ? 'hidden desk:mt-4 desk:flex' : 'mt-3 flex desk:mt-4'}`}>
+          <p className={`items-center gap-2 text-sm text-gray-text ${tile ? 'hidden desk:mt-4 desk:flex' : 'mt-4 flex'}`}>
             <img src="/web/home/card_pin.svg" alt="" className="mx-0.5 h-4 w-3 shrink-0" />
             <span dir="auto" className={`min-w-0 flex-1 truncate ${align}`}>{b.address}</span>
           </p>
         )}
-        <div className={`flex items-center gap-2.5 ${tile ? 'mt-2 desk:mt-4' : 'mt-3 desk:mt-4'}`}>
+        <div className={`flex min-h-[17px] items-center gap-2.5 overflow-hidden ${tile ? 'mt-2 desk:mt-4' : 'mt-4'}`}>
+          <LiveStatus hours={b.hours} lang={lang} className={tile ? 'shrink-0 text-xs leading-[17px] desk:text-sm desk:leading-[17px]' : 'text-sm leading-[17px]'} />
           <Rating rating={b.rating} reviews={b.reviews} lang={lang} small={tile} />
           {tile && kosher && <span className="rounded bg-midblue/8 px-1.5 py-0.5 font-rubik text-[11px] font-medium text-midblue desk:hidden">{kosher}</span>}
-          {tile && b.shabbat && <span className="truncate rounded bg-midblue/8 px-1.5 py-0.5 font-rubik text-[11px] font-medium text-midblue desk:hidden">{t('פתוח בשבת', 'Open on Shabbat')}</span>}
+          {tile && b.deal && <DealPill label={b.deal} size="sm" className="desk:hidden" />}
+          {tile && b.shabbat && !b.deal && <span className="truncate rounded bg-midblue/8 px-1.5 py-0.5 font-rubik text-[11px] font-medium text-midblue desk:hidden">{t('פתוח בשבת', 'Open on Shabbat')}</span>}
         </div>
-        {b.phone && (
-          <div className="mt-4 hidden desk:block">
-            <ContactButton phone={b.phone} whatsapp={b.whatsapp} email={b.email} lang={lang}
-              className="flex items-center gap-2 rounded-full border border-midblue px-4 py-2 text-sm font-medium leading-6 text-midblue transition-colors group-hover:bg-midblue group-hover:text-white">
+        {(b.phone || b.whatsapp) && (
+          <div className={`mt-4 gap-2 ${desk}`}>
+            {b.phone && <ContactButton phone={b.phone} whatsapp={b.whatsapp} email={b.email} lang={lang}
+              className="flex min-h-11 items-center gap-2 rounded-full border border-midblue px-4 py-2 text-sm font-medium leading-6 text-midblue transition-colors group-hover:bg-midblue group-hover:text-white">
               <img src="/web/home/card_phone.svg" alt="" className="size-4 group-hover:hidden" />
               <img src="/web/home/card_phone_white.svg" alt="" className="hidden size-4 group-hover:block" />
               {t('צור קשר', 'Contact')}
-            </ContactButton>
+            </ContactButton>}
+            <CardWhatsApp number={b.whatsapp} name={b.name} lang={lang} />
           </div>
         )}
       </div>

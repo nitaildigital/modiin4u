@@ -300,7 +300,7 @@ function PhoneBar({ d, lang, ended }: { d: Deal; lang: Lang; ended: boolean }) {
   const phone = telNumber(d.business?.phone);
   if (!address && !phone && ended) return null;
   return (
-    <div className="sticky bottom-[76px] z-30 order-7 border-t border-line bg-white px-4 py-3 desk:hidden">
+    <div className="sticky bottom-[calc(var(--tabbar)+10px)] z-30 order-7 border-t border-line bg-white px-4 py-3 desk:hidden">
       {!ended && <p className="mb-3 text-center text-sm text-gray-text">{t('למימוש — באפליקציית מודיעין בשבילך', 'Claim it in the Modiin4u app')}</p>}
       {(address || phone) && (
         <div className="flex gap-[11px]">

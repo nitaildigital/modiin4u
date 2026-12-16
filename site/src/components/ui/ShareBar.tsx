@@ -27,7 +27,7 @@ export function ShareBar({ url, title, lang, views = 0, shares = 0 }: {
             <span className="text-gray-meta">{t('צפיות', 'Views')}</span>
           </span>
         )}
-        <ShareMenu url={url} title={title} lang={lang} className="flex items-center gap-2 text-sm text-ink hover:text-midblue">
+        <ShareMenu url={url} title={title} lang={lang} className="flex min-h-11 items-center gap-2 text-sm text-ink hover:text-midblue">
           <img src="/web/news/stat_share.svg" alt="" className="size-6" />
           {shares > 0 && <span className="font-semibold">{shares}</span>}
           <span className="font-medium">{t('שיתוף', 'Share')}</span>
@@ -35,7 +35,7 @@ export function ShareBar({ url, title, lang, views = 0, shares = 0 }: {
       </span>
       <span className="flex items-center gap-5 border-s border-line ps-6">
         {links.map(([name, href, icon]) => (
-          <a key={name} href={href} target={href.startsWith('mailto:') ? '_self' : '_blank'} rel="noopener" aria-label={name}>
+          <a key={name} href={href} target={href.startsWith('mailto:') ? '_self' : '_blank'} rel="noopener" aria-label={name} className="relative before:absolute before:-inset-2">
             <img src={icon} alt="" width={28} height={28} className="size-7 object-contain" />
           </a>
         ))}

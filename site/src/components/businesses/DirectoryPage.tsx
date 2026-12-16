@@ -10,6 +10,7 @@ import {
 } from '@/lib/data/businesses';
 import { JsonLd } from '@/components/JsonLd';
 import { toCard, searchText } from './card-data';
+import { dealsByBusiness } from '@/lib/data/deals';
 import { CategoryTiles, type Tile } from './CategoryTiles';
 import { DesktopSearch, DirectorySearchProvider, PhoneSearch } from './DirectorySearch';
 import { DirectoryResults } from './DirectoryResults';
@@ -30,8 +31,8 @@ const SERVICE_SLUGS = new Set(['services', 'health', 'beauty', 'automotive', 'ed
 export async function DirectoryPage({ path }: { path: string }) {
   const lang = await getLang();
   const t = tr(lang);
-  const [rows, cats, counts, primary, byBusiness] = await Promise.all([
-    activeBusinesses(), businessCategories(), categoryCounts(), primaryCategories(), categoriesByBusiness(),
+  const [rows, cats, counts, primary, byBusiness, deals] = await Promise.all([
+    activeBusinesses(), businessCategories(), categoryCounts(), primaryCategories(), categoriesByBusiness(), dealsByBusiness(),
   ]);
   const count = (c: BizCategory) => counts.get(c.id) ?? 0;
   const tile = (c: BizCategory): Tile => ({ id: c.id, slug: c.slug, href: href(categoryPath(c.slug)), name: catName(c, lang), count: count(c) });
@@ -44,7 +45,7 @@ export async function DirectoryPage({ path }: { path: string }) {
   // The phone's grid: the main categories in the panel's order.
   const phoneCats = inMenus.filter((c) => !c.parent_id);
 
-  const items = rows.map((b) => ({ card: toCard(b, lang, primary.get(b.id)), search: searchText(b, lang, byBusiness.get(b.id)) }));
+  const items = rows.map((b) => ({ card: toCard(b, lang, primary.get(b.id), deals.get(b.id)), search: searchText(b, lang, byBusiness.get(b.id)) }));
   const serviceIds = new Set(cats.filter((c) => SERVICE_SLUGS.has(c.slug)).map((c) => c.id));
   const professionals = rows.filter((b) => (byBusiness.get(b.id) ?? []).some((c) => serviceIds.has(c.id))).slice(0, 6);
 
@@ -182,7 +183,7 @@ function ProfessionalCard({ b, cats, index, lang }: { b: BizRow; cats: BizCatego
       {phone && (
         <div className="mt-4 w-full [&>div]:w-full">
           <ContactButton phone={phone} whatsapp={b.whatsapp} email={b.email} lang={lang}
-            className="h-10 w-full rounded-full border border-midblue text-sm font-medium text-midblue group-hover:bg-midblue group-hover:text-white">
+            className="h-11 w-full rounded-full border border-midblue text-sm font-medium text-midblue group-hover:bg-midblue group-hover:text-white">
             {t('צרו קשר', 'Contact')}
           </ContactButton>
         </div>

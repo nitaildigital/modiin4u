@@ -58,3 +58,12 @@ export function DirectionMark({ size = 16, className }: P) {
     </svg>
   );
 }
+
+/** A wheelchair user; the icon set has none. */
+export function AccessibleMark({ size = 18, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <circle cx="10" cy="4" r="1.8" /><path d="M10 8v6h6l2.5 5.5M10 10.5h5" /><path d="M7.2 11.6a5.2 5.2 0 1 0 7.2 6.6" />
+    </svg>
+  );
+}

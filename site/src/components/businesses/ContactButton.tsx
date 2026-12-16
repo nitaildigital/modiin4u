@@ -48,7 +48,7 @@ export function ContactButton({ phone, whatsapp, email, lang, className = '', ch
         {wa && <a role="menuitem" href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className={row}><Message size={20} color="#123A72" />WhatsApp</a>}
         {mail && <a role="menuitem" href={`mailto:${mail}`} className={row}><Sms size={20} color="#123A72" /><span dir="ltr" className="truncate">{mail}</span></a>}
       </Floating>
-      {note && <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-ink px-5 py-3 text-sm text-white shadow-lg">{note}</div>}
+      {note && <div role="status" className="fixed bottom-[calc(var(--tabbar)+16px)] left-1/2 z-50 -translate-x-1/2 rounded-xl bg-ink px-5 py-3 text-sm text-white shadow-lg">{note}</div>}
     </div>
   );
 }

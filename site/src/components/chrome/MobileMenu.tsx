@@ -25,11 +25,8 @@ export function MobileMenu({ lang, menus, items }: { lang: Lang; menus: Menus; i
       {open && (
         <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal>
           <button type="button" className="flex-1 bg-black/40" aria-label={t('סגירה', 'Close')} onClick={() => setOpen(false)} />
-          {/* The bottom tab bar (MobileTabBar: 76 px and the safe area) is
-              drawn over the menu's foot, since the menu sits inside the top
-              bar's layer; the extra space at the end lets the last link
-              scroll clear of it. */}
-          <div className="h-full w-[86%] max-w-sm overflow-y-auto bg-white p-5 pb-[calc(96px+env(safe-area-inset-bottom))]">
+          {/* The bottom menu hides while this is open (.m4u-float). */}
+          <div className="h-full w-[86%] max-w-sm overflow-y-auto bg-white p-5 pb-[calc(24px+env(safe-area-inset-bottom))]">
             <div className="mb-5 flex items-center justify-between">
               <LangToggle lang={lang} />
               <button type="button" onClick={() => setOpen(false)} aria-label={t('סגירה', 'Close')}><CloseCircle size={28} color="#123A72" /></button>
@@ -38,6 +35,12 @@ export function MobileMenu({ lang, menus, items }: { lang: Lang; menus: Menus; i
               {items.map((i) => (
                 <li key={i.id}><Link href={i.href} onClick={() => setOpen(false)} className="text-lg font-medium text-ink">{i.label}</Link></li>
               ))}
+              {/* In the bottom menu until 16 Dec; search and the profile took
+                  their places there. */}
+              <li><Link href="/map/" onClick={() => setOpen(false)} className="text-lg font-medium text-ink">{t('מפה', 'Map')}</Link></li>
+              <li><Link href="/municipal/" onClick={() => setOpen(false)} className="text-lg font-medium text-ink">{t('עירייה', 'Municipal')}</Link></li>
+              {/* Kept in this browser (lib/saved.ts). */}
+              <li><Link href="/saved/" onClick={() => setOpen(false)} className="text-lg font-medium text-ink">{t('שמורים', 'Saved')}</Link></li>
               {/* Where a visitor turns notifications on and reads them. */}
               <li><Link href="/notifications/" onClick={() => setOpen(false)} className="text-lg font-medium text-ink">{t('התראות', 'Notifications')}</Link></li>
               {/* Messages with businesses (9 Oct); the sign-in page when signed out. */}

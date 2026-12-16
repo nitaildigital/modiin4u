@@ -4,6 +4,7 @@ import type { Lang } from '../i18n';
 import { plain } from '../seo';
 import { ownPhoto } from '../photos';
 import { isPromoted, PROMOTION_FIELDS, type Promotion } from '../promotion';
+import type { HoursRow } from '../hours';
 
 /** A business category as the directory reads it (`categories`, scope
  *  business, switched on in the panel). */
@@ -24,13 +25,13 @@ export type BizRow = {
   created_at: string | null;
   /** For the cards' mark, and the restaurants page's questions (open on
    *  Shabbat, on Friday evening). */
-  open_on_shabbat: boolean | null; hours_text: string | null;
+  open_on_shabbat: boolean | null; hours_text: string | null; business_hours: HoursRow[] | null;
   neighborhoods: { name: string | null; name_en: string | null } | null;
 } & Promotion;
 
 const BIZ_FIELDS = 'id,slug,name,name_en,short_description,full_description,address,latitude,longitude,'
   + 'cover_url,og_image_url,logo_url,rating,review_count,kosher_level,has_delivery,phone,whatsapp,email,'
-  + `open_on_shabbat,hours_text,${PROMOTION_FIELDS},created_at,`
+  + `open_on_shabbat,hours_text,${PROMOTION_FIELDS},created_at,business_hours(day_of_week,open_time,close_time),`
   + 'neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
 
 /** The panel's business categories, in its order (fetchCategories). */

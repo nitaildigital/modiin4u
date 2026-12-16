@@ -7,8 +7,12 @@ import {
   foodPlaces, homeArticles, kosherLabel, liveOffers, primaryCategories, roomsText, shekels, upcomingEvents,
 } from '@/lib/data/home';
 import { dayBadge, phoneDateLine, tintOf } from './format';
-import { ShabbatPill, SponsoredPill } from '@/components/businesses/BizPills';
+import { DealPill, ShabbatPill, SponsoredPill } from '@/components/businesses/BizPills';
+import { LiveStatus } from '@/components/business/OpenStatus';
+import { spansOf } from '@/lib/hours';
 import { isPromoted } from '@/lib/promotion';
+import { dealTag } from '@/components/deals/labels';
+import { dealsByBusiness } from '@/lib/data/deals';
 import { ownPhoto } from '@/lib/photos';
 import { NearRow } from '@/components/near/NearRow';
 import { NearButton } from '@/components/near/NearButton';
@@ -52,8 +56,9 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
   const t = tr(lang);
   const all = t('ראה הכל', 'See all');
   const near: [string, string] = [t('קרוב אליי', 'Near me'), t('לפי מרחק', 'By distance')];
-  const [food, kinds, offers, events, eventCats, listings, articles] = await Promise.all([
+  const [food, kinds, offers, events, eventCats, listings, articles, deals] = await Promise.all([
     foodPlaces(), primaryCategories(), liveOffers(), upcomingEvents(), eventCategoryNames(lang), activeListings(), homeArticles(ROW_NEWS),
+    dealsByBusiness(),
   ]);
 
   // The four the app's frame has: Jobs in Deals' place, now that the site
@@ -86,6 +91,7 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
             <NearRow points={food.slice(0, ROW_RESTAURANTS).map((b) => (b.latitude && b.longitude ? [b.latitude, b.longitude] : null))}>
             {food.slice(0, ROW_RESTAURANTS).map((b, i) => {
               const kind = kinds.get(b.id);
+              const deal = deals.get(b.id);
               const type = kind ? catName(kind.category, lang) : bizDescription(b);
               const address = [b.address?.trim(), bizNeighborhood(b, lang)].filter(Boolean).join(', ');
               const img = bizImage(b);
@@ -103,7 +109,7 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
                           <Verify size={12} color="#fff" variant="Bold" />{t('כשר', 'Kosher')}
                         </span>
                       )}
-                      {b.open_on_shabbat && <ShabbatPill lang={lang} size="sm" />}
+                      {deal ? <DealPill label={dealTag(deal, lang)} size="sm" /> : b.open_on_shabbat && <ShabbatPill lang={lang} size="sm" />}
                     </span>
                   </span>
                   <span dir="auto" className="mt-2.5 block truncate text-start font-nunito text-base font-semibold text-navy">{bizName(b, lang)}</span>
@@ -112,9 +118,8 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
                     <span className="truncate">{address}</span>
                   </span>
                   <span className="mt-2 flex items-center justify-between gap-2 text-xs">
-                    {(b.review_count ?? 0) === 0
-                      ? <span className="text-[#6D6D6D]">{t('אין דירוג עדיין', 'Not rated yet')}</span>
-                      : (
+                    <LiveStatus hours={spansOf(b)} lang={lang} className="min-h-[15px] shrink-0" />
+                    {(b.review_count ?? 0) > 0 && (
                         <span className="flex shrink-0 items-center gap-1.5">
                           <Star1 size={14} color="#FFC107" variant="Bold" />
                           <span className="font-medium text-black">{(b.rating ?? 0).toFixed(1)}</span>
@@ -242,9 +247,12 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
           <Row gap="gap-5">
             {articles.map((a) => (
               <Link prefetch={false} key={a.id} href={href(`/news/${a.slug}/`)} className="w-[250px] shrink-0 snap-start">
-                {a.image
-                  ? <img src={ownPhoto(a.image, 600) ?? a.image} alt="" loading="lazy" className="h-[150px] w-[250px] rounded-xl object-cover" />
-                  : <span className="block h-[150px] w-[250px] rounded-xl" style={{ background: tintOf(a.id) }} />}
+                <span className="relative block">
+                  {a.image
+                    ? <img src={ownPhoto(a.image, 600) ?? a.image} alt="" loading="lazy" className="h-[150px] w-[250px] rounded-xl object-cover" />
+                    : <span className="block h-[150px] w-[250px] rounded-xl" style={{ background: tintOf(a.id) }} />}
+                  {a.is_sponsored && <SponsoredPill lang={lang} className="absolute start-2 top-2" />}
+                </span>
                 <span dir="rtl" className="mt-3 line-clamp-2 text-right text-base font-medium leading-[1.19] text-black">{a.title}</span>
                 <span className="mt-3 flex items-center gap-2 text-sm text-[#6D6D6D]">
                   <Calendar1 size={16} color="#888888" className="shrink-0" />

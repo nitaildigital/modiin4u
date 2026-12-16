@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { isPromoted, PROMOTION_FIELDS, type Promotion } from '../promotion';
+import type { HoursRow } from '../hours';
 import { db } from '../supabase';
 import type { Lang } from '../i18n';
 
@@ -106,10 +107,11 @@ export type Biz = {
   address: string | null; phone: string | null; whatsapp: string | null; email: string | null;
   rating: number | null; review_count: number | null; kosher_level: string | null;
   latitude: number | null; longitude: number | null; open_on_shabbat: boolean | null;
+  hours_text: string | null; business_hours: HoursRow[] | null;
   neighborhoods: { name: string | null; name_en: string | null } | null;
 } & Promotion;
 
-const BIZ = 'id,slug,name,name_en,short_description,full_description,cover_url,og_image_url,logo_url,address,phone,whatsapp,email,rating,review_count,kosher_level,latitude,longitude,open_on_shabbat,'
+const BIZ = 'id,slug,name,name_en,short_description,full_description,cover_url,og_image_url,logo_url,address,phone,whatsapp,email,rating,review_count,kosher_level,latitude,longitude,open_on_shabbat,hours_text,business_hours(day_of_week,open_time,close_time),'
   + PROMOTION_FIELDS + ',neighborhoods!businesses_neighborhood_id_fkey(name,name_en)';
 
 /** Every active business (not parks), a running promotion first, then the
@@ -260,17 +262,17 @@ export const professionals = cache(async (): Promise<{ people: Biz[]; trades: Tr
 
 // ── Articles ─────────────────────────────────────────────────────────────
 
-export type HomeArticle = { id: string; slug: string; title: string; excerpt: string | null; image: string | null; published_at: string | null };
+export type HomeArticle = { id: string; slug: string; title: string; excerpt: string | null; image: string | null; published_at: string | null; is_sponsored: boolean };
 
 /** The newest published articles (publishedArticlesProvider: by
  *  `published_at`, newest first), with the picture the app shows — the
  *  featured image, else the phone one, else the sharing one. */
 export const homeArticles = cache(async (limit: number): Promise<HomeArticle[]> => {
-  const { data } = await db.from('articles').select('id,slug,title,excerpt,featured_image,mobile_image,og_image,published_at')
+  const { data } = await db.from('articles').select('id,slug,title,excerpt,featured_image,mobile_image,og_image,published_at,is_sponsored')
     .eq('status', 'published').order('published_at', { ascending: false, nullsFirst: false })
     .order('created_at', { ascending: false }).limit(limit);
-  return ((data ?? []) as { id: string; slug: string; title: string; excerpt: string | null; featured_image: string | null; mobile_image: string | null; og_image: string | null; published_at: string | null }[])
-    .map((a) => ({ id: a.id, slug: a.slug, title: a.title, excerpt: a.excerpt, image: a.featured_image || a.mobile_image || a.og_image || null, published_at: a.published_at }));
+  return ((data ?? []) as { id: string; slug: string; title: string; excerpt: string | null; featured_image: string | null; mobile_image: string | null; og_image: string | null; published_at: string | null; is_sponsored: boolean | null }[])
+    .map((a) => ({ id: a.id, slug: a.slug, title: a.title, excerpt: a.excerpt, image: a.featured_image || a.mobile_image || a.og_image || null, published_at: a.published_at, is_sponsored: !!a.is_sponsored }));
 });
 
 // ── Events ───────────────────────────────────────────────────────────────

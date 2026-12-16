@@ -156,7 +156,7 @@ export function ChatView({ lang, id }: { lang: Lang; id: string }) {
             </div>
             {/* Nothing to write in until the conversation is known: it may be blocked. */}
             {!conversation ? null : (conversation.blocked_by_me || conversation.blocked_by_them) ? (
-              <div className="sticky bottom-[76px] flex items-center gap-3 border-t border-line bg-[#F7F7F7] px-4 py-3.5 text-sm text-[#6D6D6D] desk:bottom-0">
+              <div className="sticky bottom-[calc(var(--tabbar)+10px)] flex items-center gap-3 border-t border-line bg-[#F7F7F7] px-4 py-3.5 text-sm text-[#6D6D6D] desk:bottom-0">
                 <span className="flex-1">
                   {conversation.blocked_by_me ? t('חסמתם את השיחה הזו.', 'You blocked this conversation.')
                     : t('לא ניתן עוד לכתוב בשיחה הזו.', 'You can no longer write in this conversation.')}
@@ -169,7 +169,7 @@ export function ChatView({ lang, id }: { lang: Lang; id: string }) {
                 )}
               </div>
             ) : (
-            <form onSubmit={send} className="sticky bottom-[76px] flex items-end gap-2 border-t border-line bg-white py-3 desk:bottom-0">
+            <form onSubmit={send} className="sticky bottom-[calc(var(--tabbar)+10px)] flex items-end gap-2 border-t border-line bg-white py-3 desk:bottom-0">
               <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, MAX))} rows={1}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
                 placeholder={t('כתבו הודעה…', 'Write a message…')} aria-label={t('הודעה', 'Message')}

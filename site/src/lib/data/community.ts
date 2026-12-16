@@ -20,7 +20,7 @@ export const communitySettings = cache(async (): Promise<CommunitySettings> => {
   };
 });
 
-export type CommunityArticle = { id: string; slug: string; title: string; featured_image: string | null; published_at: string | null };
+export type CommunityArticle = { id: string; slug: string; title: string; featured_image: string | null; published_at: string | null; is_sponsored: boolean | null };
 
 /** The chosen news category — its slug, for "See all" — and its eight newest
  *  published stories. Null when no category is set or the slug matches
@@ -35,7 +35,7 @@ export const communityNews = cache(async (): Promise<{ slug: string; articles: C
     .eq('entity_type', 'article').eq('category_id', cat.id).limit(2000);
   const ids = [...new Set((links ?? []).map((l) => l.entity_id as string))];
   if (!ids.length) return { slug: cat.slug as string, articles: [] };
-  const { data } = await db.from('articles').select('id,slug,title,featured_image,published_at')
+  const { data } = await db.from('articles').select('id,slug,title,featured_image,published_at,is_sponsored')
     .eq('status', 'published').in('id', ids.slice(0, 300))
     .order('published_at', { ascending: false, nullsFirst: false })
     .order('created_at', { ascending: false }).limit(8);

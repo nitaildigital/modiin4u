@@ -4,6 +4,7 @@ import { Category, SearchNormal1 } from 'iconsax-react';
 import type { CategoryHit, Hit, Suggestions } from '@/lib/data/search';
 import { highlight } from '@/lib/search-match';
 import { HitImage, kindLabel } from './SearchResults';
+import { SponsoredPill } from '@/components/businesses/BizPills';
 import { asked, type Found } from './useSuggestions';
 
 type Lang = 'he' | 'en';
@@ -139,6 +140,7 @@ export function SearchPanel({ found, model, lang, listId, active, setActive, onP
           <span dir="auto" className={`block truncate ${align} text-[15px] font-medium leading-5 text-ink`}><Marked text={o.hit.title} query={shown!.q} /></span>
           {o.hit.subtitle && <span dir="auto" className={`block truncate ${align} text-[13px] leading-[18px] text-gray-meta`}>{o.hit.subtitle}</span>}
         </span>
+        {o.hit.sponsored && <SponsoredPill lang={lang} size="sm" className="shrink-0" />}
         {pending === o.key && <Spinner className="text-midblue" />}
       </Link>
     );

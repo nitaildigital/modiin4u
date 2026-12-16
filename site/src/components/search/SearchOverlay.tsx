@@ -39,7 +39,8 @@ export function SearchOverlay({ lang, placeholder, initial = '', triggerClassNam
 
   const reveal = useCallback((words: string) => {
     const d = dialog.current;
-    if (!d || d.open) return;
+    // One at a time: the page's own box and the bottom menu's both hear Back.
+    if (!d || d.open || document.querySelector('dialog[data-search][open]')) return;
     setQuery(words);
     setOpen(true);
     d.showModal();
@@ -181,7 +182,7 @@ export function SearchOverlay({ lang, placeholder, initial = '', triggerClassNam
       <button type="button" onClick={show} aria-label={triggerLabel} aria-haspopup="dialog" className={triggerClassName}>
         {children}
       </button>
-      <dialog ref={dialog} aria-label={t('חיפוש', 'Search')}
+      <dialog ref={dialog} data-search aria-label={t('חיפוש', 'Search')}
         onCancel={(e) => { e.preventDefault(); dismiss(); }}
         // Closed by the browser itself (a second Escape or back gesture).
         onClose={() => { if (open) { hide(); if (saved() !== null) window.history.back(); } }}

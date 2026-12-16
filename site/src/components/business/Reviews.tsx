@@ -225,7 +225,7 @@ type PhoneOrder = 'recent' | 'highest' | 'helpful';
 
 /** The phone's review list, as the app's: Newest · Highest rated · Most
  *  helpful, five at a time with the next five coming in as the reader nears
- *  the end ("loading more as you scroll", 25 Nov), "Write a review" first. */
+ *  the end ("loading more as you scroll", 25 Nov). */
 export function PhoneReviews({ reviews, he }: { reviews: ReviewView[]; he: boolean }) {
   const t = (h: string, e: string) => (he ? h : e);
   const [order, setOrder] = useState<PhoneOrder>('recent');
@@ -247,27 +247,10 @@ export function PhoneReviews({ reviews, he }: { reviews: ReviewView[]; he: boole
     return () => io.disconnect();
   }, [more, shown]);
 
-  const write = (
-    <div className="px-4 pt-2">
-      <AppAction className="h-11 w-full rounded-full bg-midblue text-sm font-medium text-white">{t('כתבו ביקורת', 'Write a review')}</AppAction>
-    </div>
-  );
-  if (!reviews.length) {
-    return (
-      <>
-        <div className="flex flex-col items-center px-4 py-8 text-center">
-          <span className="flex size-16 items-center justify-center rounded-full bg-[#F5F5F5]"><MessageText1 size={28} color="#6D6D6D" /></span>
-          <p className="mt-4 text-base font-semibold text-[#1F1F1F]">{t('אין עדיין ביקורות', 'No reviews yet')}</p>
-          <p className="mt-1.5 text-[13px] text-[#6D6D6D]">{t('היו הראשונים לכתוב ביקורת על המקום הזה', 'Be the first to review this place')}</p>
-        </div>
-        {write}
-      </>
-    );
-  }
+  if (!reviews.length) return null;
   const chips: [PhoneOrder, string][] = [['recent', t('החדשות', 'Newest')], ['highest', t('הדירוג הגבוה', 'Highest rated')], ['helpful', t('המועילות ביותר', 'Most helpful')]];
   return (
     <>
-      {write}
       {reviews.length > 1 && (
         <div className="flex gap-2 overflow-x-auto px-4 pt-3">
           {chips.map(([k, label]) => (

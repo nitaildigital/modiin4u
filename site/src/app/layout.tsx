@@ -30,7 +30,9 @@ export const metadata: Metadata = {
   alternates: { types: { 'application/rss+xml': [{ url: '/feed/', title: SITE_NAME }] } },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
+// `cover`, or the iPhone reports no safe area and the bottom menu sits on
+// its home bar; the sides are kept clear in globals.css.
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
@@ -57,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Script id="personaai-config" strategy="afterInteractive">{`
           window.PersonaAI = { businessId: "25ea67c7-94cd-4771-8f71-1d530bc7b2a1", position: "bottom-right",
             primaryColor: "#5B21E6", showWelcomeBubble: false,
-            offsetBottom: window.innerWidth < 1100 ? 92 : 20, offsetSide: 20 };
+            offsetBottom: window.innerWidth < 1100 ? 96 : 20, offsetSide: 20 };
         `}</Script>
         <ChatPreload />
       </body>

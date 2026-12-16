@@ -12,6 +12,7 @@ import {
 } from '@/lib/data/businesses';
 import { JsonLd } from '@/components/JsonLd';
 import { toCard } from './card-data';
+import { dealsByBusiness } from '@/lib/data/deals';
 import { BusinessList, type ListItem } from './BusinessList';
 import { searchFields } from '@/lib/search-text';
 
@@ -30,9 +31,9 @@ import { searchFields } from '@/lib/search-text';
 export async function CategoryPage({ path, category }: { path: string; category: BizCategory | null }) {
   const lang = await getLang();
   const t = tr(lang);
-  const [rows, cats, primary, byBusiness] = await Promise.all([
+  const [rows, cats, primary, byBusiness, deals] = await Promise.all([
     category ? businessesInCategory(category.id) : Promise.resolve([]),
-    businessCategories(), primaryCategories(), categoriesByBusiness(),
+    businessCategories(), primaryCategories(), categoriesByBusiness(), dealsByBusiness(),
   ]);
   const name = category ? catName(category, lang) : '';
   // The heading is the panel's name on the category's own address (the
@@ -50,7 +51,7 @@ export async function CategoryPage({ path, category }: { path: string; category:
     // cuisine's parent.
     const slugs = new Set(mine.flatMap((c) => [c.slug, ...(c.parent_id && byId.get(c.parent_id) ? [byId.get(c.parent_id)!.slug] : [])]));
     return {
-      card: toCard(b, lang, primary.get(b.id)),
+      card: toCard(b, lang, primary.get(b.id), deals.get(b.id)),
       search: searchFields(b.name, b.name_en, b.address),
       cuisines: [...slugs],
     };

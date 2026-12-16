@@ -164,7 +164,7 @@ function PhoneList({ rows, s, lang }: { rows: Listing[]; s: Search; lang: Lang }
         {rows.map((l) => <ListingCard key={l.id} l={l} lang={lang} variant="phone" />)}
       </div>
       {onMap && (
-        <div className="pointer-events-none sticky bottom-[92px] z-30 mt-4 flex justify-center">
+        <div className="pointer-events-none sticky bottom-[calc(var(--tabbar)+12px)] z-30 mt-4 flex justify-center">
           <Link href={searchHref({ ...s, kind: s.kind ?? 'sale' }, '/realestate-map/')}
             className="pointer-events-auto flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-medium text-navy shadow-[0_4px_12px_rgba(0,0,0,0.25)]">
             <Map1 size={16} color="currentColor" />{t('הצג במפה', 'View on Map')}

@@ -37,7 +37,7 @@ export function ContactButton({ phone, whatsapp, email, label, lang, wide = fals
   return (
     <div ref={anchor} className={`relative ${wide ? 'w-full' : 'w-fit'}`} onClick={(e) => e.stopPropagation()}>
       <button type="button" onClick={(e) => { e.preventDefault(); setOpen((o) => !o); }} aria-expanded={open}
-        className={`group/contact flex items-center justify-center gap-2 rounded-[60px] border border-midblue py-2 text-sm font-medium leading-6 text-midblue hover:bg-midblue hover:text-white group-hover/card:bg-midblue group-hover/card:text-white ${wide ? 'w-full' : 'px-4'}`}>
+        className={`group/contact flex items-center justify-center gap-2 min-h-11 rounded-[60px] border border-midblue py-2 text-sm font-medium leading-6 text-midblue hover:bg-midblue hover:text-white group-hover/card:bg-midblue group-hover/card:text-white ${wide ? 'w-full' : 'px-4'}`}>
         {/* Outlined, and filled under the pointer — over the card or the button. */}
         <img src="/web/home/card_phone.svg" alt="" width={16} height={16} className="size-4 group-hover/card:hidden group-hover/contact:hidden" />
         <img src="/web/home/card_phone_white.svg" alt="" width={16} height={16} className="hidden size-4 group-hover/card:block group-hover/contact:block" />
@@ -49,7 +49,7 @@ export function ContactButton({ phone, whatsapp, email, label, lang, wide = fals
           {wa && <a role="menuitem" href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className={row}><Message size={20} color="#123A72" />WhatsApp</a>}
           {mail && <a role="menuitem" href={`mailto:${mail}`} className={row}><Sms size={20} color="#123A72" /><span dir="ltr" className="truncate">{mail}</span></a>}
       </Floating>
-      {copied && <p role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink px-5 py-3 text-sm text-white shadow-lg">{copied}</p>}
+      {copied && <p role="status" className="fixed bottom-[calc(var(--tabbar)+16px)] left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-xl bg-ink px-5 py-3 text-sm text-white shadow-lg">{copied}</p>}
     </div>
   );
 }

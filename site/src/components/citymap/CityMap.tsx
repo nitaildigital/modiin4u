@@ -168,7 +168,7 @@ export function CityMap({ pins, lang, title, intro }: { pins: CityPin[]; lang: L
     selectedId={selected?.id} onMapClick={() => setSelected(null)} onPick={(p) => setSelected(byId.get(p.id) ?? null)} />;
 
   return (
-    <div className="citymap relative h-[calc(100dvh-56px-76px)] min-h-[480px] desk:h-[calc(100vh-81px)] desk:min-h-[640px]">
+    <div className="citymap relative h-[calc(100dvh-56px-var(--bars))] min-h-[480px] desk:h-[calc(100vh-81px)] desk:min-h-[640px]">
       {/* The zoom buttons at the map's foot on the far side, where the
           design has its controls, clear of the layer card; the phone's frame
           has none — pinching zooms. */}

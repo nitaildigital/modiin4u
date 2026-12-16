@@ -3,6 +3,7 @@ import { ArrowLeft2, ArrowRight2, Building3, Calendar1, Category, DocumentText, 
 import type { Lang } from '@/lib/i18n';
 import type { CategoryHit, Hit, HitKind } from '@/lib/data/search';
 import { ownPhoto } from '@/lib/photos';
+import { SponsoredPill } from '@/components/businesses/BizPills';
 
 const ICON: Record<HitKind, typeof Shop> = { business: Shop, event: Calendar1, deal: TicketDiscount, listing: Building3, news: DocumentText };
 
@@ -93,7 +94,10 @@ export function DeskResults({ hits, lang }: { hits: Hit[]; lang: Lang }) {
                   <Link prefetch={false} href={h.href} className="group flex h-[132px] items-center gap-4 rounded-xl border border-line bg-white p-4 transition-colors hover:border-midblue">
                     <HitImage hit={h} size={96} radius={10} iconSize={32} />
                     <span className="flex min-w-0 flex-1 flex-col justify-center">
-                      <span className="w-fit rounded-md bg-midblue/[.06] px-2 py-[3px] text-[11px] font-medium text-midblue">{kindLabel(kind, lang)}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="w-fit rounded-md bg-midblue/[.06] px-2 py-[3px] text-[11px] font-medium text-midblue">{kindLabel(kind, lang)}</span>
+                        {h.sponsored && <SponsoredPill lang={lang} size="sm" />}
+                      </span>
                       <span dir="auto" className={`mt-2 truncate ${align} text-[17px] font-semibold leading-[1.22] text-[#1C1C1E]`}>{h.title}</span>
                       {h.subtitle && <span dir="auto" className={`mt-1 line-clamp-2 ${align} text-[13px] leading-[1.35] text-gray-text`}>{h.subtitle}</span>}
                     </span>
@@ -123,7 +127,10 @@ export function PhoneResults({ hits, lang }: { hits: Hit[]; lang: Lang }) {
               <span dir="auto" className={`block truncate ${align} font-rubik text-[15px] font-medium text-ink`}>{h.title}</span>
               {h.subtitle && <span dir="auto" className={`mt-0.5 line-clamp-2 ${align} font-rubik text-xs text-gray-meta`}>{h.subtitle}</span>}
             </span>
-            <span className="shrink-0 rounded-md bg-midblue/[.06] px-2 py-[3px] font-rubik text-[11px] text-midblue">{kindLabel(h.kind, lang)}</span>
+            <span className="flex shrink-0 flex-col items-center gap-1">
+              <span className="rounded-md bg-midblue/[.06] px-2 py-[3px] font-rubik text-[11px] text-midblue">{kindLabel(h.kind, lang)}</span>
+              {h.sponsored && <SponsoredPill lang={lang} size="sm" />}
+            </span>
           </Link>
         </li>
       ))}

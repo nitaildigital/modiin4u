@@ -1,5 +1,5 @@
 import type { Lang } from '@/lib/i18n';
-import type { Deal } from '@/lib/data/deals';
+import type { BusinessDeal, Deal } from '@/lib/data/deals';
 
 // How a deal's badge, clock and business read, in either language
 // (lib/features/deals/models/offer.dart). Plain functions, shared by the
@@ -89,6 +89,20 @@ export function dealBadge(title: string): string | null {
   if (flat) return hebrew ? `${flat[1]} הנחה` : `FLAT ${flat[1].replace(/\s/g, '')} OFF`;
   if (GIFT.test(t)) return hebrew ? 'מתנה' : 'FREE';
   return null;
+}
+
+/** The tag on a business's photograph: "10% לתושבים" where the deal is for
+ *  residents, "10% הנחה" otherwise — from the discount the panel keeps, else
+ *  from what the headline states, else only that there is one. */
+export function dealTag(d: BusinessDeal, lang: Lang): string {
+  const t = (he: string, en: string) => (lang === 'he' ? he : en);
+  const residents = d.audience === 'verified';
+  const value = d.deal_value != null && d.deal_value > 0 ? d.deal_value : null;
+  const pct = d.deal_type === 'percentage' && value ? value : percentOff(d.name);
+  if (pct) return residents ? t(`${pct}% לתושבים`, `${pct}% for residents`) : t(`${pct}% הנחה`, `${pct}% off`);
+  if (d.deal_type === 'fixed' && value) return t(`₪${value} הנחה`, `₪${value} off`);
+  if (d.deal_type === 'bogo') return '1+1';
+  return dealBadge(d.name) ?? (residents ? t('הטבה לתושבים', 'Residents’ deal') : t('מבצע', 'Deal'));
 }
 
 /** The pink strip on a brand tile: "Upto 30% Off" across several percentage

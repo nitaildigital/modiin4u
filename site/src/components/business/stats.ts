@@ -1,8 +1,11 @@
 import { browserDb } from '@/lib/supabase';
 import { currentConsent } from '@/lib/consent';
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/config';
 
 /** What can be counted on a business page (00048, business_stats.dart). */
-export type BusinessStat = 'view' | 'call' | 'website' | 'whatsapp' | 'directions' | 'share' | 'instagram';
+export type BusinessStat = 'view' | 'call' | 'website' | 'whatsapp' | 'directions' | 'share' | 'instagram' | 'menu'
+  // 00097 (the client's spec of 15 Dec, "Tracking").
+  | 'order' | 'reserve' | 'deal';
 
 /** The same storage key the Flutter site used (shared_preferences keeps
  *  `flutter.<key>` in localStorage, the value JSON-encoded), so a visitor the
@@ -53,6 +56,21 @@ export function track(businessId: string, stat: BusinessStat): void {
     void (client ??= browserDb()).rpc('record_business_event', {
       p_business: businessId, p_kind: stat, p_platform: 'web', p_visitor: visitorId(),
     }).then(() => undefined, () => undefined);
+  } catch { /* never fails the page */ }
+}
+
+/** Counts each business's card as shown once, through
+ *  record_business_impressions (00097): a number per business per day, with
+ *  nothing about who saw it. `keepalive`, as the last ones are sent while
+ *  the reader is leaving the page. */
+export function trackImpressions(businessIds: string[]): void {
+  if (process.env.NEXT_PUBLIC_RECORD_STATS !== '1' || !businessIds.length) return;
+  try {
+    void fetch(`${SUPABASE_URL}/rest/v1/rpc/record_business_impressions`, {
+      method: 'POST', keepalive: true,
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_businesses: businessIds, p_platform: 'web' }),
+    }).catch(() => undefined);
   } catch { /* never fails the page */ }
 }
 

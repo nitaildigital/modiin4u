@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Calendar, Eye } from 'iconsax-react';
+import { ArrowLeft, Calendar, Clock, Eye } from 'iconsax-react';
 import { getLang, tr } from '@/lib/i18n';
 import { slugParam, formatDate, formatTime } from '@/lib/params';
 import { pageMetadata, plain, organization, breadcrumb, href, SITE_NAME, SUFFIX } from '@/lib/seo';
 import { SITE_URL } from '@/lib/config';
-import { articleBySlug, articleComments, categoriesOf, categoryName, relatedArticles } from '@/lib/data/articles';
+import {
+  articleBySlug, articleComments, articleReactions, categoriesOf, categoryName, mentionedBusinesses, pollResults, relatedArticles,
+} from '@/lib/data/articles';
 import { reactionCounts } from '@/lib/data/business';
 import { storeLinks } from '@/lib/data/steps';
-import { AppAction, GetAppProvider } from '@/components/engage/GetApp';
-import { Like1, MessageText1 } from 'iconsax-react';
 import { articleBanner, articleBannerDefaults, banners } from '@/lib/data/banners';
 import { JsonLd } from '@/components/JsonLd';
 import { BannerImage } from '@/components/ui/Banner';
@@ -22,9 +22,18 @@ import { imageSize } from '@/lib/data/image-sizes';
 import { faqFromHtml, faqPage } from '@/lib/faq';
 import { groupMembers } from '@/lib/data/facebook-group';
 import { GroupStrip } from '@/components/group/GroupStrip';
+import { SponsoredPill } from '@/components/businesses/BizPills';
+import { ArticleBar, Engage, PollCard, ReactionRow, ReadingProgress } from '@/components/news/Engage';
+import { Comments } from '@/components/news/Comments';
+import { Mention } from '@/components/news/Mention';
+import { layStory, readingMinutes } from '@/lib/story';
 
 /** The story about the Facebook group itself, which has no strip to join it. */
 const GROUP_STORY = 'modiin-modiinim-facebook-group';
+
+/** The views are shown from here up: "2 views" speaks against a story (the
+ *  client, 15 Dec). */
+const VIEWS_FROM = 100;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -65,8 +74,9 @@ export default async function ArticlePage({ params }: Props) {
     categoriesOf('article', a.id), articleComments(a.id), banners('NEWS_SIDEBAR'), articleBannerDefaults(), storeLinks(),
     authorOf(a.author_id), imageSize(image), groupMembers(),
   ]);
-  const [likes, own] = await Promise.all([reactionCounts('comment', comments.map((c) => c.id)), reactionCounts('article', [a.id])]);
-  const articleLikes = own[a.id]?.likes ?? 0;
+  const [likes, counts, votes, mentioned] = await Promise.all([
+    reactionCounts('comment', comments.map((c) => c.id)), articleReactions(a.id), a.poll ? pollResults(a.id) : {}, mentionedBusinesses(a.id),
+  ]);
   const related = await relatedArticles(a.id, cats.map((c) => c.id), 4);
   const cat = cats[0];
   const authorPath = author ? `/author/${author.slug}/` : null;
@@ -75,6 +85,8 @@ export default async function ArticlePage({ params }: Props) {
   const updated = a.updated_at && a.published_at && a.updated_at > a.published_at
     && formatDate(a.updated_at, lang) !== formatDate(a.published_at, lang) ? a.updated_at : null;
   const faq = faqPage(faqFromHtml(a.body));
+  const views = a.view_count ?? 0;
+  const points = (a.key_points ?? []).map((p) => p.trim()).filter(Boolean);
   // The story's three banners — its start, middle and end (the client, 4 Nov):
   // the article's own from its editor, or else the defaults set in Articles.
   const ad = t('פרסומת', 'Advertisement');
@@ -84,11 +96,15 @@ export default async function ArticlePage({ params }: Props) {
   // The page's one H1 is the headline: a heading the story's own text opens
   // with an h1 is set as an h2.
   const story = storyPhotos((a.body ?? '').replace(/<(\/?)h1(\s|>)/gi, '<$1h2$2'));
-  // Cut only when a middle banner is booked; otherwise the story is one piece.
-  const halves = middle ? splitStory(story) : null;
+  const parts = layStory(story, { top: !!top, middle: !!middle }, mentioned.map((m) => ({ id: m.id, names: [m.name, m.name_en ?? ''] })));
+  const minutes = readingMinutes(story);
+  const url = SITE_URL + href(path);
+  const share = <ShareBar url={url} title={a.title} lang={lang} views={views >= VIEWS_FROM ? views : 0} shares={a.share_count ?? 0} />;
 
   return (
+    <Engage articleId={a.id} counts={counts} lang={lang}>
     <article className="wrap py-8 desk:py-15">
+      <ReadingProgress of="story" />
       <ArticleView id={a.id} />
       <JsonLd data={[
         {
@@ -145,9 +161,12 @@ export default async function ArticlePage({ params }: Props) {
                 {categoryName(cat, lang)}
               </Link>
             )}
-            <span className="ms-auto flex items-center gap-1.5 text-base text-ink desk:hidden" aria-label={t('צפיות', 'Views')}>
-              <Eye size={22} color="currentColor" />{(a.view_count ?? 0).toLocaleString()}
-            </span>
+            {a.is_sponsored && <SponsoredPill lang={lang} />}
+            {views >= VIEWS_FROM && (
+              <span className="ms-auto flex items-center gap-1.5 text-base text-ink desk:hidden" aria-label={t('צפיות', 'Views')}>
+                <Eye size={22} color="currentColor" />{views.toLocaleString()}
+              </span>
+            )}
           </div>
           {/* The title the panel keeps, not WordPress's H1 for the address:
               the two were the same for every story but the ones the client
@@ -172,6 +191,9 @@ export default async function ArticlePage({ params }: Props) {
                   <time dateTime={a.published_at} className="hidden desk:inline">{formatDate(a.published_at, lang, true)}</time>
                 </span>
               )}
+              <span className="flex items-center gap-2">
+                <Clock size={18} color="currentColor" />{t(minutes === 1 ? 'דקת קריאה' : `${minutes} דק׳ קריאה`, `${minutes} min read`)}
+              </span>
               {updated && (
                 <span>{t('עודכן', 'Updated')} <time dateTime={updated}>{formatDate(updated, lang)}</time></span>
               )}
@@ -184,62 +206,36 @@ export default async function ArticlePage({ params }: Props) {
 
       <div className="mt-6 grid gap-12 desk:mt-8 desk:grid-cols-[1fr_426px] desk:gap-[150px]">
         <div className="min-w-0">
-          <div className="hidden desk:block"><ShareBar url={SITE_URL + href(path)} title={a.title} lang={lang} views={a.view_count ?? 0} shares={a.share_count ?? 0} /></div>
-          {top && <div className="mb-8 max-w-[796px] desk:mb-0 desk:mt-8"><BannerImage banner={top} phone /></div>}
-          {halves ? (
-            <>
-              <div className="prose-site desk:mt-8" dangerouslySetInnerHTML={{ __html: halves[0] }} />
-              <div className="my-8 max-w-[796px]"><BannerImage banner={middle!} phone /></div>
-              <div className="prose-site" dangerouslySetInnerHTML={{ __html: halves[1] }} />
-            </>
-          ) : (
-            <div className="prose-site desk:mt-8" dangerouslySetInnerHTML={{ __html: story }} />
+          <div className="hidden desk:block">{share}</div>
+          {/* The story in short, when the editor wrote it. */}
+          {points.length > 0 && (
+            <section className="mb-6 max-w-[796px] rounded-xl bg-section p-4 desk:mb-0 desk:mt-8">
+              <h2 className="text-base font-semibold text-midblue">{t('בקצרה', 'In short')}</h2>
+              <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-5 text-[15px] leading-relaxed text-[#3D3D3D] marker:text-midblue">
+                {points.map((p, i) => <li key={i} dir="auto" className="text-start">{p}</li>)}
+              </ul>
+            </section>
           )}
+          <div id="story" className="desk:mt-8">
+            {parts.map((p, i) => ('html' in p
+              ? <div key={i} className="prose-site" dangerouslySetInnerHTML={{ __html: p.html }} />
+              : 'slot' in p
+                ? <div key={i} className="my-8 max-w-[796px]"><BannerImage banner={p.slot === 'top' ? top! : middle!} phone /></div>
+                : <Mention key={i} b={mentioned.find((m) => m.id === p.business)!} lang={lang} />))}
+          </div>
           {/* On a phone the share comes after the story, where the app has it. */}
-          <div className="mt-8 desk:hidden"><ShareBar url={SITE_URL + href(path)} title={a.title} lang={lang} views={a.view_count ?? 0} shares={a.share_count ?? 0} /></div>
+          <div className="mt-8 desk:hidden">{share}</div>
           {/* The banner under the story; nothing when there is none. */}
           {end && <div className="mt-14 max-w-[796px]"><BannerImage banner={end} phone /></div>}
 
-          {/* Always there, so there is always a way in: reading is the
-              website's, writing the app's — each button opens the prompt
-              to get it (the client, 25 Nov). */}
-          <GetAppProvider he={lang === 'he'} ios={stores.ios} android={stores.android}>
-            <section className="mt-12 border-t border-line pt-8">
-              <div className="mb-5 flex items-center justify-between gap-4">
-                <h2 className="text-xl font-semibold text-midblue">{t('תגובות', 'Comments')}{comments.length > 0 && ` (${comments.length})`}</h2>
-                <span className="flex items-center gap-2">
-                  {/* The article's own 👍 (00089), as under the story in the app. */}
-                  <AppAction label={t('לייק', 'Like')} className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line px-4 text-sm font-medium text-[#3D3D3D]">
-                    <Like1 size={18} color="#3D3D3D" />{articleLikes > 0 ? articleLikes : t('לייק', 'Like')}
-                  </AppAction>
-                  <AppAction className="h-10 shrink-0 rounded-full bg-midblue px-5 text-sm font-medium text-white">{t('כתבו תגובה', 'Write a comment')}</AppAction>
-                </span>
-              </div>
-              {comments.length === 0 ? (
-                <p className="text-sm text-gray-meta">{t('עדיין אין תגובות. היו הראשונים להגיב.', 'No comments yet. Be the first to comment.')}</p>
-              ) : (
-                <ul className="flex flex-col gap-5">
-                  {comments.filter((c) => !c.parent_id).map((c) => (
-                    <li key={c.id} className="rounded-xl bg-section p-4">
-                      <p className="text-sm font-semibold">{c.author_name || t('תושב/ת', 'Resident')} · <span className="font-normal text-gray-meta">{formatDate(c.created_at, lang)}</span></p>
-                      <p className="mt-1 whitespace-pre-line text-[15px]">{c.body}</p>
-                      <div className="flex items-center gap-5">
-                        <AppAction label={t('לייק', 'Like')} className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#6D6D6D]"><Like1 size={18} color="#6D6D6D" />{(likes[c.id]?.likes ?? 0) > 0 && likes[c.id].likes}</AppAction>
-                        <AppAction className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-midblue"><MessageText1 size={18} color="#123A72" />{t('הגבה', 'Reply')}</AppAction>
-                      </div>
-                      {comments.filter((r) => r.parent_id === c.id).map((r) => (
-                        <div key={r.id} className="ms-6 mt-3 border-s-2 border-line ps-3">
-                          <p className="text-sm font-semibold">{r.author_name || t('תושב/ת', 'Resident')}</p>
-                          <p className="whitespace-pre-line text-[15px]">{r.body}</p>
-                          <AppAction label={t('לייק', 'Like')} className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#6D6D6D]"><Like1 size={16} color="#6D6D6D" />{(likes[r.id]?.likes ?? 0) > 0 && likes[r.id].likes}</AppAction>
-                        </div>
-                      ))}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </GetAppProvider>
+          {/* What the reader makes of it (the client's spec, 15 Dec): the
+              reactions, the editor's poll, the comments, the group. */}
+          <div className="mt-10 flex flex-col gap-10 border-t border-line pt-8">
+            <ReactionRow />
+            {a.poll && <PollCard poll={a.poll} results={votes} />}
+            <Comments articleId={a.id} comments={comments} likes={likes} stores={stores} lang={lang} />
+            {slug !== GROUP_STORY && <div className="max-w-[640px]"><GroupStrip placement="article" members={members} lang={lang} /></div>}
+          </div>
         </div>
 
         <aside className="flex flex-col gap-10">
@@ -253,6 +249,7 @@ export default async function ArticlePage({ params }: Props) {
                       {r.featured_image && <img src={ownPhoto(r.featured_image, 400) ?? r.featured_image} alt="" className="h-20 w-[110px] shrink-0 rounded-md object-cover" loading="lazy" />}
                       <span className="min-w-0">
                         <span className="line-clamp-2 text-lg leading-snug text-ink">{r.title}</span>
+                        {r.is_sponsored && <SponsoredPill lang={lang} size="sm" className="mt-1.5" />}
                         <span className="mt-1 flex items-center gap-2 text-sm text-gray-meta"><Calendar size={16} color="currentColor" />{formatDate(r.published_at, lang)}</span>
                       </span>
                     </Link>
@@ -265,6 +262,9 @@ export default async function ArticlePage({ params }: Props) {
         </aside>
       </div>
     </article>
+    <ArticleBar url={url} comments={comments.length}
+      item={{ id: a.id, href: href(path), name: a.title, kind: cat ? categoryName(cat, lang) : t('כתבה', 'Story'), image, photo: true }} />
+    </Engage>
   );
 }
 
@@ -283,35 +283,4 @@ function storyPhotos(html: string): string {
     });
     return `<img${a} loading="lazy" decoding="async">`;
   });
-}
-
-/** The story cut in two at the end of the paragraph nearest its middle, for
- *  the banner there (the client, 4 Nov). Only between paragraphs of the
- *  story itself — never inside a list, a table, a quote or a figure — and
- *  only with two paragraphs or more on each side: a short story has no
- *  middle, and gets the banners at its start and end alone. */
-function splitStory(html: string): [string, string] | null {
-  const tags = /<(\/?)(p|ul|ol|table|blockquote|figure)\b[^>]*>/gi;
-  const cuts: number[] = [];
-  let depth = 0;
-  for (const m of html.matchAll(tags)) {
-    const closing = m[1] === '/';
-    if (m[2].toLowerCase() === 'p') {
-      if (closing && depth === 0) cuts.push(m.index + m[0].length);
-    } else {
-      depth = Math.max(0, depth + (closing ? -1 : 1));
-    }
-  }
-  if (cuts.length < 4) return null;
-  // Nearest the middle of what is read, not of the markup: a photo's tag is
-  // long and says nothing.
-  const text = (s: string) => s.replace(/<[^>]*>/g, '').length;
-  const half = text(html) / 2;
-  const cut = cuts.slice(1, -1).reduce((best, c) =>
-    Math.abs(text(html.slice(0, c)) - half) < Math.abs(text(html.slice(0, best)) - half) ? c : best);
-  // One very long paragraph can leave no break near the middle; a banner at
-  // nine tenths would sit on the one at the end (6 of 583 stories, 4 Nov).
-  const at = text(html.slice(0, cut)) / (half * 2);
-  if (at < 0.25 || at > 0.75) return null;
-  return [html.slice(0, cut), html.slice(cut)];
 }

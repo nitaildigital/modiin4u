@@ -50,6 +50,7 @@ export type ListingRow = { id: string; title: string; address: string | null; co
 export type ArticleRow = {
   id: string; slug: string; title: string; subtitle: string | null; excerpt: string | null;
   featured_image: string | null; mobile_image: string | null; og_image: string | null;
+  is_sponsored: boolean | null;
 };
 type CategoryRow = { id: string; slug: string; name: string; name_en: string | null; parent_id: string | null; in_menus: boolean | null };
 
@@ -103,7 +104,7 @@ async function load(): Promise<SearchIndex> {
       .select('id,title,address,cover_url,neighborhoods(name,name_en)').eq('status', 'active')
       .order('is_featured', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b)),
     all<ArticleRow>('articles', (a, b) => reader.from('articles')
-      .select('id,slug,title,subtitle,excerpt,featured_image,mobile_image,og_image').eq('status', 'published')
+      .select('id,slug,title,subtitle,excerpt,featured_image,mobile_image,og_image,is_sponsored').eq('status', 'published')
       .order('published_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).order('id').range(a, b)),
   ]);
 

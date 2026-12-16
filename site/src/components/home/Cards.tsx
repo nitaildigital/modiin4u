@@ -1,6 +1,9 @@
 import { ContactButton } from './ContactButton';
-import { ShabbatPill, SponsoredPill } from '@/components/businesses/BizPills';
+import { DealPill, ShabbatPill, SponsoredPill } from '@/components/businesses/BizPills';
+import { CardLogo, CardWhatsApp } from '@/components/businesses/CardParts';
+import { LiveStatus } from '@/components/business/OpenStatus';
 import { ownPhoto } from '@/lib/photos';
+import type { Spans } from '@/lib/hours';
 
 /** What a business card prints, worked out on the server: only what the
  *  row carries. No view count (`businesses` has no such column) and no
@@ -8,7 +11,9 @@ import { ownPhoto } from '@/lib/photos';
 export type BizCardData = {
   id: string; href: string; name: string; subtitle: string; address: string;
   image: string | null; logo: string | null; category: string; kosher: string | null;
-  shabbat: boolean; promoted: boolean;
+  shabbat: boolean; promoted: boolean; deal: string | null;
+  /** The week's openings, for the live status; null when not known. */
+  hours: Spans | null;
   rating: number; reviews: number; phone: string | null; whatsapp: string | null; email: string | null;
   /** The round badge on the photograph's edge: cafés and restaurants only. */
   badge: 'cafe' | 'restaurant' | null;
@@ -38,8 +43,8 @@ function Pill({ children }: { children: React.ReactNode }) {
 
 /** One business in the design's card (web_home_screen.dart, _BusinessCard):
  *  200 of photograph with the category in a pill and the kosher certificate,
- *  the name, its line, the address, the rating where reviews earned one,
- *  and Contact where the row has a number. The whole card opens the page. */
+ *  the name, its line, the address, whether it is open now, the rating
+ *  where reviews earned one, and Contact and WhatsApp where the row has them. The whole card opens the page. */
 export function BusinessCard({ b, lang }: { b: BizCardData; lang: 'he' | 'en' }) {
   const t = (he: string, en: string) => (lang === 'he' ? he : en);
   return (
@@ -48,15 +53,15 @@ export function BusinessCard({ b, lang }: { b: BizCardData; lang: 'he' | 'en' })
         <Photo src={b.image ?? b.logo} alt={b.name} className="size-full" />
         {b.category && <span className={`absolute end-3.5 top-[15px] ${b.promoted ? 'max-w-[58%]' : 'max-w-[80%]'}`}><Pill><span className="truncate">{b.category}</span></Pill></span>}
         {b.promoted && <SponsoredPill lang={lang} className="absolute start-3 top-[15px]" />}
-        {(b.kosher || b.shabbat) && (
+        {(b.kosher || b.shabbat || b.deal) && (
           <span className="absolute start-3 top-[161px] flex gap-1.5">
             {b.kosher && <Pill><img src="/web/home/card_kosher.svg" alt="" width={14} height={14} className="size-3.5" />{lang === 'he' ? b.kosher : 'Kosher'}</Pill>}
-            {b.shabbat && <ShabbatPill lang={lang} />}
+            {b.deal ? <DealPill label={b.deal} /> : b.shabbat && <ShabbatPill lang={lang} />}
           </span>
         )}
       </div>
       <div className="relative flex flex-1 flex-col p-4">
-        {b.badge && (
+        {b.logo && b.image ? <CardLogo url={b.logo} className="-top-11" /> : b.badge && (
           <span className="absolute end-[15px] -top-[22px] flex size-11 items-center justify-center">
             <img src={b.badge === 'cafe' ? '/web/home/card_badge_ring.svg' : '/web/home/card_badge_ring_green.svg'} alt="" className="absolute inset-0 size-11" />
             <img src={b.badge === 'cafe' ? '/web/home/card_badge_cafe.svg' : '/web/home/card_badge_restaurant.svg'} alt="" className="relative size-5" />
@@ -76,20 +81,20 @@ export function BusinessCard({ b, lang }: { b: BizCardData; lang: 'he' | 'en' })
             <DataText text={b.address} lang={lang} className="min-w-0 flex-1 text-sm leading-[1.21] text-gray-text" />
           </div>
         )}
-        <div className="mt-4 text-sm leading-[1.21]">
-          {b.reviews === 0
-            ? <span className="text-[#6D6D6D]">{t('אין דירוג עדיין', 'Not rated yet')}</span>
-            : (
-              <span className="flex items-center gap-2">
-                <img src="/web/home/card_star.svg" alt="" width={16} height={16} className="size-4" />
-                <span className="font-medium text-black">{b.rating.toFixed(1)}</span>
-                <span className="text-[#6D6D6D]">({b.reviews})</span>
-              </span>
-            )}
+        <div className="mt-4 flex min-h-[17px] items-center gap-3 text-sm leading-[1.21]">
+          <LiveStatus hours={b.hours} lang={lang} />
+          {b.reviews > 0 && (
+            <span className="flex shrink-0 items-center gap-2">
+              <img src="/web/home/card_star.svg" alt="" width={16} height={16} className="size-4" />
+              <span className="font-medium text-black">{b.rating.toFixed(1)}</span>
+              <span className="text-[#6D6D6D]">({b.reviews})</span>
+            </span>
+          )}
         </div>
-        {b.phone?.trim() && (
-          <div className="relative z-10 mt-4">
-            <ContactButton phone={b.phone} whatsapp={b.whatsapp} email={b.email} label={t('צור קשר', 'Contact')} lang={lang} />
+        {(b.phone?.trim() || b.whatsapp?.trim()) && (
+          <div className="relative z-10 mt-4 flex flex-wrap gap-2">
+            {b.phone?.trim() && <ContactButton phone={b.phone} whatsapp={b.whatsapp} email={b.email} label={t('צור קשר', 'Contact')} lang={lang} />}
+            <CardWhatsApp number={b.whatsapp} name={b.name} lang={lang} />
           </div>
         )}
       </div>

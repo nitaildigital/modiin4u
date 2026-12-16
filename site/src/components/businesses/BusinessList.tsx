@@ -1,9 +1,13 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CloseCircle, FilterRemove, SearchNormal1, Setting4, Shop } from 'iconsax-react';
 import { BusinessCard, type BizCard } from './BusinessCard';
 import { Chip, FilterPill, ShowMore } from './ListControls';
+import { CategoryMap } from './CategoryMap';
+import { isOpenAt } from '@/lib/hours';
+import { useWeekMinute } from '@/lib/useWeekMinute';
+import { useImpressions } from '@/lib/useImpressions';
 import { matches } from '@/lib/search-text';
 
 export type ListItem = {
@@ -26,7 +30,13 @@ const PAGE = 24;
  *  it has them; the Kosher and Delivery pills had been on every category,
  *  Health and Building Materials included. WordPress's category pages had
  *  none; its restaurant search had cuisine, kosher, delivery and rating.
- *  On a desktop they sit over the grid, on a phone in the sheet.
+ *  On a desktop they sit over the grid; on a phone the ones people reach
+ *  for are chips under the search (the client's spec, 15 Dec: open now,
+ *  kosher, delivery, a deal, open on Shabbat) and the rest in the sheet.
+ *
+ *  "Open now" is worked out in the browser, from the hours the page knows:
+ *  a business whose hours are not known day by day is neither counted as
+ *  open nor shown under the filter.
  *
  *  `?q=`, `?sort=rating`, `?delivery=1` and `?kosher=kosher` open it
  *  narrowed, for the Restaurants page's "View all" links. */
@@ -38,34 +48,57 @@ export function BusinessList({ items, lang, title, cuisines = [], food = false }
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [kosher, setKosher] = useState<'all' | 'kosher' | 'not'>(params.get('kosher') === 'kosher' ? 'kosher' : params.get('kosher') === 'not' ? 'not' : 'all');
   const [delivery, setDelivery] = useState(params.get('delivery') === '1');
+  const [openNow, setOpenNow] = useState(params.get('open') === '1');
+  const [deal, setDeal] = useState(params.get('deal') === '1');
+  const [shabbat, setShabbat] = useState(params.get('shabbat') === '1');
+  const now = useWeekMinute();
+  const grid = useRef<HTMLDivElement>(null);
   const [minRating, setMinRating] = useState(0);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [sort, setSort] = useState<Sort>(params.get('sort') === 'rating' ? 'rating' : params.get('sort') === 'name' ? 'name' : 'newest');
   const [shown, setShown] = useState(PAGE);
   const [sheet, setSheet] = useState(false);
 
-  const filtering = kosher !== 'all' || delivery || minRating > 0 || picked.size > 0 || sort !== 'newest';
-  const clear = () => { setKosher('all'); setDelivery(false); setMinRating(0); setPicked(new Set()); setSort('newest'); };
+  const filtering = kosher !== 'all' || delivery || openNow || deal || shabbat || minRating > 0 || picked.size > 0 || sort !== 'newest';
+  const clear = () => { setKosher('all'); setDelivery(false); setOpenNow(false); setDeal(false); setShabbat(false); setMinRating(0); setPicked(new Set()); setSort('newest'); };
 
   const list = useMemo(() => {
     const kept = items.filter(({ card, search, cuisines: mine }) =>
       (kosher !== 'kosher' || !!card.kosher) && (kosher !== 'not' || !card.kosher)
-      && (!delivery || card.delivery) && (minRating === 0 || card.rating >= minRating)
+      && (!delivery || card.delivery) && (!deal || !!card.deal) && (!shabbat || card.shabbat)
+      && (!openNow || now == null || isOpenAt(card.hours, now)) && (minRating === 0 || card.rating >= minRating)
       && (picked.size === 0 || mine.some((c) => picked.has(c)))
       && matches(search, query));
     // They arrive newest first; rating ties go to the place with more reviews.
     if (sort === 'rating') kept.sort((a, b) => b.card.rating - a.card.rating || b.card.reviews - a.card.reviews);
     if (sort === 'name') kept.sort((a, b) => a.card.name.localeCompare(b.card.name, lang));
     return kept;
-  }, [items, query, kosher, delivery, minRating, picked, sort, lang]);
+  }, [items, query, kosher, delivery, openNow, deal, shabbat, now, minRating, picked, sort, lang]);
+  useImpressions(grid, list.length > 0);
+  const mapped = useMemo(() => list.map((i) => i.card), [list]);
   const ids = list.map((i) => i.card.id);
   const order = new Map(ids.map((id, i) => [id, i]));
 
   // A filter is offered only where some business in the list answers it.
   const hasKosher = items.some((i) => !!i.card.kosher);
   const hasDelivery = items.some((i) => i.card.delivery);
+  const hasHours = items.some((i) => !!i.card.hours);
+  const hasDeal = items.some((i) => !!i.card.deal);
+  const hasShabbat = items.some((i) => i.card.shabbat);
   const hasRating = items.some((i) => i.card.rating > 0);
   const subTitle = food ? t('סוג מטבח', 'Cuisine') : t('תחום', 'Category');
+  /** The switches a tap turns on, in the spec's order; each only where some
+   *  business in the list answers it. */
+  const quick = [
+    hasHours && { id: 'open', label: t('פתוח עכשיו', 'Open now'), on: openNow, flip: () => setOpenNow(!openNow) },
+    hasKosher && { id: 'kosher', label: t('כשר', 'Kosher'), on: kosher === 'kosher', flip: () => setKosher(kosher === 'kosher' ? 'all' : 'kosher') },
+    hasDelivery && { id: 'delivery', label: t('משלוחים', 'Delivery'), on: delivery, flip: () => setDelivery(!delivery) },
+    hasDeal && { id: 'deal', label: t('יש הטבה', 'Has a deal'), on: deal, flip: () => setDeal(!deal) },
+    hasShabbat && { id: 'shabbat', label: t('פתוח בשבת', 'Open on Shabbat'), on: shabbat, flip: () => setShabbat(!shabbat) },
+  ].filter((x) => !!x);
+  const openCount = now == null ? 0 : list.filter(({ card }) => isOpenAt(card.hours, now)).length;
+  const found = (list.length === 1 ? t('נמצא עסק אחד', '1 business found') : t(`נמצאו ${list.length} עסקים`, `${list.length} businesses found`))
+    + (openCount > 0 ? t(openCount === 1 ? ' · אחד פתוח עכשיו' : ` · ${openCount} פתוחים עכשיו`, ` · ${openCount} open now`) : '');
   const togglePick = (slug: string) => {
     const next = new Set(picked);
     if (next.has(slug)) next.delete(slug); else next.add(slug);
@@ -88,8 +121,7 @@ export function BusinessList({ items, lang, title, cuisines = [], food = false }
                 className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#6D6D6D] [&::-webkit-search-cancel-button]:hidden" />
               {query && <button type="button" onClick={() => setQuery('')} aria-label={t('ניקוי החיפוש', 'Clear the search')}><CloseCircle size={20} color="#6D6D6D" /></button>}
             </label>
-            {hasKosher && <FilterPill on={kosher === 'kosher'} onClick={() => { setKosher(kosher === 'kosher' ? 'all' : 'kosher'); setShown(PAGE); }}>{t('כשר', 'Kosher')}</FilterPill>}
-            {hasDelivery && <FilterPill on={delivery} onClick={() => { setDelivery(!delivery); setShown(PAGE); }}>{t('משלוחים', 'Delivery')}</FilterPill>}
+            {quick.map((x) => <FilterPill key={x.id} on={x.on} onClick={() => { x.flip(); setShown(PAGE); }}>{x.label}</FilterPill>)}
             {hasRating && (
               <Select label={t('דירוג', 'Rating')} value={String(minRating)} onChange={(v) => { setMinRating(Number(v)); setShown(PAGE); }}
                 options={[['0', t('כל הדירוגים', 'Any rating')], ...[4, 3, 2, 1].map((n): [string, string] => [String(n), `${n}★ ${t('ומעלה', '& up')}`])]} />
@@ -109,7 +141,7 @@ export function BusinessList({ items, lang, title, cuisines = [], food = false }
           </div>
         )}
         <p className="mt-5 text-sm text-gray-text" aria-live="polite">
-          {list.length === 1 ? t('נמצא עסק אחד', '1 business found') : t(`נמצאו ${list.length} עסקים`, `${list.length} businesses found`)}
+          {found}
           {query.trim() && t(` עבור „${query.trim()}”`, ` for “${query.trim()}”`)}
         </p>
       </div>
@@ -127,13 +159,17 @@ export function BusinessList({ items, lang, title, cuisines = [], food = false }
           </button>
         </div>
         {!empty && (
-          <p className="mt-5 flex items-center gap-2">
-            <span className="grid size-8 shrink-0 place-items-center rounded-md bg-[#E8EEF7]"><Shop size={18} color="#123A72" /></span>
-            <span className="truncate">
-              <span className="text-base font-medium text-midblue">{list.length} {title}</span>
-              <span className="text-sm text-[#6D6D6D]">{t(' במודיעין', ' in Modiin')}</span>
-            </span>
-          </p>
+          <>
+            {quick.length > 0 && (
+              <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" role="group" aria-label={t('סינון מהיר', 'Quick filters')}>
+                {quick.map((x) => (
+                  <button key={x.id} type="button" aria-pressed={x.on} onClick={() => { x.flip(); setShown(PAGE); }}
+                    className={`h-11 shrink-0 rounded-full border px-4 text-sm font-medium ${x.on ? 'border-midblue bg-midblue text-white' : 'border-line bg-white text-[#3D3D3D]'}`}>{x.label}</button>
+                ))}
+              </div>
+            )}
+            <p className="mt-4 text-sm text-gray-text" aria-live="polite">{found}</p>
+          </>
         )}
       </div>
 
@@ -154,13 +190,13 @@ export function BusinessList({ items, lang, title, cuisines = [], food = false }
           )}
         </div>
       ) : (
-        <div className="mt-4 flex flex-col gap-6 desk:mt-8 desk:grid desk:grid-cols-3 min-[1374px]:grid-cols-4">
+        <div ref={grid} className="mt-4 flex flex-col gap-6 desk:mt-8 desk:grid desk:grid-cols-3 min-[1374px]:grid-cols-4">
           {/* Every card stays in the page in the directory's order; the
               filters hide and reorder them. */}
           {items.map(({ card }) => {
             const at = order.get(card.id);
             const on = at !== undefined && at < shown;
-            return <div key={card.id} style={{ order: at ?? 0 }} className={on ? '' : 'hidden'}><BusinessCard b={card} lang={lang} variant="place" /></div>;
+            return <div key={card.id} data-biz={card.id} style={{ order: at ?? 0 }} className={on ? '' : 'hidden'}><BusinessCard b={card} lang={lang} variant="place" /></div>;
           })}
         </div>
       )}
@@ -168,9 +204,11 @@ export function BusinessList({ items, lang, title, cuisines = [], food = false }
         <ShowMore onClick={() => setShown(shown + PAGE)}>{t(`הצג עוד (נותרו ${list.length - shown})`, `Show more (${list.length - shown} left)`)}</ShowMore>
       )}
 
+      <CategoryMap cards={mapped} title={title} lang={lang} />
+
       {sheet && (
         <div className="fixed inset-0 z-50 bg-black/40 desk:hidden" onClick={() => setSheet(false)}>
-          <div role="dialog" aria-label={t('סינון', 'Filter')} onClick={(e) => e.stopPropagation()}
+          <div role="dialog" aria-modal="true" aria-label={t('סינון', 'Filter')} onClick={(e) => e.stopPropagation()}
             className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-[20px] bg-white px-4 pb-8 pt-5">
             <div className="flex items-center">
               <p className="flex-1 text-base font-semibold text-black">{t('סינון', 'Filter')}</p>

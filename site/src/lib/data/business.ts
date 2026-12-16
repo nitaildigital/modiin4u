@@ -1,5 +1,6 @@
 import { cache } from 'react';
-import { PROMOTION_FIELDS, type Promotion } from '../promotion';
+import { isPromoted, PROMOTION_FIELDS, type Promotion } from '../promotion';
+import type { HoursRow } from '../hours';
 import { db } from '../supabase';
 import { isUuid } from '../params';
 import type { Lang } from '../i18n';
@@ -19,18 +20,21 @@ export type Business = {
   hours_text: string | null; google_place_id: string | null;
   /** A reservation link: a restaurant that takes bookings (acceptsReservations). */
   cta_reserve_url: string | null;
+  cta_order_url: string | null; cta_menu_url: string | null;
+  waze_url: string | null; google_maps_url: string | null; has_takeaway: boolean | null;
   meta_title: string | null; meta_description: string | null; meta_keywords: string | null;
   og_title: string | null; og_description: string | null; noindex: boolean | null; canonical_url: string | null;
   updated_at: string | null; neighborhood_id: string | null;
   /** The account that runs the business, if any — who reads its Messages. */
   owner_id: string | null;
   neighborhoods: { id: string; name: string; name_en: string | null; slug: string | null } | null;
-  business_hours: { day_of_week: number | null; open_time: string | null; close_time: string | null }[];
-};
+  business_hours: HoursRow[];
+} & Promotion;
 
 const FIELDS = 'id,slug,kind,name,name_en,short_description,full_description,phone,website,whatsapp,instagram,'
   + 'address,latitude,longitude,logo_url,cover_url,og_image_url,rating,review_count,kosher_level,'
-  + 'has_delivery,has_outdoor,is_accessible,has_parking,pet_friendly,open_on_shabbat,hours_text,google_place_id,cta_reserve_url,'
+  + 'has_delivery,has_outdoor,is_accessible,has_parking,pet_friendly,open_on_shabbat,hours_text,google_place_id,cta_reserve_url,cta_order_url,cta_menu_url,waze_url,google_maps_url,has_takeaway,'
+  + PROMOTION_FIELDS + ','
   + 'meta_title,meta_description,meta_keywords,og_title,og_description,noindex,canonical_url,updated_at,neighborhood_id,owner_id,'
   + 'neighborhoods!businesses_neighborhood_id_fkey(id,name,name_en,slug),business_hours(day_of_week,open_time,close_time)';
 
@@ -109,6 +113,7 @@ export const businessMenu = cache(async (id: string): Promise<MenuItem[]> => {
 });
 
 type Cat = { id: string; slug: string; name: string; name_en: string | null; parent_id: string | null; in_menus: boolean | null };
+export type { Cat as BusinessCategory };
 export type Kind = { category: Cat; rootSlug: string };
 
 const activeCategories = cache(async (): Promise<Cat[]> => {
@@ -179,6 +184,7 @@ export type BusinessCard = {
   short_description: string | null; full_description: string | null; address: string | null;
   cover_url: string | null; og_image_url: string | null; logo_url: string | null;
   rating: number | null; review_count: number | null; neighborhood_id: string | null; open_on_shabbat: boolean | null;
+  hours_text: string | null; business_hours: HoursRow[] | null;
   neighborhoods: { name: string; name_en: string | null } | null;
 } & Promotion;
 
@@ -187,25 +193,44 @@ export type BusinessCard = {
 const activeBusinesses = cache(async (): Promise<BusinessCard[]> => {
   const { data } = await db.from('businesses')
     .select('id,slug,name,name_en,short_description,full_description,address,cover_url,og_image_url,logo_url,rating,review_count,neighborhood_id,'
-      + `open_on_shabbat,${PROMOTION_FIELDS},neighborhoods!businesses_neighborhood_id_fkey(name,name_en)`)
+      + `open_on_shabbat,hours_text,business_hours(day_of_week,open_time,close_time),${PROMOTION_FIELDS},neighborhoods!businesses_neighborhood_id_fkey(name,name_en)`)
     .eq('status', 'active').eq('kind', 'business')
     .order('promoted_until', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).order('id');
   return (data ?? []) as unknown as BusinessCard[];
 });
 
-/** The row under the page (web_business_detail_screen _buildMoreBusinesses):
- *  others in the same neighbourhood, else others of the same kind; those
- *  with a photograph first; five at most. */
-export async function moreBusinesses(b: Business): Promise<{ cards: BusinessCard[]; inNeighborhood: boolean; kinds: Record<string, Kind> }> {
-  const [all, kinds] = await Promise.all([activeBusinesses(), primaryKinds()]);
-  const others = all.filter((x) => x.id !== b.id);
-  let picked = b.neighborhood_id ? others.filter((x) => x.neighborhood_id === b.neighborhood_id) : [];
-  const inNeighborhood = picked.length > 0;
-  const mine = kinds[b.id];
-  if (!picked.length && mine) picked = others.filter((x) => kinds[x.id]?.category.id === mine.category.id);
-  const photo = (x: BusinessCard) => !!(x.cover_url || x.og_image_url);
-  picked = [...picked.filter(photo), ...picked.filter((x) => !photo(x))].slice(0, 5);
-  return { cards: picked, inNeighborhood, kinds };
+/** Lists that say where a place is or a detail of it, not what it is: two
+ *  businesses in one shopping centre are not alike. */
+const NOT_A_KIND = /כשר|ישפרו|שילת|מע["״]ר|פתוח|מרכזים מסחריים/;
+
+/** The businesses like this one (the client's spec, 15 Dec: "פיצריות
+ *  נוספות", where the page had whatever stood in the same neighbourhood —
+ *  a vet under a pizzeria): those in its narrowest category, or, when it is
+ *  alone there, in the main category above it. The promoted first, then
+ *  those with a photograph. [category] heads the row. */
+export async function similarBusinesses(b: Business, most = 8): Promise<{ cards: BusinessCard[]; category: Cat | null; kinds: Record<string, Kind> }> {
+  const [all, kinds, cats, links] = await Promise.all([activeBusinesses(), primaryKinds(), activeCategories(), categoryLinks()]);
+  const members = new Map<string, Set<string>>();
+  const add = (category: string, business: string) => {
+    if (!members.has(category)) members.set(category, new Set());
+    members.get(category)!.add(business);
+  };
+  const byId = new Map(cats.map((c) => [c.id, c]));
+  for (const l of links) {
+    add(l.category_id, l.entity_id);
+    const parent = byId.get(l.category_id)?.parent_id;
+    if (parent) add(parent, l.entity_id);
+  }
+  const others = (c: Cat) => all.filter((x) => x.id !== b.id && members.get(c.id)?.has(x.id));
+  const mine = links.filter((l) => l.entity_id === b.id).map((l) => byId.get(l.category_id))
+    .filter((c): c is Cat => !!c && c.in_menus !== false && !NOT_A_KIND.test(c.name));
+  const size = (c: Cat) => members.get(c.id)?.size ?? 0;
+  const own = [...mine].sort((x, y) => Number(!x.parent_id) - Number(!y.parent_id) || size(x) - size(y));
+  const above = own.map((c) => (c.parent_id ? byId.get(c.parent_id) : undefined)).filter((c): c is Cat => !!c);
+  const category = [...own, ...above].find((c) => others(c).length > 0) ?? null;
+  if (!category) return { cards: [], category: null, kinds };
+  const rank = (x: BusinessCard) => (isPromoted(x) ? 0 : x.cover_url || x.og_image_url ? 1 : 2);
+  return { cards: others(category).sort((x, y) => rank(x) - rank(y)).slice(0, most), category, kinds };
 }
 
 /** Likes and "helpful" (00089) for a page's items, by id; who reacted is not

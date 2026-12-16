@@ -5,12 +5,16 @@ import {
   type BizCategory, type BizRow, type PrimaryCategory,
 } from '@/lib/data/businesses';
 import type { BizCard } from './BusinessCard';
+import type { BusinessDeal } from '@/lib/data/deals';
+import { dealTag } from '@/components/deals/labels';
 import { searchFields } from '@/lib/search-text';
 import { isPromoted } from '@/lib/promotion';
+import { spansOf } from '@/lib/hours';
 
 /** A business row as the cards draw it, in the reader's language. [primary]
- *  is the row's most specific category (primaryCategories()). */
-export function toCard(b: BizRow, lang: Lang, primary: PrimaryCategory | undefined): BizCard {
+ *  is the row's most specific category (primaryCategories()), [deal] its
+ *  deal running now (dealsByBusiness()). */
+export function toCard(b: BizRow, lang: Lang, primary: PrimaryCategory | undefined, deal?: BusinessDeal): BizCard {
   const description = bizDescription(b);
   const category = primary ? catName(primary.category, lang) : '';
   const neighborhood = bizNeighborhood(b, lang);
@@ -24,10 +28,15 @@ export function toCard(b: BizRow, lang: Lang, primary: PrimaryCategory | undefin
     neighborhood,
     // The card is about 380 wide; a sharp screen wants twice that.
     photo: sizedPhoto(bizPhoto(b) || b.logo_url, 800),
+    point: b.latitude && b.longitude ? [b.latitude, b.longitude] : null,
+    // Not where the logo already stands in for a missing photograph.
+    logo: bizPhoto(b) ? b.logo_url : null,
+    hours: spansOf(b),
     rating: Number(b.rating ?? 0),
     reviews: b.review_count ?? 0,
     kosher: kosherLabel(b.kosher_level),
     shabbat: !!b.open_on_shabbat,
+    deal: deal ? dealTag(deal, lang) : null,
     promoted: isPromoted(b),
     delivery: !!b.has_delivery,
     phone: (b.phone ?? '').trim() || null,

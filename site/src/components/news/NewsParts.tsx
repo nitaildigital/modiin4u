@@ -6,6 +6,7 @@ import { href, plain } from '@/lib/seo';
 import type { NewsCard, NewsCategory } from '@/lib/data/news';
 import { newsCategoryName } from '@/lib/data/news';
 import { ownPhoto } from '@/lib/photos';
+import { SponsoredPill } from '@/components/businesses/BizPills';
 
 // The pieces of the news lists: the desktop's hero and cards
 // (web_news_screen.dart) and the phone's (news_screen.dart,
@@ -77,6 +78,7 @@ function Badges({ card, chip, lang, lead }: { card: NewsCard; chip?: NewsCategor
       {lead && card.is_featured && (
         <Badge className="bg-[#C9F31D] text-navy"><img src="/web/news/now_in_modiin.svg" alt="" width={20} height={20} />{t('עכשיו במודיעין', 'Now in Modiin')}</Badge>
       )}
+      {card.is_sponsored && <Badge className="bg-[#1C1C1E]/85 text-white">{t('ממומן', 'Sponsored')}</Badge>}
       {chip && <Badge className="bg-turquoise text-white">{newsCategoryName(chip, lang)}</Badge>}
     </span>
   );
@@ -121,8 +123,9 @@ export function DeskCard({ card, lang }: { card: NewsCard; lang: Lang }) {
   const excerpt = plain(card.excerpt);
   return (
     <Link prefetch={false} href={storyHref(card)} className="group block">
-      <span className="block h-[270px] overflow-hidden rounded-xl">
+      <span className="relative block h-[270px] overflow-hidden rounded-xl">
         <Photo card={card} className="size-full transition-transform duration-150 group-hover:scale-[1.015]" />
+        {card.is_sponsored && <SponsoredPill lang={lang} className="absolute start-3 top-3" />}
       </span>
       <span dir="auto" className="mt-4 line-clamp-2 h-[50px] font-nunito text-xl font-semibold leading-[25px] text-black group-hover:text-midblue">{card.title}</span>
       {excerpt && <span dir="auto" className="mt-3 block truncate text-sm leading-[21px] text-gray-text">{excerpt}</span>}
@@ -161,6 +164,7 @@ export function PhoneFeatured({ card, lang }: { card: NewsCard; lang: Lang }) {
             <img src="/web/news/now_in_modiin.svg" alt="" width={16} height={16} />{t('עכשיו במודיעין', 'Now in Modiin')}
           </span>
         )}
+        {card.is_sponsored && <SponsoredPill lang={lang} className="absolute end-2 top-2" />}
       </span>
       <span dir="auto" className="mt-[14px] line-clamp-2 font-nunito text-xl font-semibold leading-[1.2] text-black">{card.title}</span>
       <PhoneDate card={card} lang={lang} className="mt-2.5" />
@@ -183,8 +187,9 @@ function PhoneDate({ card, lang, className = '' }: { card: NewsCard; lang: Lang;
 export function PhoneCard({ card, lang, wide = false }: { card: NewsCard; lang: Lang; wide?: boolean }) {
   return (
     <Link prefetch={false} href={storyHref(card)} className={`block ${wide ? 'w-full' : 'w-[250px] shrink-0 snap-start'}`}>
-      <span className={`block overflow-hidden rounded-xl ${wide ? 'h-[200px]' : 'h-[150px]'}`}>
+      <span className={`relative block overflow-hidden rounded-xl ${wide ? 'h-[200px]' : 'h-[150px]'}`}>
         <Photo card={card} className="size-full" />
+        {card.is_sponsored && <SponsoredPill lang={lang} className="absolute start-2 top-2" />}
       </span>
       <span dir="auto" className="mt-3 line-clamp-2 text-base font-medium leading-[1.2] text-black">{card.title}</span>
       <PhoneDate card={card} lang={lang} className="mt-3" />
@@ -193,13 +198,15 @@ export function PhoneCard({ card, lang, wide = false }: { card: NewsCard; lang: 
 }
 
 /** A category's row on the phone: its name, "See All", and its stories
- *  sideways. */
+ *  sideways. A heading role, not a second h2: the desktop's copy of the page
+ *  is in the HTML too, and every section was named twice (the client, 15
+ *  Dec). */
 export function PhoneSection({ title, link, cards, lang }: { title: string; link?: string; cards: NewsCard[]; lang: Lang }) {
   const t = tr(lang);
   return (
     <section>
       <div className="flex items-center gap-3 px-4">
-        <h2 className="min-w-0 flex-1 truncate text-base font-semibold leading-[19px] text-[#1F1F1F]">{title}</h2>
+        <p role="heading" aria-level={2} className="min-w-0 flex-1 truncate text-base font-semibold leading-[19px] text-[#1F1F1F]">{title}</p>
         {link && <Link href={link} className="text-xs font-medium leading-[15px] text-midblue">{t('הצג הכל', 'See All')}</Link>}
       </div>
       <div className="mt-3 flex snap-x gap-5 overflow-x-auto px-4 [scrollbar-width:none]">

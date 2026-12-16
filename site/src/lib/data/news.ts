@@ -14,6 +14,7 @@ export type NewsCard = {
   /** featured_image, else mobile_image, else og_image — the app's order. */
   image: string | null;
   published_at: string | null; is_featured: boolean; is_breaking: boolean;
+  is_sponsored: boolean;
 };
 
 /** What ordering, the hero and the sections need of every published story:
@@ -47,13 +48,13 @@ export const newsIndex = cache(async (): Promise<IndexRow[]> => {
 export async function newsCards(ids: string[]): Promise<NewsCard[]> {
   if (!ids.length) return [];
   const { data } = await db.from('articles')
-    .select('id,slug,title,excerpt,featured_image,mobile_image,og_image,published_at,is_featured,is_breaking')
+    .select('id,slug,title,excerpt,featured_image,mobile_image,og_image,published_at,is_featured,is_breaking,is_sponsored')
     .in('id', ids).eq('status', 'published');
   const byId = new Map(((data ?? []) as (Omit<NewsCard, 'image'> & { featured_image: string | null; mobile_image: string | null; og_image: string | null })[])
     .map((r) => [r.id, {
       id: r.id, slug: r.slug, title: r.title, excerpt: r.excerpt,
       image: r.featured_image || r.mobile_image || r.og_image || null,
-      published_at: r.published_at, is_featured: !!r.is_featured, is_breaking: !!r.is_breaking,
+      published_at: r.published_at, is_featured: !!r.is_featured, is_breaking: !!r.is_breaking, is_sponsored: !!r.is_sponsored,
     } as NewsCard]));
   return ids.map((id) => byId.get(id)).filter(Boolean) as NewsCard[];
 }

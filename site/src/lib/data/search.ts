@@ -7,7 +7,9 @@ import { searchIndex, type Indexed, type IndexedCategory, type SearchIndex } fro
 export type HitKind = 'business' | 'event' | 'deal' | 'listing' | 'news';
 
 /** One row of the results, whatever it came from (SearchHit). */
-export type Hit = { kind: HitKind; title: string; subtitle: string; href: string; image: string | null };
+export type Hit = { kind: HitKind; title: string; subtitle: string; href: string; image: string | null;
+  /** A paid-for story, marked as one. */
+  sponsored?: boolean };
 
 /** A category that answers the words, and how many businesses its page lists. */
 export type CategoryHit = { name: string; href: string; count: number };
@@ -130,6 +132,7 @@ function find(index: SearchIndex, words: string[], lang: Lang) {
     .map(({ row: a }): Hit => ({
       kind: 'news', title: a.title, subtitle: (a.excerpt ?? a.subtitle ?? '').trim(),
       href: href(`/news/${a.slug}/`), image: a.featured_image || a.mobile_image || a.og_image,
+      ...(a.is_sponsored ? { sponsored: true } : {}),
     }));
 
   return [

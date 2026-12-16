@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SponsoredPill } from '@/components/businesses/BizPills';
 import { tr, type Lang } from '@/lib/i18n';
 import { href } from '@/lib/seo';
 import { CONTACT } from '@/lib/config';
@@ -8,6 +9,7 @@ import {
   publishedEvents, recommendedBusinesses, shekels,
 } from '@/lib/data/home';
 import { BusinessCard } from './Cards';
+import { dealsByBusiness } from '@/lib/data/deals';
 import { MapTeaser, type Layer } from './MapTeaser';
 import { ProfessionalsRow, type Pro } from './ProfessionalsRow';
 import { cardOf, newsDateLine } from './format';
@@ -58,7 +60,8 @@ function Slot({ b, w, h, bordered = false }: { b: Banner; w: number; h: number; 
  *  the professionals. Every row from the database or not at all. */
 export async function DesktopHome({ lang }: { lang: Lang }) {
   const t = tr(lang);
-  const [top, side, articles, kinds, picks, all, events, listings, pros, food] = await Promise.all([
+  const [deals, top, side, articles, kinds, picks, all, events, listings, pros, food] = await Promise.all([
+    dealsByBusiness(),
     banners('HOME_TOP'), banners('HOME_MAP_SIDE'), homeArticles(7), primaryCategories(), recommendedBusinesses(12),
     activeBusinesses(), publishedEvents(), activeListings(), professionals(), foodPlaces(),
   ]);
@@ -108,7 +111,7 @@ export async function DesktopHome({ lang }: { lang: Lang }) {
     },
   ];
 
-  const pickCards = picks.map((b) => cardOf(b, kinds.get(b.id), lang));
+  const pickCards = picks.map((b) => cardOf(b, kinds.get(b.id), lang, deals.get(b.id)));
   const shown = pickCards.slice(0, 8);
   const faded = pickCards.slice(8, 12);
 
@@ -118,7 +121,7 @@ export async function DesktopHome({ lang }: { lang: Lang }) {
   const people: Pro[] = pros.people.filter((b) => firstSix.has(b.id)).map((b) => {
     const trades = pros.trades.filter((x) => x.ids.has(b.id));
     return {
-      card: cardOf(b, kinds.get(b.id), lang),
+      card: cardOf(b, kinds.get(b.id), lang, deals.get(b.id)),
       trade: trades[0] ? catName(trades[0].category, lang) : (b.short_description ?? b.full_description ?? '').trim(),
       tradeIds: trades.map((x) => x.category.id),
     };
@@ -160,7 +163,7 @@ export async function DesktopHome({ lang }: { lang: Lang }) {
             } />
           <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 min-[1320px]:grid-cols-4">
             <NearRow limit={8} points={restaurants.map((b) => (b.latitude && b.longitude ? [b.latitude, b.longitude] : null))}>
-              {restaurants.map((b) => <BusinessCard key={b.id} b={cardOf(b, kinds.get(b.id), lang)} lang={lang} />)}
+              {restaurants.map((b) => <BusinessCard key={b.id} b={cardOf(b, kinds.get(b.id), lang, deals.get(b.id))} lang={lang} />)}
             </NearRow>
           </div>
         </section>
@@ -181,7 +184,7 @@ export async function DesktopHome({ lang }: { lang: Lang }) {
                       {a.excerpt && <span className="mt-3 line-clamp-2 text-right text-sm leading-[1.4] text-gray-text">{a.excerpt}</span>}
                       <DateRow iso={a.published_at} lang={lang} />
                     </span>
-                    <Thumb src={a.image} className="h-[181px] w-[286px]" />
+                    <Thumb src={a.image} sponsored={a.is_sponsored} lang={lang} className="h-[181px] w-[286px]" />
                   </Link>
                 </li>
               ))}
@@ -196,7 +199,7 @@ export async function DesktopHome({ lang }: { lang: Lang }) {
                         {a.excerpt && <span className="mt-3 line-clamp-1 text-right text-sm leading-[1.4] text-gray-text">{a.excerpt}</span>}
                         <DateRow iso={a.published_at} lang={lang} />
                       </span>
-                      <Thumb src={a.image} className="h-[131px] w-[207px]" />
+                      <Thumb src={a.image} sponsored={a.is_sponsored} lang={lang} className="h-[131px] w-[207px]" />
                     </Link>
                   </li>
                 ))}
@@ -299,8 +302,13 @@ function DateRow({ iso, lang }: { iso: string | null; lang: Lang }) {
   );
 }
 
-function Thumb({ src, className }: { src: string | null; className: string }) {
-  return src
-    ? <img src={ownPhoto(src, 600) ?? src} alt="" loading="lazy" className={`shrink-0 rounded-xl object-cover ${className}`} />
-    : <span className={`shrink-0 rounded-xl bg-[linear-gradient(135deg,#E0E8F0,#C8D4E0)] ${className}`} />;
+function Thumb({ src, className, sponsored, lang }: { src: string | null; className: string; sponsored: boolean; lang: Lang }) {
+  return (
+    <span className={`relative block shrink-0 overflow-hidden rounded-xl ${className}`}>
+      {src
+        ? <img src={ownPhoto(src, 600) ?? src} alt="" loading="lazy" className="size-full object-cover" />
+        : <span className="block size-full bg-[linear-gradient(135deg,#E0E8F0,#C8D4E0)]" />}
+      {sponsored && <SponsoredPill lang={lang} className="absolute start-2 top-2" />}
+    </span>
+  );
 }

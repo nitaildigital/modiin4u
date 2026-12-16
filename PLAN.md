@@ -6710,3 +6710,69 @@ The client's second Discover/AI list (13 Dec).
   seven days under one address, and the build puts only the icons in use
   into it. An icon new to a build is invisible to anyone who opened the
   panel that week, so this one uses icons the old font already had.
+
+## Mobile upgrade, phase 1 (16 Dec)
+
+- **What.** The client's "Mobile UX Upgrade Spec" of 15 Dec, in four phases;
+  he approved them on 16 Dec. Phase 1 is the floating bottom menu, the
+  business page and the cards. Website and panel only; the apps are apart.
+  Where his mock-up and an existing component differ, the component wins
+  (his rule).
+- **Bottom menu.** Home, businesses, news, search, profile. Map and
+  Municipal moved to the menu at the top. `--tabbar` and `--bars` in
+  globals.css say where it stands and the room it needs; it hides while a
+  menu or a photo is open. The site's top bar stays on business pages, though
+  the mock-up has none: the menu is in it.
+- **Live status.** From the day-by-day hours, else from `hours_text` when
+  all seven days read cleanly (`lib/hours.ts`, which the structured data
+  uses too). Anything else shows no status rather than a guess. Worked out in
+  the browser: the pages are cached. Holidays are not known to it.
+- **Cards.** The home page's card on every list, on phones too, with the
+  logo, the status and WhatsApp. "Not rated yet" is gone everywhere. The
+  directory's compact rows stay rows on a phone, with the status.
+- **Save** is kept in the visitor's browser (`lib/saved.ts`), with a list at
+  /saved/, linked from the menu: no account (his answer, 16 Dec).
+- **Panel.** The order, menu, booking, Waze and Google Maps links, which the
+  site now shows, are fields in the business editor. No migration.
+- **Later phases.** Below.
+
+## Mobile upgrade, phases 2 to 4 (16 Dec)
+
+Migration 00097 goes on before the site is deployed: the site reads the
+columns it adds, and a failed read is a failed page.
+
+- **Deals and jobs on a business's page** stand only while one is running
+  (start passed, end not). Its cards carry the deal's tag, which takes the
+  "Open on Shabbat" mark's place on the photo.
+- **Category page.** Quick filters (open now, kosher, delivery, has a deal,
+  open on Shabbat), kept in the address; the count line; and a map of what
+  the list shows. No map button when none of them has coordinates.
+- **Similar businesses** come from the narrowest category the business
+  shares with another, else the one above it; location lists and "kosher"
+  lists are not a kind. It was the same neighbourhood before.
+- **Articles.** Key points, a poll and mentioned businesses are optional
+  fields in the editor. A business's card stands after the paragraph that
+  first names it, else at the end. The top banner is after the second
+  paragraph; the middle one needs a paragraph after it, so a few more short
+  stories go without a middle banner (8 of the newest 150, from 4). Views
+  are hidden under 100. The group's strip stays under the headline and is
+  also at the end.
+- **Reactions and votes** are one per device, by a random id made at the
+  first tap and kept in the browser. A vote stands. The site's count adds
+  the app's likes; the app's own count does not have the site's.
+- **Reviews and comments without an account** (his answer, 16 Dec) are a
+  name and text, hidden until approved in the panel. An article's is filed
+  as `article_web`, not `article`: the installed apps stop on a comment with
+  no author. So the apps do not show them until a later version does.
+  Limits per network per hour, by a hash of the address kept for a day.
+- **News page.** "חדשות מודיעין" in the title and the H1. "ממומן" on paid
+  stories in every list. The sections were named twice because both layouts
+  are in the HTML; the phone's are now heading roles.
+- **Statistics.** Clicks on Order, Book a table and Deal, and cards shown in
+  category pages: a number per business per day, with nothing about who saw
+  it. The monthly report, with text to copy, is in the statistics window.
+- **Panel.** Switching a deal off makes it a draft; a job, closed. Rewording
+  a poll keeps its votes; a new poll starts from zero. A job going active
+  for the first time notifies everyone subscribed to jobs (00069).
+- **Refresh.** `/api/refresh/` also takes `articles`, and a deal, a job, a
+  review or a comment renews the page it is on.

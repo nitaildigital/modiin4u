@@ -96,10 +96,39 @@ export const activeDeals = cache(async (): Promise<Deal[]> => {
   return ((res.data ?? []) as unknown as Row[]).map((r) => toDeal(r, now));
 });
 
-/** The deals still running. */
+/** Whether its start has passed: the panel can switch a deal on ahead of
+ *  its first day (the client's spec, 15 Dec). */
+const hasStarted = (d: Pick<Deal, 'start_at'>) => !d.start_at || Date.parse(d.start_at) <= Date.now();
+
+/** The deals running now. */
 export async function liveDeals(): Promise<Deal[]> {
-  return (await activeDeals()).filter((d) => !hasExpired(d));
+  return (await activeDeals()).filter((d) => hasStarted(d) && !hasExpired(d));
 }
+
+/** What a business's page and its cards say of its deal. */
+export type BusinessDeal = {
+  id: string; name: string; terms: string | null; end_at: string | null;
+  audience: string | null; deal_type: string | null; deal_value: number | null;
+};
+
+/** Each business's deal running now, by business id: the promoted one first,
+ *  then the featured, then the soonest to end. One read for every card on
+ *  the site; a failed one shows no deals rather than no page. */
+export const dealsByBusiness = cache(async (): Promise<Map<string, BusinessDeal>> => {
+  const out = new Map<string, BusinessDeal>();
+  try {
+    const { data } = await db.from('offers')
+      .select('id,name,terms,start_at,end_at,audience,deal_type,deal_value,business_id').eq('status', 'active')
+      .order('promoted_until', { ascending: false, nullsFirst: false }).order('is_featured', { ascending: false })
+      .order('end_at', { ascending: true, nullsFirst: false }).limit(1000);
+    const now = Date.now();
+    for (const d of (data ?? []) as (BusinessDeal & { start_at: string | null; business_id: string })[]) {
+      if ((d.start_at && Date.parse(d.start_at) > now) || (d.end_at && Date.parse(d.end_at) <= now)) continue;
+      if (!out.has(d.business_id)) out.set(d.business_id, d);
+    }
+  } catch { /* no deals shown */ }
+  return out;
+});
 
 /** One deal by its id, as the app opens it — the database's own rules let a
  *  visitor read the active ones; one that has ended by its date still opens,

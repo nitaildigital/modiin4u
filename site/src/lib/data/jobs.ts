@@ -7,7 +7,7 @@ import type { Lang } from '@/lib/i18n';
  *  database lets a visitor read. */
 export type Job = {
   id: string; title: string; description: string | null; responsibilities: string | null; requirements: string | null;
-  job_type: string | null; experience: string | null; schedule: string | null; location: string | null;
+  job_type: string | null; scope: string | null; experience: string | null; schedule: string | null; location: string | null;
   salary_min: number | null; salary_max: number | null; salary_period: string | null; hours: string | null;
   image_url: string | null; images: string[] | null;
   for_youth: boolean | null; for_students: boolean | null; no_experience: boolean | null; shift_work: boolean | null;
@@ -19,7 +19,7 @@ export type Job = {
   neighborhoods: { name: string | null; name_en: string | null } | null;
 };
 
-const COLS = 'id,title,description,responsibilities,requirements,job_type,experience,schedule,location,salary_min,salary_max,salary_period,hours,'
+const COLS = 'id,title,description,responsibilities,requirements,job_type,scope,experience,schedule,location,salary_min,salary_max,salary_period,hours,'
   + 'image_url,images,for_youth,for_students,no_experience,shift_work,contact_name,contact_phone,contact_whatsapp,contact_email,'
   + 'apply_by_call,apply_by_whatsapp,apply_by_email,apply_by_form,published_at,expires_at,created_at,updated_at,'
   + 'businesses(id,slug,name,name_en,logo_url,address),categories(name,name_en),neighborhoods(name,name_en)';
@@ -39,6 +39,14 @@ export const jobById = cache(async (id: string): Promise<Job | null> => {
   const { data } = await db.from('jobs').select(COLS).eq('id', id).eq('status', 'active').or(open()).maybeSingle();
   return (data as unknown as Job) ?? null;
 });
+
+/** A business's open jobs, newest first, for its page; a failed read shows
+ *  none rather than no page. */
+export async function jobsOfBusiness(businessId: string): Promise<Job[]> {
+  const { data } = await db.from('jobs').select(COLS).eq('business_id', businessId).eq('status', 'active').or(open())
+    .order('published_at', { ascending: false, nullsFirst: false }).limit(10).then((r) => r, () => ({ data: null }));
+  return (data ?? []) as unknown as Job[];
+}
 
 // The labels of the app's Post a Job form (lib/features/jobs/models/job.dart).
 const TYPES: Record<string, [string, string]> = {

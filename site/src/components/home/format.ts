@@ -2,7 +2,10 @@ import type { Lang } from '@/lib/i18n';
 import { href } from '@/lib/seo';
 import { bizDescription, bizImage, bizName, bizNeighborhood, catName, kosherLabel, type Biz, type Kind } from '@/lib/data/home';
 import { isPromoted } from '@/lib/promotion';
+import { spansOf } from '@/lib/hours';
 import type { BizCardData } from './Cards';
+import type { BusinessDeal } from '@/lib/data/deals';
+import { dealTag } from '@/components/deals/labels';
 
 const HE_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -46,7 +49,7 @@ export function dayBadge(date: string | null, lang: Lang): { month: string; day:
 }
 
 /** A business as the desktop cards draw it. */
-export function cardOf(b: Biz, kind: Kind | undefined, lang: Lang): BizCardData {
+export function cardOf(b: Biz, kind: Kind | undefined, lang: Lang, deal?: BusinessDeal): BizCardData {
   const category = kind ? catName(kind.category, lang) : '';
   const description = bizDescription(b);
   return {
@@ -57,9 +60,11 @@ export function cardOf(b: Biz, kind: Kind | undefined, lang: Lang): BizCardData 
     address: b.address?.trim() || bizNeighborhood(b, lang),
     image: bizImage(b),
     logo: b.logo_url,
+    hours: spansOf(b),
     category,
     kosher: kosherLabel(b.kosher_level),
     shabbat: !!b.open_on_shabbat,
+    deal: deal ? dealTag(deal, lang) : null,
     promoted: isPromoted(b),
     rating: b.rating ?? 0,
     reviews: b.review_count ?? 0,

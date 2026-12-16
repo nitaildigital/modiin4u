@@ -9,6 +9,12 @@ export function SponsoredPill({ lang, size = 'md', className = '' }: { lang: 'he
   return <span className={`${PILL} bg-[#1C1C1E]/85 ${SIZE[size]} ${className}`}>{lang === 'he' ? 'ממומן' : 'Sponsored'}</span>;
 }
 
+/** The running deal's tag, in the deals' orange (the client's spec, 15 Dec).
+ *  It takes the Shabbat mark's place on the photograph. */
+export function DealPill({ label, size = 'md', className = '' }: { label: string; size?: keyof typeof SIZE; className?: string }) {
+  return <span dir="auto" className={`${PILL} bg-[#C2410C] font-semibold ${SIZE[size]} ${className}`}>{label}</span>;
+}
+
 export function ShabbatPill({ lang, size = 'md', className = '' }: { lang: 'he' | 'en'; size?: keyof typeof SIZE; className?: string }) {
   return <span className={`${PILL} bg-[#0033AC] ${SIZE[size]} ${className}`}>{lang === 'he' ? 'פתוח בשבת' : 'Open on Shabbat'}</span>;
 }

@@ -56,7 +56,7 @@ export function CookieConsent({ lang }: { lang: Lang }) {
 
   return (
     <div role="dialog" aria-modal="false" aria-labelledby="cookie-title" dir={lang === 'he' ? 'rtl' : 'ltr'}
-      className="fixed inset-x-3 bottom-[88px] z-50 mx-auto max-w-[560px] rounded-2xl border border-line bg-white p-5 text-ink shadow-[0_8px_30px_rgba(0,0,0,0.18)] desk:inset-x-auto desk:bottom-6 desk:end-6 desk:mx-0">
+      className="fixed inset-x-3 bottom-[calc(var(--tabbar)+10px)] z-50 mx-auto max-w-[560px] rounded-2xl border border-line bg-white p-5 text-ink shadow-[0_8px_30px_rgba(0,0,0,0.18)] desk:inset-x-auto desk:bottom-6 desk:end-6 desk:mx-0">
       <h2 id="cookie-title" className="text-lg font-semibold">{t('עוגיות באתר', 'Cookies on this site')}</h2>
       <p className="mt-2 text-sm leading-relaxed text-gray-text">
         {t('אנחנו משתמשים בעוגיות הכרחיות כדי שהאתר יעבוד. בהסכמתכם נשתמש גם בעוגיות לניתוח השימוש באתר ולשיווק. אפשר לשנות את הבחירה בכל עת ב„הגדרות עוגיות” בתחתית האתר. ',

@@ -129,9 +129,7 @@ export function ParksList({ parks, lang, title }: { parks: ParkItem[]; lang: Lan
                     <img src="/web/home/card_pin.svg" alt="" width={12} height={16} className="mx-0.5 shrink-0" /><span dir="auto" className={`${side} min-w-0 flex-1 truncate`}>{p.deskAddress}</span>
                   </span>
                 )}
-                {p.reviews === 0
-                  ? <span className="mt-3 block text-sm text-[#6D6D6D] desk:mt-4">{t('אין דירוג עדיין', 'Not rated yet')}</span>
-                  : (
+                {p.reviews > 0 && (
                     <span className="mt-3 flex items-center gap-2 text-sm desk:mt-4">
                       <Star1 size={16} color="#FFC107" variant="Bold" />
                       <span className="font-medium text-black">{p.rating.toFixed(1)}</span>

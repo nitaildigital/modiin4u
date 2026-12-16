@@ -26,7 +26,16 @@
 }
 
 html { -webkit-text-size-adjust: 100%; }
-body { background: #fff; color: var(--color-ink); }
+body { background: #fff; color: var(--color-ink); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+
+/* The phone's floating bars (MobileTabBar, ActionBar). --tabbar is the top of
+   the bottom menu, --bars the room kept at the foot of the page so that they
+   never cover its last line. */
+:root { --tabbar: calc(70px + max(14px, env(safe-area-inset-bottom))); --bars: calc(var(--tabbar) + 14px); }
+body:has(.m4u-actionbar) { --bars: calc(var(--tabbar) + 84px); }
+@media (min-width: 1100px) { :root, body:has(.m4u-actionbar) { --tabbar: 0px; --bars: 0px; } }
+/* Out of the way of an open menu, sheet or photograph. */
+body:has([aria-modal="true"]) .m4u-float { visibility: hidden; }
 
 /* The page's content column: 1600 at most, and a gap either side that never
    falls below about 4.5% of the window (webGutter in web_chrome.dart). */

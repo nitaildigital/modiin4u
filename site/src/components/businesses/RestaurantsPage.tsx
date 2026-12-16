@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Location, Map as MapIcon, SearchNormal1, Setting4, ShieldTick, Verify } from 'iconsax-react';
+import { ArrowLeft, ArrowRight, Location, Map as MapIcon, SearchNormal1, Setting4 } from 'iconsax-react';
 import { getLang, tr, type Lang } from '@/lib/i18n';
 import { breadcrumb, h1For, href, SITE_NAME } from '@/lib/seo';
 import { categoryPath } from '@/lib/routes';
@@ -14,13 +14,18 @@ import { JsonLd } from '@/components/JsonLd';
 import { BannerImage } from '@/components/ui/Banner';
 import { RestaurantCard, type FoodCard } from './RestaurantCard';
 import { RotatingRow } from './RotatingRow';
-import { Rating } from './BusinessCard';
+import { BusinessCard, Rating, type BizCard } from './BusinessCard';
+import { toCard } from './card-data';
+import { dealsByBusiness } from '@/lib/data/deals';
+import { dealTag } from '@/components/deals/labels';
 import { Photo } from './Photo';
 import { RestaurantFacts, RestaurantIntro, restaurantQuestions, type GuideData } from './RestaurantGuide';
 import { restaurantsPageText } from '@/lib/data/restaurants-page';
 import { storyLink } from '@/lib/data/shabbat-links';
 import { faqPage } from '@/lib/faq';
 import { isPromoted } from '@/lib/promotion';
+import { spansOf } from '@/lib/hours';
+import { LiveStatus } from '@/components/business/OpenStatus';
 import { ShabbatPill, SponsoredPill } from './BizPills';
 
 const catHref = (slug: string) => href(categoryPath(slug));
@@ -38,7 +43,8 @@ const catHref = (slug: string) => href(categoryPath(slug));
 export async function RestaurantsPage({ path }: { path: string }) {
   const lang = await getLang();
   const t = tr(lang);
-  const [places, phonePlaces, cats, counts, primary, all, top, links, text, openGuide] = await Promise.all([
+  const [deals, places, phonePlaces, cats, counts, primary, all, top, links, text, openGuide] = await Promise.all([
+    dealsByBusiness(),
     foodPlaces(true), foodPlaces(false), businessCategories(), categoryCounts(), primaryCategories(), activeBusinesses(),
     banners('RESTAURANTS_TOP'), categoryLinks(), restaurantsPageText(), storyLink('open-on-shabbat-food-modiin'),
   ]);
@@ -100,7 +106,9 @@ export async function RestaurantsPage({ path }: { path: string }) {
       address: b.address ?? '', photo: sizedPhoto(bizPhoto(b), 800),
       rating: Number(b.rating ?? 0), reviews: b.review_count ?? 0, kind: p.kind,
       pill: compact ? null : cuisine, kosher: !!kosherLabel(b.kosher_level), delivery: !!b.has_delivery, shabbat: !!b.open_on_shabbat, promoted: isPromoted(b),
+      deal: deals.has(b.id) ? dealTag(deals.get(b.id)!, lang) : null,
       phone: (b.phone ?? '').trim() || null, whatsapp: b.whatsapp,
+      logo: bizPhoto(b) ? b.logo_url : null, hours: spansOf(b),
     };
   };
   const popular = ratedFirst(places.filter((p) => p.kind === 'restaurant'));
@@ -125,6 +133,9 @@ export async function RestaurantsPage({ path }: { path: string }) {
 
   // ── phone ──
   const kinds = primary;
+  // 600 wide for a card a phone draws ~360 wide: 800 was most of the page's
+  // 1.4 MB of photos on PageSpeed's phone (15 Oct).
+  const phoneCard = (b: BizRow): BizCard => ({ ...toCard(b, lang, kinds.get(b.id), deals.get(b.id)), photo: sizedPhoto(bizPhoto(b) || b.logo_url, 600) });
   const phoneKind = (b: BizRow) => (kinds.get(b.id) ? catName(kinds.get(b.id)!.category, lang) : bizDescription(b));
   const cuisines = restaurants ? cats.filter((c) => c.parent_id === restaurants.id) : [];
   const phoneUsed = new Set<string>();
@@ -284,9 +295,9 @@ export async function RestaurantsPage({ path }: { path: string }) {
           </section>
         )}
         <PhoneSection title={t('מסעדות במודיעין', 'Restaurants in Modiin')} more={t('לכל המסעדות', 'All restaurants')} to={catHref('restaurants')}
-          rows={phoneRestaurants.slice(0, 3)} kindOf={phoneKind} lang={lang} lead />
+          cards={phoneRestaurants.slice(0, 3).map(phoneCard)} lang={lang} lead />
         <PhoneSection title={t('בתי קפה ומאפיות', 'Cafés & Bakeries')} more={t('לכל בתי הקפה', 'All cafés')} to={catHref('cafe-bakery')}
-          rows={phoneCafes.slice(0, 3)} kindOf={phoneKind} lang={lang} />
+          cards={phoneCafes.slice(0, 3).map(phoneCard)} lang={lang} />
         {topRated.length > 0 && (
           <section className="mt-10">
             <h2 className="px-4 text-base font-semibold text-[#1F1F1F]">{t('המומלצים ביותר', 'Most Recommended')}</h2>
@@ -303,7 +314,7 @@ export async function RestaurantsPage({ path }: { path: string }) {
                   </h3>
                   <p className="mt-1 truncate text-sm text-gray-text">{phoneKind(b)}</p>
                   <PhoneAddress b={b} lang={lang} />
-                  <div className="mt-3"><Rating rating={Number(b.rating ?? 0)} reviews={b.review_count ?? 0} lang={lang} /></div>
+                  <div className="mt-3 flex min-h-[17px] items-center gap-3"><LiveStatus hours={spansOf(b)} lang={lang} className="text-sm leading-[17px]" /><Rating rating={Number(b.rating ?? 0)} reviews={b.review_count ?? 0} lang={lang} /></div>
                 </li>
               ))}
             </ul>
@@ -312,7 +323,7 @@ export async function RestaurantsPage({ path }: { path: string }) {
         {/* "View on Map", floating over the list above the bottom menu, as on
             the events page — sticky, so it stops at the end of the list
             instead of riding over the footer (21 Oct). */}
-        <div className="pointer-events-none sticky bottom-[92px] z-30 mt-4 mb-6 flex justify-center">
+        <div className="pointer-events-none sticky bottom-[calc(var(--tabbar)+12px)] z-30 mt-4 mb-6 flex justify-center">
           <Link href="/restaurants-map/" className="pointer-events-auto flex h-10 items-center gap-1.5 rounded-[50px] bg-white px-4 text-sm font-medium text-navy shadow-[0_4px_4px_rgba(0,0,0,0.15)]">
             <MapIcon size={16} color="currentColor" />{t('הצג במפה', 'View on Map')}
           </Link>
@@ -363,47 +374,20 @@ function PhoneAddress({ b, lang }: { b: BizRow; lang: Lang }) {
   );
 }
 
-/** A phone section (restaurants_screen _buildVerticalSection): three cards,
- *  the last fading out under "View all". [lead]: the section that opens the
- *  page, whose first photo is the largest thing on the screen — lazy, it
- *  was PageSpeed's slowest paint on a phone (LCP 13 s, 15 Oct). */
-function PhoneSection({ title, more, to, rows, kindOf, lang, lead = false }: {
-  title: string; more: string; to: string; rows: BizRow[]; kindOf: (b: BizRow) => string; lang: Lang; lead?: boolean;
+/** A phone section: three of the site's business cards and the way to the
+ *  rest (the client, 15 Dec: one card everywhere). [lead]: the section that
+ *  opens the page, whose first photo is the largest thing on the screen —
+ *  lazy, it was PageSpeed's slowest paint on a phone (LCP 13 s, 15 Oct). */
+function PhoneSection({ title, more, to, cards, lang, lead = false }: {
+  title: string; more: string; to: string; cards: BizCard[]; lang: Lang; lead?: boolean;
 }) {
-  if (!rows.length) return null;
+  if (!cards.length) return null;
   return (
     <section className="mt-6 px-4 [&+section]:mt-10">
       <h2 className="text-base font-semibold text-[#1F1F1F]">{title}</h2>
-      <div className="relative mt-3 flex flex-col gap-4">
-        {rows.map((b, i) => (
-          <article key={b.id} className="relative">
-            <div className="relative">
-              {/* 600 wide for a card a phone draws ~360 wide: 800 was most of
-                  the page's 1.4 MB of photos on PageSpeed's phone (15 Oct). */}
-              <Photo src={sizedPhoto(bizPhoto(b), 600)} alt={bizName(b, lang)} className="h-[200px] w-full rounded-xl" priority={lead && i === 0} />
-              {isPromoted(b) && <SponsoredPill lang={lang} className="absolute start-3 top-3" />}
-              <span className="absolute bottom-3 start-3 flex gap-1.5">
-                {kosherLabel(b.kosher_level) && (
-                  <span className="flex h-[27px] items-center gap-1.5 rounded-full bg-[#0033AC] px-2 text-xs font-medium text-white">
-                    <ShieldTick size={14} color="#fff" />{lang === 'he' ? 'כשר' : 'Kosher'}
-                  </span>
-                )}
-                {b.open_on_shabbat && <ShabbatPill lang={lang} />}
-              </span>
-              <span className="absolute -bottom-5 end-3 grid size-10 place-items-center rounded-full border-2 border-white bg-[#31AC4E]">
-                <Verify size={20} color="#fff" variant="Bold" />
-              </span>
-            </div>
-            <h3 dir="auto" className="mt-4 font-nunito text-xl font-semibold text-navy">
-              <Link prefetch={false} href={href(`/business/${b.slug}/`)} className="after:absolute after:inset-0">{bizName(b, lang)}</Link>
-            </h3>
-            <p className="mt-2 text-sm text-gray-text">{kindOf(b)}</p>
-            <PhoneAddress b={b} lang={lang} />
-            <div className="mt-3"><Rating rating={Number(b.rating ?? 0)} reviews={b.review_count ?? 0} lang={lang} /></div>
-          </article>
-        ))}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[222px] bg-[linear-gradient(to_bottom,#FFFFFF00,#fff)]" />
-        <Link href={to} className="absolute inset-x-0 bottom-0 flex h-10 items-center justify-center rounded-full border border-midblue bg-white px-6 text-sm font-medium text-midblue">{more}</Link>
+      <div className="mt-3 flex flex-col gap-4">
+        {cards.map((c, i) => <BusinessCard key={c.id} b={c} lang={lang} priority={lead && i === 0} />)}
+        <Link href={to} className="flex h-11 items-center justify-center rounded-full border border-midblue bg-white px-6 text-sm font-medium text-midblue">{more}</Link>
       </div>
     </section>
   );

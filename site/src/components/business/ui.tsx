@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, Call, Copy, Gallery, Link2 } from 'iconsax-react';
+import { ArrowLeft, Call, Copy, Link2 } from 'iconsax-react';
 import { track, type BusinessStat } from './stats';
 import { FacebookMark, MailMark, WhatsAppMark, XMark } from './icons';
 import { sized } from './format';
@@ -14,20 +14,19 @@ type UI = {
   /** Each photo's alt text, in the same order. */
   alts: string[];
   openPhotos: (index: number) => void;
-  tab: number;
-  setTab: (tab: number) => void;
   toast: (text: string) => void;
 };
 
 const Ctx = createContext<UI | null>(null);
 const useUI = () => useContext(Ctx)!;
+/** A short message at the foot of the page. */
+export const useToast = () => useUI().toast;
 
-/** What the page's interactive parts share: the photo viewer, the phone
- *  layout's tab, a short message at the bottom. Records the view once
+/** What the page's interactive parts share: the photo viewer and
+ *  a short message at the bottom. Records the view once
  *  (BusinessStats.record(view) in initState). */
 export function BusinessUI({ businessId, photos, alts, children }: { businessId: string; photos: string[]; alts: string[]; children: React.ReactNode }) {
   const [viewer, setViewer] = useState<number | null>(null);
-  const [tab, setTab] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -40,12 +39,12 @@ export function BusinessUI({ businessId, photos, alts, children }: { businessId:
   }, []);
 
   return (
-    <Ctx.Provider value={{ businessId, photos, alts, openPhotos: setViewer, tab, setTab, toast }}>
+    <Ctx.Provider value={{ businessId, photos, alts, openPhotos: setViewer, toast }}>
       {children}
       {viewer != null && photos.length > 0 && <PhotoViewer photos={photos} alts={alts} start={viewer} onClose={() => setViewer(null)} />}
       {message && (
-        <div role="status" className="fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 desk:bottom-8">
-          <p className="max-w-[90vw] break-all rounded-xl bg-[#323232] px-5 py-3.5 text-sm text-white shadow-lg">{message}</p>
+        <div role="status" className="fixed inset-x-0 bottom-[calc(var(--bars)+8px)] z-[60] flex justify-center px-4 desk:bottom-8">
+          <p className="max-w-[90vw] break-words rounded-xl bg-[#323232] px-5 py-3.5 text-sm text-white shadow-lg">{message}</p>
         </div>
       )}
     </Ctx.Provider>
@@ -58,7 +57,7 @@ export function TrackedLink({ stat, href, className, children, label, newTab = t
 }) {
   const { businessId } = useUI();
   return (
-    <a href={href} className={className} aria-label={label} onClick={() => track(businessId, stat)}
+    <a href={href} className={className} aria-label={label} onClick={() => { track(businessId, stat); }}
       {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}>
       {children}
     </a>
@@ -71,24 +70,15 @@ export function BackButton({ fallback, label }: { fallback: string; label: strin
   return (
     <button type="button" aria-label={label}
       onClick={() => { if (window.history.length > 1 && document.referrer.startsWith(location.origin)) history.back(); else location.href = fallback; }}
-      className="flex size-10 items-center justify-center rounded-full bg-white text-[#3D3D3D]">
+      className="flex size-11 items-center justify-center rounded-full bg-white text-[#3D3D3D]">
       <ArrowLeft size={20} color="currentColor" className="rtl:-scale-x-100" />
     </button>
   );
 }
 
-/** "Show all photos" on the cover: the viewer on a desktop, the Photos tab
- *  on a phone (as each layout does). */
-export function ShowAllPhotos({ label, phone = false }: { label: string; phone?: boolean }) {
-  const { openPhotos, setTab } = useUI();
-  if (phone) {
-    return (
-      <button type="button" onClick={() => setTab(2)}
-        className="flex items-center gap-2 rounded-full bg-black/50 px-2 py-1.5 text-xs font-medium text-white">
-        <Gallery size={14} color="currentColor" />{label}
-      </button>
-    );
-  }
+/** "Show all photos" on the desktop's cover: opens the viewer. */
+export function ShowAllPhotos({ label }: { label: string }) {
+  const { openPhotos } = useUI();
   return (
     <button type="button" onClick={() => openPhotos(0)}
       className="flex items-center gap-2 rounded-full bg-white/90 px-4 py-1.5 text-sm font-medium leading-6 text-navy">
@@ -188,28 +178,6 @@ function PhotoViewer({ photos, alts, start, onClose }: { photos: string[]; alts:
   );
 }
 
-/** The phone layout's tabs: the panels are drawn on the server, all in the
- *  page; this only shows the chosen one. */
-export function PhoneTabs({ tabs }: { tabs: { label: string; index: number; content: React.ReactNode }[] }) {
-  const { tab, setTab } = useUI();
-  return (
-    <>
-      <div role="tablist" className="flex h-12 border-b border-line">
-        {tabs.map((t) => {
-          const on = t.index === tab;
-          return (
-            <button key={t.index} type="button" role="tab" aria-selected={on} onClick={() => setTab(t.index)}
-              className={`flex-1 whitespace-pre-line border-b-2 px-1 text-center text-[12.5px] leading-[1.2] ${on ? 'border-midblue font-semibold text-midblue' : 'border-transparent text-[#454545]'}`}>
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
-      {tabs.map((t) => <div key={t.index} role="tabpanel" hidden={t.index !== tab}>{t.content}</div>)}
-    </>
-  );
-}
-
 /** Text clamped to four lines, with "See more" only when something is
  *  hidden behind it. */
 export function ExpandableText({ text, more, less, className = '' }: { text: string; more: string; less: string; className?: string }) {
@@ -229,7 +197,7 @@ export function ExpandableText({ text, more, less, className = '' }: { text: str
     <div>
       <p ref={ref} className={`whitespace-pre-line ${open ? '' : 'line-clamp-4'} ${className}`}>{text}</p>
       {(clipped || open) && (
-        <button type="button" onClick={() => setOpen(!open)} className="pt-1.5 text-sm font-medium text-midblue">
+        <button type="button" onClick={() => setOpen(!open)} className="min-h-11 text-sm font-medium text-midblue">
           {open ? less : more}
         </button>
       )}
