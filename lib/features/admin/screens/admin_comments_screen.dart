@@ -86,7 +86,7 @@ class _AdminCommentsScreenState extends ConsumerState<AdminCommentsScreen> {
     final isWide = MediaQuery.of(context).size.width > 900;
     final articleIds = {
       for (final c in list ?? const <Map<String, dynamic>>[])
-        if (c['entity_type'] == 'article' && c['entity_id'] is String) c['entity_id'] as String,
+        if ((c['entity_type'] == 'article' || c['entity_type'] == 'article_web') && c['entity_id'] is String) c['entity_id'] as String,
     }.toList()
       ..sort();
     final articleTitles = articleIds.isEmpty
@@ -247,10 +247,13 @@ class _AdminCommentsScreenState extends ConsumerState<AdminCommentsScreen> {
                   final id = c['id'] as String;
                   final status = c['status'] as String? ?? 'pending';
                   final reports = (c['report_count'] as num?)?.toInt() ?? 0;
-                  final author = c['profiles'] is Map
-                      ? ((c['profiles'] as Map)['full_name'] as String? ?? '')
-                            .trim()
-                      : '';
+                  // A comment from the website has no account behind it:
+                  // only the name its writer typed.
+                  final fromSite = c['entity_type'] == 'article_web';
+                  final author = (c['profiles'] is Map
+                          ? (c['profiles'] as Map)['full_name'] as String? ?? ''
+                          : c['author_name'] as String? ?? '')
+                      .trim();
 
                   return AdminTableRow(
                     color: reports > 0
@@ -292,6 +295,10 @@ class _AdminCommentsScreenState extends ConsumerState<AdminCommentsScreen> {
                                       color: AppColors.navy,
                                     ),
                                   ),
+                                  if (fromSite) ...[
+                                    const SizedBox(width: 8),
+                                    AdminPill(tr('מהאתר', 'Website'), AdminKit.of(context).accent),
+                                  ],
                                   const SizedBox(width: 8),
                                   // Takes the room the status leaves, as an
                                   // article's title can be long.
@@ -336,8 +343,10 @@ class _AdminCommentsScreenState extends ConsumerState<AdminCommentsScreen> {
                                   color: AppColors.navy,
                                   height: 1.4,
                                 ),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
+                                // Whole while it waits: what is approved
+                                // has to be read first.
+                                maxLines: status == 'pending' ? null : 3,
+                                overflow: status == 'pending' ? null : TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 6),
                               Row(
@@ -404,7 +413,7 @@ class _AdminCommentsScreenState extends ConsumerState<AdminCommentsScreen> {
   /// and says when it answers another comment there.
   String _entityLabel(Map<String, dynamic> c, Map<String, String> articleTitles) {
     final t = c['entity_type'] as String? ?? '';
-    if (t == 'article') {
+    if (t == 'article' || t == 'article_web') {
       final title = articleTitles[c['entity_id']] ?? '';
       final kind = c['parent_id'] != null
           ? tr('תגובה בכתבה', 'Reply on an article')
@@ -476,7 +485,7 @@ class _NothingWritesThisNote extends StatelessWidget {
               // articles (00071) wait only when Settings ask for approval.
               tr('תושבים כותבים מהאפליקציה תגובות לביקורות ותגובות לכתבות. '
               'תגובה עולה מיד, אלא אם בהגדרות נקבע שתגובות ממתינות לאישור — '
-              'אז היא מופיעה כאן כממתינה.', 'Residents reply to reviews and comment on articles from the app. A comment goes up at once unless Settings ask for approval — then it waits here as pending.'),
+              'אז היא מופיעה כאן כממתינה. תגובה שנכתבה באתר, בלי חשבון, תמיד ממתינה כאן לאישור.', 'Residents reply to reviews and comment on articles from the app. A comment goes up at once unless Settings ask for approval — then it waits here as pending. One written on the website, without an account, always waits here for approval.'),
               style: TextStyle(
                 fontFamily: AppFonts.rubik,
                 fontSize: 12,

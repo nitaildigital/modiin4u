@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -8,6 +10,7 @@ import '../../jobs/models/job.dart';
 import '../admin_language.dart';
 import '../ui/admin_kit.dart';
 import '../providers/admin_table_notifier.dart' show expectWritten;
+import '../providers/site_refresh.dart';
 
 /// Every job opening businesses have posted (00052, 00069). Owners post and
 /// edit their own, live at once; the panel keeps the last word, as the
@@ -142,6 +145,8 @@ class _JobRowState extends ConsumerState<_JobRow> {
     setState(() => _busy = true);
     try {
       await action();
+      // The job stands on its business's page too.
+      unawaited(refreshSite(businesses: [widget.job.businessId]));
       ref.invalidate(_jobsProvider);
     } catch (e) {
       if (mounted) {

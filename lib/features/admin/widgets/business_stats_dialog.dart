@@ -1,9 +1,11 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_fonts.dart';
+import '../../../core/time/israel_time.dart';
 import '../admin_language.dart';
 
 /// One business page's statistics, for the client (2 Oct): views by day,
@@ -25,6 +27,8 @@ Future<void> showBusinessStats(BuildContext context, String businessId, String n
 enum _Bucket { day, week, month }
 
 /// What the events are called, in the panel's language, in the order shown.
+/// An impression is the business's card seen in a list (00097), a count with
+/// no visitors behind it; the rest from 'order' on are 00097's too.
 Map<String, String> get _kinds => {
   'view': tr('צפיות', 'Views'),
   'call': tr('חיוג', 'Calls'),
@@ -33,7 +37,30 @@ Map<String, String> get _kinds => {
   'directions': tr('ניווט', 'Directions'),
   'share': tr('שיתוף', 'Shares'),
   'instagram': 'Instagram',
+  'impression': tr('הופעות ברשימות', 'Shown in lists'),
+  'order': tr('הזמנות', 'Orders'),
+  'menu': tr('תפריט', 'Menu'),
+  'reserve': tr('הזמנת מקום', 'Reservations'),
+  'deal': tr('מבצעים', 'Deals'),
+  'facebook': 'Facebook',
+  'email': tr('מייל', 'Email'),
 };
+
+String _date(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// Before the migration runs the functions do not exist; say so rather than
+/// show a database error.
+String _errorText(Object? e) {
+  final s = '$e';
+  if (s.contains('business_stats') || s.contains('PGRST202') || s.contains('404')) {
+    return tr(
+      'הסטטיסטיקות יופעלו עם עדכון מסד הנתונים (00048).',
+      'Statistics are switched on with the database update (00048).',
+    );
+  }
+  return tr('לא ניתן לטעון את הסטטיסטיקות.', 'The statistics could not be loaded.');
+}
 
 class _BusinessStatsDialog extends StatefulWidget {
   final String businessId;
@@ -59,9 +86,6 @@ class _BusinessStatsDialogState extends State<_BusinessStatsDialog> {
       _Bucket.month => (DateTime(today.year - 1, today.month + 1), today),
     };
   }
-
-  static String _date(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   Future<_Stats> _load() async {
     final (from, to) = _range;
@@ -160,13 +184,29 @@ class _BusinessStatsDialogState extends State<_BusinessStatsDialog> {
                 ],
               ),
               const SizedBox(height: 4),
-              Text(
-                switch (_bucket) {
-                  _Bucket.day => tr('30 הימים האחרונים', 'The last 30 days'),
-                  _Bucket.week => tr('12 השבועות האחרונים (מיום ראשון)', 'The last 12 weeks (from Sunday)'),
-                  _Bucket.month => tr('12 החודשים האחרונים', 'The last 12 months'),
-                },
-                style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 12, color: AppColors.adminTextLight),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      switch (_bucket) {
+                        _Bucket.day => tr('30 הימים האחרונים', 'The last 30 days'),
+                        _Bucket.week => tr('12 השבועות האחרונים (מיום ראשון)', 'The last 12 weeks (from Sunday)'),
+                        _Bucket.month => tr('12 החודשים האחרונים', 'The last 12 months'),
+                      },
+                      style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 12, color: AppColors.adminTextLight),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => Directionality(
+                        textDirection: adminDir,
+                        child: _MonthlyReportDialog(businessId: widget.businessId, name: widget.name),
+                      ),
+                    ),
+                    child: Text(tr('דוח חודשי', 'Monthly report'), style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 13)),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               Expanded(
@@ -201,19 +241,6 @@ class _BusinessStatsDialogState extends State<_BusinessStatsDialog> {
         ),
       ),
     );
-  }
-
-  /// Before 00048 runs the functions do not exist; say so rather than show
-  /// a database error.
-  String _errorText(Object? e) {
-    final s = '$e';
-    if (s.contains('business_stats') || s.contains('PGRST202') || s.contains('404')) {
-      return tr(
-        'הסטטיסטיקות יופעלו עם עדכון מסד הנתונים (00048).',
-        'Statistics are switched on with the database update (00048).',
-      );
-    }
-    return tr('לא ניתן לטעון את הסטטיסטיקות.', 'The statistics could not be loaded.');
   }
 
   Widget _totals(_Stats s) {
@@ -321,6 +348,156 @@ class _BusinessStatsDialogState extends State<_BusinessStatsDialog> {
               for (final k in kinds) DataCell(Text('${s.at(p, k)}', style: cell)),
             ]),
         ],
+      ),
+    );
+  }
+}
+
+/// One calendar month in plain sentences, for the client to send to the
+/// business: only what happened, and clicks called clicks — a press on
+/// "call" is not known to have become a call.
+class _MonthlyReportDialog extends StatefulWidget {
+  final String businessId;
+  final String name;
+  const _MonthlyReportDialog({required this.businessId, required this.name});
+
+  @override
+  State<_MonthlyReportDialog> createState() => _MonthlyReportDialogState();
+}
+
+class _MonthlyReportDialogState extends State<_MonthlyReportDialog> {
+  /// This month and the twelve before it, on Israel's calendar.
+  late final List<DateTime> _months = [
+    for (var i = 0; i <= 12; i++) DateTime(israelNow().year, israelNow().month - i),
+  ];
+  late DateTime _month = _months.first;
+  late Future<String?> _report = _load(_month);
+
+  static const _he = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+  static const _en = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  static String _name(DateTime m) => '${tr(_he[m.month - 1], _en[m.month - 1])} ${m.year}';
+
+  /// The month's report, or null when nothing was recorded in it.
+  Future<String?> _load(DateTime month) async {
+    final rows = await SupabaseConfig.client.rpc('business_stats_totals', params: {
+      'p_business': widget.businessId,
+      'p_from': _date(month),
+      'p_to': _date(DateTime(month.year, month.month + 1, 0)),
+    });
+    final stats = _Stats.from(const [], List<Map<String, dynamic>>.from(rows as List));
+    return stats.isEmpty ? null : _write(month, stats);
+  }
+
+  String _write(DateTime month, _Stats s) {
+    // "1 times" reads as a machine's; Hebrew has its own word for once.
+    String times(int n) => n == 1 ? tr('פעם אחת', 'once') : tr('$n פעמים', '$n times');
+    String clicks(int n) => n == 1 ? tr('לחיצה אחת', '1 click') : tr('$n לחיצות', '$n clicks');
+
+    String line(String kind, int n) => switch (kind) {
+      'view' => tr('עמוד העסק נצפה ${times(n)}', 'The business page was viewed ${times(n)}') +
+          (s.visitors('view') > 1 ? tr(', על ידי ${s.visitors('view')} מבקרים שונים.', ', by ${s.visitors('view')} different visitors.') : '.'),
+      'impression' => tr('העסק הופיע ברשימות ${times(n)}.', 'The business was shown in lists ${times(n)}.'),
+      'call' => tr('${clicks(n)} על כפתור החיוג.', '${clicks(n)} on the call button.'),
+      'whatsapp' => tr('${clicks(n)} על WhatsApp.', '${clicks(n)} on WhatsApp.'),
+      'directions' => tr('${clicks(n)} על ניווט לעסק.', '${clicks(n)} on directions.'),
+      'website' => tr('${clicks(n)} על הקישור לאתר העסק.', '${clicks(n)} on the link to the business website.'),
+      'order' => tr('${clicks(n)} על כפתור ההזמנה.', '${clicks(n)} on the order button.'),
+      'menu' => tr('${clicks(n)} על התפריט.', '${clicks(n)} on the menu.'),
+      'reserve' => tr('${clicks(n)} על הזמנת מקום.', '${clicks(n)} on reserving a table.'),
+      'deal' => tr('${clicks(n)} על מבצעים.', '${clicks(n)} on deals.'),
+      'share' => tr('${clicks(n)} על שיתוף.', '${clicks(n)} on share.'),
+      'email' => tr('${clicks(n)} על המייל.', '${clicks(n)} on email.'),
+      _ => tr('${clicks(n)} על ${_kinds[kind]}.', '${clicks(n)} on ${_kinds[kind]}.'),
+    };
+
+    final now = israelNow();
+    final running = month.year == now.year && month.month == now.month;
+    return [
+      '${widget.name} — ${_name(month)}'
+          '${running ? tr(' (עד ${now.day}.${now.month})', ' (up to ${now.day}.${now.month})') : ''}',
+      '',
+      for (final kind in const [
+        'impression', 'view', 'call', 'whatsapp', 'directions', 'website', 'order', 'menu',
+        'reserve', 'deal', 'share', 'instagram', 'facebook', 'email',
+      ])
+        if (s.total(kind) > 0) line(kind, s.total(kind)),
+    ].join('\n');
+  }
+
+  Future<void> _copy(String text) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: text));
+    messenger.showSnackBar(SnackBar(content: Text(tr('הטקסט הועתק', 'The text was copied'))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: Colors.white,
+      title: Text(
+        tr('דוח חודשי', 'Monthly report'),
+        style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.adminTextDark),
+      ),
+      content: SizedBox(
+        width: 460,
+        child: FutureBuilder<String?>(
+          future: _report,
+          builder: (context, snap) {
+            final done = snap.connectionState == ConnectionState.done;
+            final text = done ? snap.data : null;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownButton<DateTime>(
+                  value: _month,
+                  isExpanded: true,
+                  items: [
+                    for (final m in _months)
+                      DropdownMenuItem(value: m, child: Text(_name(m), style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 14))),
+                  ],
+                  onChanged: (m) {
+                    if (m == null) return;
+                    final report = _load(m);
+                    setState(() {
+                      _month = m;
+                      _report = report;
+                    });
+                  },
+                ),
+                const SizedBox(height: 16),
+                if (!done)
+                  const Center(child: CircularProgressIndicator())
+                else if (snap.hasError)
+                  _Message(_errorText(snap.error))
+                else if (text == null)
+                  _Message(tr('לא נרשמה פעילות בחודש הזה.', 'Nothing was recorded in this month.'))
+                else
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: SelectableText(
+                        text,
+                        style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 14, height: 1.7, color: AppColors.adminTextDark),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('סגירה', 'Close'))),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: text == null ? null : () => _copy(text),
+                      child: Text(tr('העתקת הטקסט', 'Copy text')),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

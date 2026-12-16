@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase/supabase_config.dart';
 import 'admin_table_notifier.dart';
+import 'site_refresh.dart';
 
 /// Business reviews, for moderation.
 ///
@@ -38,6 +41,13 @@ class AdminReviewListNotifier extends AdminTableNotifier {
   /// fine but, say, about a business that has since changed hands.
   Future<void> hide(String id) => updateStatus(id, 'hidden');
 
+  @override
+  Future<void> updateStatus(String id, String status) async {
+    final business = loadedRow(id)?['business_id'];
+    await super.updateStatus(id, status);
+    if (business is String) unawaited(refreshSite(businesses: [business]));
+  }
+
   /// Writes, replaces or — given nothing — removes the reply on a review.
   ///
   /// `responded_by` and `responded_at` are set with it so the reply is
@@ -45,6 +55,7 @@ class AdminReviewListNotifier extends AdminTableNotifier {
   /// zoneless time would be stored three hours out.
   Future<void> reply(String id, String? text) async {
     final body = text?.trim() ?? '';
+    final business = loadedRow(id)?['business_id'];
     await expectWritten(SupabaseConfig.client
         .from('reviews')
         .update(
@@ -62,6 +73,7 @@ class AdminReviewListNotifier extends AdminTableNotifier {
         )
         .eq('id', id)
         .select('id'));
+    if (business is String) unawaited(refreshSite(businesses: [business]));
     await load();
   }
 }

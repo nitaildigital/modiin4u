@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase/supabase_config.dart';
 import 'admin_table_notifier.dart';
+import 'site_refresh.dart';
 
 /// What residents have reported, on the live table.
 ///
@@ -53,6 +56,7 @@ class AdminReportsNotifier extends AdminTableNotifier {
       _ => throw ArgumentError('only a review or a reply can be hidden here'),
     };
     await updateRow(table, entityId, {'status': 'hidden'});
+    unawaited(refreshSiteFor(table, entityId));
     await _close(id, 'resolved', 'הוסתר · Hidden');
     // Every other open report on the same item is answered by this too, and
     // each reporter is told (00066).

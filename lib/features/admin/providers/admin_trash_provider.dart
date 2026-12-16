@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../../core/supabase/supabase_config.dart';
 import 'admin_table_notifier.dart';
+import 'site_refresh.dart';
 import '../admin_language.dart';
 
 /// What the panel has taken away, gathered from the tables themselves.
@@ -311,6 +314,7 @@ class AdminTrashNotifier extends StateNotifier<AsyncValue<List<TrashItem>>> {
         ? <String, dynamic>{'status': target}
         : <String, dynamic>{'is_active': true};
     await updateRow(item.source.table, item.id, fields);
+    unawaited(refreshSiteFor(item.source.table, item.id));
     await recordAdminAction(
       action: 'restore',
       table: item.source.table,

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show CountOption;
 
 import '../../../core/supabase/supabase_config.dart';
 import 'admin_table_notifier.dart'
     show auditActionFor, expectWritten, recordAdminAction, updateRow;
+import 'site_refresh.dart';
 
 /// The news desk, on the live table.
 ///
@@ -256,9 +259,49 @@ class AdminArticleListNotifier
     };
   }
 
+  /// The businesses the story shows a card of (`article_businesses`), by id
+  /// with their names, read fresh for the editor as the categories are.
+  Future<Map<String, String>> businessesOf(String articleId) async {
+    final rows = await SupabaseConfig.client
+        .from('article_businesses')
+        .select('business_id, businesses(name)')
+        .eq('article_id', articleId);
+    return {
+      for (final r in List<Map<String, dynamic>>.from(rows))
+        r['business_id'] as String: ((r['businesses'] as Map?)?['name'] as String? ?? '').trim(),
+    };
+  }
+
+  /// Adds and removes the story's business cards, leaving the rest alone.
+  Future<void> changeBusinesses(
+    String articleId, {
+    Set<String> add = const {},
+    Set<String> remove = const {},
+  }) async {
+    final client = SupabaseConfig.client;
+    if (remove.isNotEmpty) {
+      await expectWritten(client
+          .from('article_businesses')
+          .delete()
+          .eq('article_id', articleId)
+          .inFilter('business_id', remove.toList())
+          .select('business_id'));
+    }
+    if (add.isNotEmpty) {
+      await client.from('article_businesses').upsert(
+        [
+          for (final b in add) {'article_id': articleId, 'business_id': b},
+        ],
+        onConflict: 'article_id,business_id',
+        ignoreDuplicates: true,
+      );
+    }
+  }
+
   Future<void> createArticle(
     Map<String, dynamic> article, {
     Set<String> categoryIds = const {},
+    Set<String> businessIds = const {},
   }) async {
     final row = _toRow(article);
 
@@ -275,6 +318,7 @@ class AdminArticleListNotifier
         .single();
 
     await changeCategories(inserted['id'] as String, add: categoryIds);
+    await changeBusinesses(inserted['id'] as String, add: businessIds);
     // Articles saved straight to the table and left no trace in the audit
     // log, which every other section writes; now they do, as businesses do.
     await recordAdminAction(
@@ -284,6 +328,7 @@ class AdminArticleListNotifier
       fields: row,
       label: row['title'] as String?,
     );
+    unawaited(refreshSite(articles: [inserted['id'] as String]));
     await load();
   }
 
@@ -308,6 +353,8 @@ class AdminArticleListNotifier
     Map<String, dynamic> fields, {
     Set<String> addCategories = const {},
     Set<String> removeCategories = const {},
+    Set<String> addBusinesses = const {},
+    Set<String> removeBusinesses = const {},
   }) async {
     final row = _toRow(fields);
     final before = _rowById(id);
@@ -318,9 +365,12 @@ class AdminArticleListNotifier
       await _stampFirstPublication(id);
     }
     await changeCategories(id, add: addCategories, remove: removeCategories);
+    await changeBusinesses(id, add: addBusinesses, remove: removeBusinesses);
+    final businesses = addBusinesses.isNotEmpty || removeBusinesses.isNotEmpty;
     if (row.isNotEmpty ||
         addCategories.isNotEmpty ||
-        removeCategories.isNotEmpty) {
+        removeCategories.isNotEmpty ||
+        businesses) {
       await recordAdminAction(
         action: auditActionFor(row),
         table: 'articles',
@@ -329,10 +379,12 @@ class AdminArticleListNotifier
           ...row,
           if (addCategories.isNotEmpty || removeCategories.isNotEmpty)
             'categories': true,
+          if (businesses) 'businesses': true,
         },
         before: before,
         label: (row['title'] ?? before?['title']) as String?,
       );
+      unawaited(refreshSite(articles: [id]));
     }
     await load();
   }
@@ -360,6 +412,7 @@ class AdminArticleListNotifier
       before: before,
       label: before?['title'] as String?,
     );
+    unawaited(refreshSite(articles: [id]));
     await load();
   }
 

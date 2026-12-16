@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'admin_table_notifier.dart';
+import 'site_refresh.dart';
 
 /// Offers, on the live table.
 ///
@@ -37,8 +40,30 @@ class AdminOfferListNotifier extends AdminTableNotifier {
         },
       );
 
-  Future<void> createOffer(Map<String, dynamic> o) => create(o);
-  Future<void> updateOffer(String id, Map<String, dynamic> f) => update(id, f);
+  Future<void> createOffer(Map<String, dynamic> o) async {
+    await create(o);
+    _refresh([o['business_id']]);
+  }
+
+  /// A deal moved to another business changes both pages.
+  Future<void> updateOffer(String id, Map<String, dynamic> f) async {
+    final was = loadedRow(id)?['business_id'];
+    await update(id, f);
+    _refresh([was, f['business_id']]);
+  }
+
+  @override
+  Future<void> updateStatus(String id, String status) async {
+    final business = loadedRow(id)?['business_id'];
+    await super.updateStatus(id, status);
+    _refresh([business]);
+  }
+
+  /// The deal stands on its business's page and on its cards.
+  void _refresh(List<Object?> businesses) {
+    final ids = businesses.whereType<String>().toSet();
+    if (ids.isNotEmpty) unawaited(refreshSite(businesses: ids));
+  }
 
   /// Marks the offer expired rather than removing it (`softDeleteStatus`): it
   /// leaves the site and comes back by setting it active again.

@@ -14,6 +14,7 @@ import '../providers/site_refresh.dart';
 import '../widgets/admin_form_pickers.dart';
 import '../widgets/business_stats_dialog.dart';
 import '../widgets/admin_gallery_editor.dart';
+import '../widgets/business_deals_jobs.dart';
 import '../widgets/admin_load_error.dart';
 import '../widgets/seo_preview.dart';
 import '../widgets/image_upload_field.dart';
@@ -741,6 +742,14 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
   late final TextEditingController _website;
   late final TextEditingController _whatsapp;
   late final TextEditingController _instagram;
+
+  // The buttons on the business's page on the site (the client's spec, 15
+  // Dec): each shows only while its address is filled in.
+  late final TextEditingController _orderUrl;
+  late final TextEditingController _menuUrl;
+  late final TextEditingController _reserveUrl;
+  late final TextEditingController _wazeUrl;
+  late final TextEditingController _googleMapsUrl;
   late final TextEditingController _address;
   late final TextEditingController _lat;
   late final TextEditingController _lng;
@@ -939,6 +948,11 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
     _website = TextEditingController(text: b?['website'] as String? ?? '');
     _whatsapp = TextEditingController(text: b?['whatsapp'] as String? ?? '');
     _instagram = TextEditingController(text: b?['instagram'] as String? ?? '');
+    _orderUrl = TextEditingController(text: b?['cta_order_url'] as String? ?? '');
+    _menuUrl = TextEditingController(text: b?['cta_menu_url'] as String? ?? '');
+    _reserveUrl = TextEditingController(text: b?['cta_reserve_url'] as String? ?? '');
+    _wazeUrl = TextEditingController(text: b?['waze_url'] as String? ?? '');
+    _googleMapsUrl = TextEditingController(text: b?['google_maps_url'] as String? ?? '');
     _address = TextEditingController(text: b?['address'] as String? ?? '');
     _lat = TextEditingController(
       text: (b?['latitude'] as num?)?.toString() ?? '',
@@ -1017,6 +1031,11 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
     _website.dispose();
     _whatsapp.dispose();
     _instagram.dispose();
+    _orderUrl.dispose();
+    _menuUrl.dispose();
+    _reserveUrl.dispose();
+    _wazeUrl.dispose();
+    _googleMapsUrl.dispose();
     _address.dispose();
     _lat.dispose();
     _lng.dispose();
@@ -1112,6 +1131,12 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
             ),
           ),
           AdminCard(title: tr('תפריט', 'Menu'), collapsible: true, initiallyOpen: _menuItems.isNotEmpty, child: _buildMenuTab()),
+          // Each is a row of its own, written as it is changed rather than
+          // with this page's Save — so only once the business exists.
+          if (_rowId case final id? when _kind == 'business') ...[
+            BusinessDealsCard(businessId: id, businessName: _name.text.trim()),
+            BusinessJobsCard(businessId: id, businessName: _name.text.trim()),
+          ],
         ],
         side: [
           AdminCard(title: tr('מאפיינים וקידום', 'Features and promotion'), child: _buildAttributesTab()),
@@ -1241,6 +1266,20 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
           ],
         ),
         _field('Instagram', _instagram),
+        _field(
+          tr('קישור להזמנה', 'Order link'),
+          _orderUrl,
+          validator: _webAddress,
+          hint: tr('Wolt, משלוחה או אתר ההזמנות שלכם', 'Wolt, Mishloha or your ordering site'),
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _field(tr('קישור לתפריט', 'Menu link'), _menuUrl, validator: _webAddress)),
+            const SizedBox(width: 12),
+            Expanded(child: _field(tr('קישור להזמנת שולחן', 'Table booking link'), _reserveUrl, validator: _webAddress)),
+          ],
+        ),
         ],
         const SizedBox(height: 16),
         Text(
@@ -1269,6 +1308,15 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
           tr('כתובת *', 'Address *'),
           _address,
           validator: (v) => v == null || v.isEmpty ? tr('שדה חובה', 'Required field') : null,
+        ),
+        // Without them the site's two buttons use the point or the address.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _field(tr('קישור Waze (לא חובה)', 'Waze link (optional)'), _wazeUrl, validator: _webAddress)),
+            const SizedBox(width: 12),
+            Expanded(child: _field(tr('קישור Google Maps (לא חובה)', 'Google Maps link (optional)'), _googleMapsUrl, validator: _webAddress)),
+          ],
         ),
         neighborhoods.when(
           loading: () => const LinearProgressIndicator(),
@@ -1735,11 +1783,19 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
     );
   }
 
+  /// Empty, or an address a link can open ("wolt.com/…" is enough).
+  String? _webAddress(String? v) {
+    final s = (v ?? '').trim();
+    if (s.isEmpty || RegExp(r'^(https?://)?[^\s/:@]+\.[^\s/:@]{2,}([/?#:]\S*)?$', caseSensitive: false).hasMatch(s)) return null;
+    return tr('כתובת אתר לא תקינה', 'Not a valid web address');
+  }
+
   Widget _field(
     String label,
     TextEditingController controller, {
     int maxLines = 1,
     String? Function(String?)? validator,
+    String? hint,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -1750,6 +1806,7 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
         style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 13),
         decoration: InputDecoration(
           labelText: label,
+          helperText: hint,
           labelStyle: TextStyle(fontFamily: AppFonts.rubik, fontSize: 13),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           contentPadding: const EdgeInsets.symmetric(
@@ -2315,6 +2372,11 @@ class _BusinessEditorDialogState extends ConsumerState<_BusinessEditorDialog> {
       'website': _kind == 'park' ? null : _t(_website),
       'whatsapp': _kind == 'park' ? null : _t(_whatsapp),
       'instagram': _kind == 'park' ? null : _t(_instagram),
+      'cta_order_url': _kind == 'park' ? null : _t(_orderUrl),
+      'cta_menu_url': _kind == 'park' ? null : _t(_menuUrl),
+      'cta_reserve_url': _kind == 'park' ? null : _t(_reserveUrl),
+      'waze_url': _t(_wazeUrl),
+      'google_maps_url': _t(_googleMapsUrl),
       'address': _address.text.trim(),
       'neighborhood_id': _neighborhoodId,
       'latitude': double.tryParse(_lat.text.trim()),

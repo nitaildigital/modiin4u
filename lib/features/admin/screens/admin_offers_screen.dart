@@ -458,11 +458,26 @@ class _AdminOffersScreenState extends ConsumerState<AdminOffersScreen> {
   }
 }
 
+/// The deal editor for one business, from that business's own page: the
+/// business is set and cannot be changed. Ends when the editor closes.
+Future<void> openBusinessOfferEditor(
+  BuildContext context, {
+  required String businessId,
+  required String businessName,
+  Map<String, dynamic>? offer,
+}) => AdminEditorPage.open<void>(
+  context,
+  _OfferEditorDialog(offer: offer, business: (id: businessId, name: businessName)),
+);
+
 // ─── Editor ───
 
 class _OfferEditorDialog extends ConsumerStatefulWidget {
   final Map<String, dynamic>? offer;
-  const _OfferEditorDialog({this.offer});
+
+  /// The one business the deal can be of; null to choose it here.
+  final ({String id, String name})? business;
+  const _OfferEditorDialog({this.offer, this.business});
 
   @override
   ConsumerState<_OfferEditorDialog> createState() => _OfferEditorDialogState();
@@ -514,6 +529,9 @@ class _OfferEditorDialogState extends ConsumerState<_OfferEditorDialog> {
   @override
   void initState() {
     super.initState();
+    // Opened from a business's page there is no list behind the editor, and
+    // the notifier it saves through would be disposed before the save.
+    ref.listenManual(adminOfferListProvider, (_, _) {});
     final o = widget.offer;
     String text(String key) => (o?[key] as String?) ?? '';
     String number(String key, {String fallback = ''}) =>
@@ -548,9 +566,9 @@ class _OfferEditorDialogState extends ConsumerState<_OfferEditorDialog> {
       text: end == null ? '' : formatAdminTime(end.hour, end.minute),
     );
 
-    _businessId = o?['business_id'] as String?;
+    _businessId = widget.business?.id ?? o?['business_id'] as String?;
     final biz = o?['businesses'];
-    _businessName = biz is Map ? biz['name'] as String? : null;
+    _businessName = widget.business?.name ?? (biz is Map ? biz['name'] as String? : null);
     _status = o?['status'] as String? ?? 'draft';
     if (!_statuses.containsKey(_status)) _status = 'draft';
     _audience = o?['audience'] as String? ?? 'all';
@@ -808,16 +826,18 @@ class _OfferEditorDialogState extends ConsumerState<_OfferEditorDialog> {
           ),
           AdminCard(
             title: tr('עסק *', 'Business *'),
-            child: AdminBusinessPickerField(
-              label: '',
-              businessId: _businessId,
-              fallbackName: _businessName,
-              required: true,
-              onChanged: (b) => setState(() {
-                _businessId = b?.id;
-                _businessName = b?.name;
-              }),
-            ),
+            child: widget.business != null
+                ? Text(_businessName ?? '', style: k.body)
+                : AdminBusinessPickerField(
+                    label: '',
+                    businessId: _businessId,
+                    fallbackName: _businessName,
+                    required: true,
+                    onChanged: (b) => setState(() {
+                      _businessId = b?.id;
+                      _businessName = b?.name;
+                    }),
+                  ),
           ),
           // The upload field has its own heading.
           AdminCard(

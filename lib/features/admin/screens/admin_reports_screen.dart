@@ -523,7 +523,7 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                 .maybeSingle();
             // A comment on an article (00071) opens the article at it; only
             // a reply to a review lives on a business's page.
-            if (c?['entity_type'] == 'article') {
+            if (c?['entity_type'] == 'article' || c?['entity_type'] == 'article_web') {
               path = '/article/${c!['entity_id']}?comment=$id';
               break;
             }

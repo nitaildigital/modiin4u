@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/time/israel_time.dart';
 import '../../../core/theme/app_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../../../core/theme/app_colors.dart';
 import '../../../core/supabase/supabase_config.dart';
 import '../../../shared/widgets/network_photo.dart';
@@ -15,6 +16,7 @@ import 'admin_authors_page.dart';
 import '../ui/admin_kit.dart';
 import '../widgets/admin_rich_editor.dart';
 import '../widgets/article_banner_fields.dart';
+import '../widgets/article_extras_fields.dart';
 import '../widgets/image_size.dart';
 import '../widgets/image_upload_field.dart';
 import '../widgets/admin_load_error.dart';
@@ -674,6 +676,16 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
   /// The article's own banners — top, middle, end (00087).
   late final ArticleBannerControllers _banners;
 
+  /// "בקצרה", the poll, and the businesses the story shows a card of (00097).
+  late final ArticleKeyPoints _keyPoints;
+  late final ArticlePollController _poll;
+
+  /// The story's businesses, id to name. [_originalBusinesses] as the
+  /// categories': null until read, and then the save moves nothing.
+  Set<String>? _originalBusinesses;
+  Map<String, String> _businesses = {};
+  bool _businessesFailed = false;
+
   bool get _isEditing => widget.article != null;
 
   @override
@@ -721,6 +733,8 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
     _publishedAt = israelFromStored(a?['published_at'] as String? ?? '');
     _banners = ArticleBannerControllers(a?['banners']);
     _authorId = a?['author_id'] as String?;
+    _keyPoints = ArticleKeyPoints(a?['key_points']);
+    _poll = ArticlePollController(a?['poll']);
 
     _baseline = _collect();
 
@@ -729,8 +743,10 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
 
     if (_isEditing) {
       _loadCategories();
+      _loadBusinesses();
     } else {
       _originalCategoryIds = {};
+      _originalBusinesses = {};
     }
   }
 
@@ -751,6 +767,22 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
       });
     } catch (_) {
       if (mounted) setState(() => _categoriesFailed = true);
+    }
+  }
+
+  Future<void> _loadBusinesses() async {
+    setState(() => _businessesFailed = false);
+    try {
+      final found = await ref
+          .read(adminArticleListProvider.notifier)
+          .businessesOf(widget.article!['id'] as String);
+      if (!mounted) return;
+      setState(() {
+        _originalBusinesses = found.keys.toSet();
+        _businesses = {...found};
+      });
+    } catch (_) {
+      if (mounted) setState(() => _businessesFailed = true);
     }
   }
 
@@ -783,6 +815,8 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
 
   @override
   void dispose() {
+    _keyPoints.dispose();
+    _poll.dispose();
     _measureTimer?.cancel();
     _coverImageUrl.removeListener(_onCoverChanged);
     _title.dispose();
@@ -911,6 +945,26 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
               style: k.body,
               decoration: k.input(hint: tr('שניים–שלושה משפטים על הכתבה', 'Two or three sentences about the article')),
             ),
+          ),
+          AdminCard(
+            title: tr('בקצרה', 'In short'),
+            subtitle: tr('עד שלוש נקודות קצרות בתיבה מתחת לכותרת. בלי נקודות אין תיבה.', 'Up to three short points in a box under the headline. No points, no box.'),
+            child: ArticleKeyPointsFields(controller: _keyPoints),
+          ),
+          AdminCard(
+            title: tr('עסקים בכתבה', 'Businesses in the story'),
+            subtitle: tr('לכל עסק יוצג בתוך הכתבה כרטיס עם הלוגו, השם וקישור לעמוד שלו.', 'Each gets a card inside the story with its logo, name and a link to its page.'),
+            child: ArticleBusinessesField(
+              businesses: _businesses,
+              loading: _originalBusinesses == null && !_businessesFailed,
+              onRetry: _businessesFailed ? _loadBusinesses : null,
+              onChanged: (b) => setState(() => _businesses = b),
+            ),
+          ),
+          AdminCard(
+            title: tr('סקר', 'Poll'),
+            subtitle: tr('לא חובה. שאלה אחת ו־2 עד 4 תשובות, בסוף הכתבה. התוצאות מוצגות אחרי ההצבעה.', 'Optional. One question and 2 to 4 answers, at the end of the story. Results show after voting.'),
+            child: ArticlePollFields(controller: _poll, articleId: widget.article?['id'] as String?),
           ),
           AdminCard(
             title: tr('תצוגה מקדימה', 'Preview'),
@@ -1558,16 +1612,24 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
       'noindex': _noindex,
       'nofollow': _nofollow,
       'banners': _banners.toJson(),
+      'key_points': _keyPoints.toList(),
+      'poll': _poll.toJson(),
     };
   }
 
-  /// Equal as saved: two maps (the banners) by their contents, which `==`
+  /// Equal as saved: maps and lists (the banners) by their contents, which `==`
   /// does not compare — every save would otherwise rewrite them.
   static bool _same(Object? a, Object? b) =>
-      a is Map || b is Map ? jsonEncode(a) == jsonEncode(b) : a == b;
+      a is Map || b is Map || a is List || b is List ? jsonEncode(a) == jsonEncode(b) : a == b;
 
   Future<void> _save({bool asDraft = false}) async {
     if (!_formKey.currentState!.validate()) return;
+    if (_poll.problem case final problem?) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(problem), backgroundColor: AppColors.error),
+      );
+      return;
+    }
 
     // A story goes live only with its main picture (the client, 10 Dec).
     // Only when it is being published: the 52 older stories without one
@@ -1608,6 +1670,10 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
     final removed = original == null
         ? <String>{}
         : original.difference(_categoryIds);
+    final mentioned = _businesses.keys.toSet();
+    final had = _originalBusinesses;
+    final addedBusinesses = had == null ? <String>{} : mentioned.difference(had);
+    final removedBusinesses = had == null ? <String>{} : had.difference(mentioned);
 
     final changed = _isEditing
         ? {
@@ -1615,9 +1681,15 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
               if (!_baseline.containsKey(e.key) || !_same(_baseline[e.key], e.value))
                 e.key: e.value,
           }
-        : fields;
+        // Left out of a new story when empty, so one can still be created on
+        // a database that has not had 00097.
+        : {
+            for (final e in fields.entries)
+              if (!(e.key == 'key_points' && (e.value as List).isEmpty) && !(e.key == 'poll' && e.value == null))
+                e.key: e.value,
+          };
 
-    if (_isEditing && changed.isEmpty && added.isEmpty && removed.isEmpty) {
+    if (_isEditing && changed.isEmpty && added.isEmpty && removed.isEmpty && addedBusinesses.isEmpty && removedBusinesses.isEmpty) {
       Navigator.pop(context);
       return;
     }
@@ -1631,9 +1703,11 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
           changed,
           addCategories: added,
           removeCategories: removed,
+          addBusinesses: addedBusinesses,
+          removeBusinesses: removedBusinesses,
         );
       } else {
-        await notifier.createArticle(fields, categoryIds: _categoryIds);
+        await notifier.createArticle(changed, categoryIds: _categoryIds, businessIds: mentioned);
       }
       // The picture's size, for the site's share tags and feed.
       final size = _coverSize;
@@ -1645,7 +1719,10 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(tr('שגיאה: $e', 'Error: $e')),
+            content: Text(_lacksNewColumns(e)
+                ? tr('„בקצרה" והסקר יישמרו רק אחרי עדכון מסד הנתונים (00097). נקו אותם כדי לשמור את שאר הכתבה.',
+                    '"In short" and the poll need the database update (00097). Clear them to save the rest of the article.')
+                : tr('שגיאה: $e', 'Error: $e')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1654,6 +1731,12 @@ class _ArticleEditorDialogState extends ConsumerState<_ArticleEditorDialog> {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  /// Whether the save failed because 00097 has not run: the API names the
+  /// column it does not know.
+  static bool _lacksNewColumns(Object e) =>
+      e is PostgrestException && (e.code == 'PGRST204' || e.code == '42703')
+      && RegExp(r'\b(key_points|poll)\b').hasMatch(e.message);
 }
 
 /// Publishing is refused without a main picture (the client, 10 Dec), and

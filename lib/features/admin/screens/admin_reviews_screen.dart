@@ -216,6 +216,8 @@ class _AdminReviewsScreenState extends ConsumerState<AdminReviewsScreen> {
                     ),
                     _Stars(rating),
                     AdminPill(_statusLabel(status), _statusColor(status)),
+                    // Written on the website without an account (00097).
+                    if (r['author_id'] == null) AdminPill(tr('מהאתר', 'Website'), AdminKit.of(context).accent),
                     if (verified) AdminPill(tr('מאומת', 'Verified'), AdminKit.of(context).accent),
                   ],
                 ),

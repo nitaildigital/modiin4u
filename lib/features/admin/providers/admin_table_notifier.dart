@@ -105,7 +105,9 @@ class AdminTableNotifier
         query = query.eq('status', _status!);
       }
       for (final f in _filters.entries) {
-        query = query.eq(f.key, f.value);
+        // A list narrows to several values at once.
+        final v = f.value;
+        query = v is List ? query.inFilter(f.key, v) : query.eq(f.key, v);
       }
       for (final f in excluded.entries) {
         // A list leaves out several values at once.
@@ -288,6 +290,11 @@ class AdminTableNotifier
     );
     await load();
   }
+
+  /// The row as it was loaded, for a section that needs more of it than the
+  /// id — whose business or article a change touches.
+  @protected
+  Map<String, dynamic>? loadedRow(String id) => _rowById(id);
 
   /// The row as it was loaded, for the audit log's "before".
   Map<String, dynamic>? _rowById(String id) {
