@@ -53,7 +53,7 @@ export function CompactBar({ hero, name, logo, hours, lang }: { hero: string; na
   return (
     <div aria-hidden={!past} className={`m4u-float fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-white px-4 transition-[transform,visibility] duration-200 motion-reduce:transition-none desk:hidden ${past ? '' : 'invisible -translate-y-full'}`}>
       {logo && (
-        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white p-0.5">
+        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-white">
           <img src={ownPhoto(logo, 200) ?? logo} alt="" className="size-full object-contain" />
         </span>
       )}

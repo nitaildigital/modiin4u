@@ -741,7 +741,7 @@ function Phone({ v }: { v: View }) {
           </p>
           <div className="mt-3 flex items-center gap-3">
             {b.logo_url && (
-              <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1">
+              <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-white">
                 <img src={sized(b.logo_url, 64)} alt="" className="size-full object-contain" />
               </span>
             )}
