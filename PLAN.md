@@ -6776,3 +6776,32 @@ columns it adds, and a failed read is a failed page.
   for the first time notifies everyone subscribed to jobs (00069).
 - **Refresh.** `/api/refresh/` also takes `articles`, and a deal, a job, a
   review or a comment renews the page it is on.
+
+## Real estate on phones (18 Dec)
+
+The client found the category inconvenient, and it was: title, search, type cards and tabs all stayed stuck, about 380 of 844 pixels. Now the title and search scroll away; only sale/rent, a Filter button and type chips stay. Phones got the filters only desktop had (rooms, price, neighborhood, floor, sort), in a sheet. Types can be picked together.
+
+## Resident recommendations, stages 1 and 2 (18 Dec)
+
+The client's two specs and his answers: the site is read-only for them; a
+resident's first post waits, later ones go live after the word filter; two
+reports take a post down; email verification only; the new bottom menu is for
+the app. Migration 00098.
+
+- Parks and public places are already businesses marked "park", so a post tags
+  a business or an event and there is no second places list. A new place is
+  added to the directory when its post is approved, with no address.
+- The word list starts empty: which words are banned is the client's to say.
+  Whole words only, with the Hebrew joined prefixes.
+- The terms need a section on recommendations and photos. That is legal text,
+  so it comes from the client, not from us.
+- App: Home, News, Community, Businesses, Me; Map and Discover moved to the
+  side menu. Saved posts are listed under Me; "Recommended this week" is on
+  Home. The category filter goes by the tagged business, so event and new
+  place posts show only under All.
+- Site: /recommendations/ is read-only, with the download button. The menu is
+  unchanged, so it is reached from a business page or a shared link.
+- Panel: recommendation queue and blocked words; blocking a user also sends
+  their posts back to approval (in the database too).
+- A default word list is seeded and the terms section is a draft
+  (docs/terms-recommendations-draft.md), both for the client to approve.

@@ -10,8 +10,11 @@ import { Mobile } from 'iconsax-react';
 type Ctx = { open: () => void };
 const GetAppContext = createContext<Ctx>({ open: () => {} });
 
-export function GetAppProvider({ he, ios, android, children }: {
+export function GetAppProvider({ he, ios, android, title, text, children }: {
   he: boolean; ios: string | null; android: string | null; children: ReactNode;
+  /** In place of the words about likes and replies, where the page sends
+   *  people to the app for something else. */
+  title?: string; text?: string;
 }) {
   const [shown, setShown] = useState(false);
   const t = (h: string, e: string) => (he ? h : e);
@@ -36,9 +39,9 @@ export function GetAppProvider({ he, ios, android, children }: {
             <button type="button" aria-label={t('סגירה', 'Close')} onClick={() => setShown(false)}
               className="absolute end-4 top-3 text-2xl leading-none text-[#6D6D6D]">×</button>
             <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-midblue/[0.08]"><Mobile size={30} color="#123A72" /></span>
-            <p className="mt-5 font-nunito text-xl font-semibold text-navy">{t('הצטרפו לשיחה באפליקציה', 'Join the conversation in the app')}</p>
+            <p className="mt-5 font-nunito text-xl font-semibold text-navy">{title ?? t('הצטרפו לשיחה באפליקציה', 'Join the conversation in the app')}</p>
             <p className="mt-2 text-sm leading-[1.6] text-gray-text">
-              {t('לייקים, תגובות וביקורות נעשים באפליקציית מודיעין בשבילך. הורידו אותה בחינם:',
+              {text ?? t('לייקים, תגובות וביקורות נעשים באפליקציית מודיעין בשבילך. הורידו אותה בחינם:',
                 'Likes, replies and reviews happen in the Modiin4U app. Get it free:')}
             </p>
             <div dir="ltr" className="mt-6 flex flex-wrap justify-center gap-3">

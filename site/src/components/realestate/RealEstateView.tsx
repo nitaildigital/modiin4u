@@ -9,6 +9,7 @@ import { MapView } from '@/components/map/MapView';
 import { ListingCard, ListingPhoto } from './ListingCard';
 import { HoodCarousel } from './HoodCarousel';
 import { FilterForm, PriceRange } from './FilterForm';
+import { PhoneFilters } from './PhoneFilters';
 import { ContactMenu } from './Menus';
 import { BROWSE_TYPES, contactOptions, hoodName, priceOf, roomsText, shekels, typeLabel } from './format';
 import { applySearch, filterCount, priceBounds, readSearch, searchHref, sortListings, type Search, type SearchParams } from './search';
@@ -60,18 +61,17 @@ export async function RealEstateView({ path, h1, sp, oldAddress = false }: {
         },
       ]} />
 
-      {/* The phone bar: its title (the page's H1), the search, the types and
-          the sale / rent tabs, staying in view over the list. */}
-      <div className="sticky top-14 z-30 bg-white/90 pb-2 desk:static desk:bg-transparent desk:pb-0">
-        <div className="wrap">
-          <h1 className={oldAddress
-            ? 'pt-2.5 text-center text-base font-medium leading-6 text-black desk:pt-10 desk:text-start desk:font-nunito desk:text-[28px] desk:font-semibold desk:leading-[34px] desk:text-midblue'
-            : 'pt-2.5 text-center text-base font-medium leading-6 text-black desk:sr-only'}>
-            {h1}
-          </h1>
-        </div>
-        <PhoneControls s={s} lang={lang} kind={phoneKind} hoods={hoods} />
+      {/* The phone's title (the page's H1) and search, which scroll away, then
+          the short bar that stays over the list (the client, 18 Dec: what
+          stayed before took half the screen). */}
+      <div className="wrap">
+        <h1 className={oldAddress
+          ? 'pt-2.5 text-center text-base font-medium leading-6 text-black desk:pt-10 desk:text-start desk:font-nunito desk:text-[28px] desk:font-semibold desk:leading-[34px] desk:text-midblue'
+          : 'pt-2.5 text-center text-base font-medium leading-6 text-black desk:sr-only'}>
+          {h1}
+        </h1>
       </div>
+      <PhoneControls s={s} lang={lang} kind={phoneKind} hoods={hoods} />
 
       <div className="hidden desk:block">
         {searching
@@ -92,56 +92,66 @@ export async function RealEstateView({ path, h1, sp, oldAddress = false }: {
 
 function PhoneControls({ s, lang, kind, hoods }: { s: Search; lang: Lang; kind: ListingKind; hoods: Neighborhood[] }) {
   const t = tr(lang);
-  const chosen = s.types.length === 1 ? s.types[0] : null;
   // A neighbourhood page's "See all" narrows the list to it: said here, with
   // a way out, rather than filtering out of sight.
   const hood = s.neighborhood ? hoods.find((h) => h.id === s.neighborhood) : undefined;
   return (
-    <div className="desk:hidden">
-      <FilterForm action="/search-apartments/" className="mt-[18px] px-4">
+    <>
+      <FilterForm action="/search-apartments/" className="mt-3 px-4 desk:hidden">
         {s.kind && <input type="hidden" name="kind" value={s.kind} />}
         {s.types.map((ty) => <input key={ty} type="hidden" name="type" value={ty} />)}
+        {s.rooms.map((r) => <input key={r} type="hidden" name="rooms" value={r} />)}
+        {s.floor && <input type="hidden" name="floor" value={s.floor} />}
         {s.neighborhood && <input type="hidden" name="neighborhood" value={s.neighborhood} />}
+        {s.min != null && <input type="hidden" name="min" value={s.min} />}
+        {s.max != null && <input type="hidden" name="max" value={s.max} />}
         {s.sort !== 'newest' && <input type="hidden" name="sort" value={s.sort} />}
         <label className="flex h-12 items-center gap-2 rounded-full border border-line bg-white px-4">
           <SearchNormal1 size={18} color="#6D6D6D" />
           <input type="search" name="q" defaultValue={s.q} placeholder={t('חיפוש לפי מיקום, שכונה...', 'Search by location, neighborhood...')}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#6D6D6D]" />
+            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-sm placeholder:text-[#6D6D6D]" />
         </label>
       </FilterForm>
-      <div className="mt-4 flex h-[100px] gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
-        {BROWSE_TYPES.map(([type, icon]) => {
-          const on = chosen === type;
-          return (
-            <Link key={type} href={searchHref({ ...s, types: on ? [] : [type] })} scroll={false}
-              className={`flex w-[100px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl bg-white ${on ? 'border-2 border-midblue' : 'border border-line'}`}>
-              <img src={icon} alt="" width={32} height={32} className="size-8" />
-              <span className={`max-w-full truncate px-2 text-sm text-black ${on ? 'font-semibold' : 'font-medium'}`}>{typeLabel(type, lang)}</span>
-            </Link>
-          );
-        })}
+
+      <div className="sticky top-14 z-30 border-b border-line bg-white px-4 py-2 desk:hidden">
+        <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 rounded-full bg-[#F2F2F2] p-1">
+            {(['sale', 'rent'] as const).map((k) => {
+              const on = kind === k;
+              // A price set for sales means nothing for rents.
+              return (
+                <Link key={k} href={searchHref({ ...s, kind: k, min: null, max: null })} scroll={false} aria-current={on ? 'true' : undefined}
+                  className={`flex h-9 flex-1 items-center justify-center rounded-full text-sm ${on ? 'bg-midblue font-semibold text-white' : 'font-medium text-[#3D3D3D]'}`}>
+                  {k === 'sale' ? t('למכירה', 'For Sale') : t('להשכרה', 'For Rent')}
+                </Link>
+              );
+            })}
+          </div>
+          <PhoneFilters key={searchHref(s)} s={{ ...s, kind }} lang={lang}
+            hoods={hoods.map((h) => ({ id: h.id, name: localName(h.name, h.name_en, lang) }))} />
+        </div>
+        <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" role="group" aria-label={t('סוג נכס', 'Property Type')}>
+          {BROWSE_TYPES.map(([type]) => {
+            const on = s.types.includes(type);
+            return (
+              <Link key={type} href={searchHref({ ...s, types: on ? s.types.filter((x) => x !== type) : [...s.types, type] })} scroll={false} aria-current={on ? 'true' : undefined}
+                className={`flex h-9 shrink-0 items-center rounded-full border px-3.5 text-sm ${on ? 'border-midblue bg-[#E8EEF7] font-semibold text-midblue' : 'border-line bg-white text-black'}`}>
+                {typeLabel(type, lang)}
+              </Link>
+            );
+          })}
+        </div>
       </div>
       {hood && (
-        <div className="mt-3 flex px-4">
+        <div className="mt-3 flex px-4 desk:hidden">
           <Link href={searchHref({ ...s, neighborhood: null })} scroll={false} aria-label={t('הסרת הסינון לפי שכונה', 'Remove the neighborhood filter')}
-            className="flex h-8 items-center gap-1.5 rounded-full bg-[#E8EEF7] ps-3 pe-2 text-sm text-midblue">
+            className="flex h-9 items-center gap-1.5 rounded-full bg-[#E8EEF7] ps-3 pe-2 text-sm text-midblue">
             {t('שכונה: ', 'Neighborhood: ')}{localName(hood.name, hood.name_en, lang)}
             <CloseCircle size={18} color="currentColor" />
           </Link>
         </div>
       )}
-      <div className="mt-4 flex gap-5 px-4">
-        {(['sale', 'rent'] as const).map((k) => {
-          const on = kind === k;
-          return (
-            <Link key={k} href={searchHref({ ...s, kind: k, min: null, max: null })} scroll={false}
-              className={`border-b-[3px] py-3 ${on ? 'border-midblue text-xl font-semibold text-midblue' : 'border-transparent text-base font-medium text-[#6D6D6D]'}`}>
-              {k === 'sale' ? t('למכירה', 'For Sale') : t('להשכרה', 'For Rent')}
-            </Link>
-          );
-        })}
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -159,7 +169,7 @@ function PhoneList({ rows, s, lang }: { rows: Listing[]; s: Search; lang: Lang }
     );
   }
   return (
-    <div className="px-4 pt-2 pb-6">
+    <div className="px-4 pt-3 pb-6">
       <div className="flex flex-col gap-4">
         {rows.map((l) => <ListingCard key={l.id} l={l} lang={lang} variant="phone" />)}
       </div>

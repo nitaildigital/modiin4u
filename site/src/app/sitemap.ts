@@ -4,6 +4,7 @@ import { href, wpPage, wpPaths } from '@/lib/seo';
 import { db } from '@/lib/supabase';
 import { categoryPath } from '@/lib/routes';
 import { redirectKey } from '@/lib/redirects';
+import { recommendations } from '@/lib/data/recommendations';
 
 export const revalidate = 600;
 
@@ -45,7 +46,7 @@ function yesterday(): string {
  *  database, the sections, and every address the WordPress site had. One
  *  entry per address. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [arts, biz, evs, hoods, cats, used, moved, jobs, listings, writers] = await Promise.all([
+  const [arts, biz, evs, hoods, cats, used, moved, jobs, listings, writers, posts] = await Promise.all([
     allRows((a, b) => db.from('articles').select('slug, updated_at, published_at, noindex').eq('status', 'published').order('id').range(a, b)),
     allRows((a, b) => db.from('businesses').select('slug, updated_at, noindex').eq('status', 'active').order('id').range(a, b)),
     // Events still to come (or undated), from yesterday in Israel so one
@@ -65,6 +66,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // The authors' pages (10 Dec): each story's author links to one. Only
     // those shown on the site are readable.
     db.from('authors').select('slug, updated_at'),
+    // Residents' recommendations (00098); none where the read fails.
+    recommendations(),
   ]);
   const out = new Map<string, string | undefined>();
   // The sections, but not one WordPress kept out of Google (the apartment
@@ -73,6 +76,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const p of ['/', '/news/', '/business/', '/search-rest-modiin/', '/events/', '/deals/', '/search-apartments/', '/municipal/', '/parks/', '/shabat-times-modiin/', '/community/', '/jobs/']) {
     if (!/noindex/i.test(wpPage(p)?.robots ?? '')) out.set(p, undefined);
   }
+  // Like a category, the feed is offered once there is something in it.
+  if (posts.length) out.set('/recommendations/', posts[0].approved_at ?? undefined);
   for (const a of arts) if (a.slug && !a.noindex) out.set(`/news/${a.slug}/`, a.updated_at ?? a.published_at);
   for (const b of biz) if (b.slug && !b.noindex) out.set(`/business/${b.slug}/`, b.updated_at);
   for (const e of evs) if (!e.noindex) out.set(`/event/${e.id}/`, e.updated_at);

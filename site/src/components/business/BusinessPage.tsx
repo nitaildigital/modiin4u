@@ -24,6 +24,8 @@ import { DesktopReviews, PhoneReviews, type ReviewView } from './Reviews';
 import { RateForm } from './RateForm';
 import { AppAction, GetAppProvider } from '@/components/engage/GetApp';
 import { storeLinks } from '@/lib/data/steps';
+import { businessRecommendations } from '@/lib/data/recommendations';
+import { BusinessRecommendations } from '@/components/recommendations/BusinessRecommendations';
 import { GoogleHours } from './GoogleHours';
 import { LiveStatus } from './OpenStatus';
 import { ActionBar, CompactBar, HoursList, SaveButton, SectionTabs, type DayRow } from './bars';
@@ -103,6 +105,8 @@ function dayRows(b: Business, lang: Lang): DayRow[] | null {
 type View = {
   /** The Facebook group's size, for the strip under the name. */
   members: number;
+  /** Residents' recommendations of it; the block stands only with them. */
+  recommended: Awaited<ReturnType<typeof businessRecommendations>>;
   b: Business; lang: Lang; he: boolean; t: T; path: string;
   name: string; heading: string; kind: string | null; about: string;
   /** The common questions at the end of the description, when it has them
@@ -142,6 +146,7 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
     dealsByBusiness(), b.kind === 'park' ? [] : jobsOfBusiness(b.id),
   ]);
   const replies = await reviewReplies(raw.map((r) => r.id));
+  const recommended = await businessRecommendations(b.id);
   const [reviewCounts, replyCounts, stores, own, members] = await Promise.all([
     reactionCounts('review', raw.map((r) => r.id)),
     reactionCounts('comment', Object.values(replies).flat().map((x) => x.id)),
@@ -161,7 +166,7 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
   const full = b.full_description?.trim() || null;
   const faq = faqFromText((full ?? b.short_description ?? '').trim());
   const v: View = {
-    b, lang, he, t, path, name, members,
+    b, lang, he, t, path, name, members, recommended,
     // Google reads the Hebrew page: WordPress's H1 where the address had one.
     heading: he ? h1For(path, b.name) : name,
     kind: k ? localName(k.category.name, k.category.name_en, lang) : null,
@@ -281,6 +286,9 @@ function Desktop({ v }: { v: View }) {
                 <h2 className={title}>{t('גלריית העסק', 'Business Gallery')}</h2>
                 <div className="mt-[23px]"><GalleryStrip /></div>
               </section>
+            )}
+            {v.recommended.latest.length > 0 && (
+              <BusinessRecommendations {...v.recommended} lang={v.lang} heading="h2" headingClass={title} className="max-w-[918px]" />
             )}
             <section className="max-w-[918px]">
               <h2 className={title}>{t('מה חושבים תושבי העיר?', 'What Locals Are Saying')}</h2>
@@ -808,6 +816,9 @@ function Phone({ v }: { v: View }) {
             </div>
           </div>
         </section>
+      )}
+      {v.recommended.latest.length > 0 && (
+        <BusinessRecommendations {...v.recommended} lang={v.lang} heading="p" headingClass={phoneTitle} className="border-b border-line px-4 py-6" />
       )}
       <section id="p-reviews" className="scroll-mt-16 py-6">
         <PhoneHeading level={2} className={`px-4 ${phoneTitle}`}>{t('מה חושבים תושבי העיר?', 'What Locals Are Saying')}</PhoneHeading>
