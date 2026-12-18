@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
 import '../../core/push/push_unread.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../features/auth/models/user_model.dart';
 import '../../features/auth/providers/auth_provider.dart';
@@ -68,11 +69,8 @@ class _SideMenuPanel extends ConsumerWidget {
   void _go(BuildContext context, String route) {
     Navigator.of(context).pop();
     if (!host.mounted) return;
-    if (route == '/') {
-      host.go('/');
-    } else {
-      host.push(route);
-    }
+    // A tab (Map, Discover) is switched to; anything else is pushed.
+    host.goOrPush(route);
   }
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
@@ -127,6 +125,17 @@ class _SideMenuPanel extends ConsumerWidget {
                     svg: 'assets/icons/m_menu_home.svg',
                     label: l.navHome,
                     onTap: () => _go(context, '/'),
+                  ),
+                  // Both had a tab until the menu of 18 Dec.
+                  _MenuRow(
+                    icon: IconsaxPlusLinear.map,
+                    label: l.navMap,
+                    onTap: () => _go(context, '/map'),
+                  ),
+                  _MenuRow(
+                    icon: IconsaxPlusLinear.discover,
+                    label: mTr(context, 'Discover', 'גלו'),
+                    onTap: () => _go(context, '/municipal'),
                   ),
                   if (isBusiness) ...[
                     // The business menu frame: My Jobs, Deals, Favorites,

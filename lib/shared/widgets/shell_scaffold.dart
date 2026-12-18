@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import '../../core/theme/app_colors.dart';
+import '../../features/auth/widgets/m_account_widgets.dart' show mTr;
+import '../../features/community/screens/recommend_screen.dart' show openRecommendForm;
 import '../../l10n/app_localizations.dart';
 
 class ShellScaffold extends StatelessWidget {
@@ -12,12 +16,27 @@ class ShellScaffold extends StatelessWidget {
 
   int _currentIndex(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    if (location.startsWith('/businesses')) return 1;
-    if (location.startsWith('/map')) return 2;
-    if (location.startsWith('/news')) return 3;
-    if (location.startsWith('/municipal')) return 4;
+    // Home, News, Community, Businesses, Me: the client's order, read from
+    // the right in Hebrew (18 Dec).
+    if (location.startsWith('/news') || location.startsWith('/new/')) return 1;
+    if (location.startsWith('/community')) return 2;
+    if (location.startsWith('/businesses')) return 3;
+    if (location == '/me') return 4;
+    // Map and Discover have no tab now; they are in the ☰ menu.
+    // if (location.startsWith('/map')) return 2;
+    // if (location.startsWith('/municipal')) return 4;
     return 0;
   }
+
+  /// The floating + is on the four main screens only. Articles, business
+  /// pages and forms open over this shell, so they never have it.
+  static bool hasRecommendButton(String path) =>
+      path == '/' ||
+      path == '/news' ||
+      path.startsWith('/news/category/') ||
+      path.startsWith('/new/') ||
+      path == '/businesses' ||
+      path == '/community';
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +57,16 @@ class ShellScaffold extends StatelessWidget {
         backgroundColor: Colors.white,
         // No floating chat bubble: since 5 Oct the home page's "Ask" button
         // opens the client's PersonaAI chat (his request).
-        body: child,
+        body: isWide || kIsWeb || !hasRecommendButton(GoRouterState.of(context).uri.path)
+            ? child
+            : Stack(
+                children: [
+                  Positioned.fill(child: child),
+                  // Bottom left in both languages, as the client asked, so
+                  // `left` rather than the reading direction's start.
+                  const Positioned(left: 16, bottom: 16, child: _RecommendButton()),
+                ],
+              ),
         // Padded for the system navigation bar; without it the labels sit
         // under the gesture pill or the three-button bar on some devices.
         bottomNavigationBar: isWide
@@ -64,26 +92,55 @@ class ShellScaffold extends StatelessWidget {
                       onTap: () => context.go('/'),
                     ),
                     _NavItem(
-                      icon: IconsaxPlusLinear.shop,
-                      activeIcon: IconsaxPlusBold.shop,
-                      label: L.of(context).navBusinesses,
-                      isActive: currentIndex == 1,
-                      onTap: () => context.go('/businesses'),
-                    ),
-                    _NavItem(
-                      icon: IconsaxPlusLinear.map,
-                      activeIcon: IconsaxPlusBold.map,
-                      label: L.of(context).navMap,
-                      isActive: currentIndex == 2,
-                      onTap: () => context.go('/map'),
-                    ),
-                    _NavItem(
                       icon: IconsaxPlusLinear.note,
                       activeIcon: IconsaxPlusBold.note,
                       label: L.of(context).navNews,
-                      isActive: currentIndex == 3,
+                      isActive: currentIndex == 1,
                       onTap: () => context.go('/news'),
                     ),
+                    _NavItem(
+                      icon: IconsaxPlusLinear.people,
+                      activeIcon: IconsaxPlusBold.people,
+                      label: L.of(context).communityTitle,
+                      isActive: currentIndex == 2,
+                      onTap: () => context.go('/community'),
+                    ),
+                    _NavItem(
+                      icon: IconsaxPlusLinear.shop,
+                      activeIcon: IconsaxPlusBold.shop,
+                      label: L.of(context).navBusinesses,
+                      isActive: currentIndex == 3,
+                      onTap: () => context.go('/businesses'),
+                    ),
+                    _NavItem(
+                      icon: IconsaxPlusLinear.user,
+                      activeIcon: IconsaxPlusBold.user,
+                      label: mTr(context, 'Me', 'אני'),
+                      isActive: currentIndex == 4,
+                      onTap: () => context.go('/me'),
+                    ),
+                    // The tabs before 18 Dec; Map and Discover moved to the ☰.
+                    // _NavItem(
+                    //   icon: IconsaxPlusLinear.shop,
+                    //   activeIcon: IconsaxPlusBold.shop,
+                    //   label: L.of(context).navBusinesses,
+                    //   isActive: currentIndex == 1,
+                    //   onTap: () => context.go('/businesses'),
+                    // ),
+                    // _NavItem(
+                    //   icon: IconsaxPlusLinear.map,
+                    //   activeIcon: IconsaxPlusBold.map,
+                    //   label: L.of(context).navMap,
+                    //   isActive: currentIndex == 2,
+                    //   onTap: () => context.go('/map'),
+                    // ),
+                    // _NavItem(
+                    //   icon: IconsaxPlusLinear.note,
+                    //   activeIcon: IconsaxPlusBold.note,
+                    //   label: L.of(context).navNews,
+                    //   isActive: currentIndex == 3,
+                    //   onTap: () => context.go('/news'),
+                    // ),
                     // The Municipal tab, commented out (App Review, 5.1.1(ix), M4U-113 — back once the account is an organization's):
                     // _NavItem(
                     //   icon: IconsaxPlusLinear.bank,
@@ -92,19 +149,37 @@ class ShellScaffold extends StatelessWidget {
                     //   isActive: currentIndex == 4,
                     //   onTap: () => context.go('/municipal'),
                     // ),
-                    _NavItem(
-                      icon: IconsaxPlusLinear.discover,
-                      activeIcon: IconsaxPlusBold.discover,
-                      label: Localizations.localeOf(context).languageCode == 'he'
-                          ? 'גלו'
-                          : 'Discover',
-                      isActive: currentIndex == 4,
-                      onTap: () => context.go('/municipal'),
-                    ),
+                    // _NavItem(
+                    //   icon: IconsaxPlusLinear.discover,
+                    //   activeIcon: IconsaxPlusBold.discover,
+                    //   label: Localizations.localeOf(context).languageCode == 'he'
+                    //       ? 'גלו'
+                    //       : 'Discover',
+                    //   isActive: currentIndex == 4,
+                    //   onTap: () => context.go('/municipal'),
+                    // ),
                   ],
                 ),
               ),
       ),
+    );
+  }
+}
+
+class _RecommendButton extends ConsumerWidget {
+  const _RecommendButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return FloatingActionButton(
+      // Each tab's page has its own; no flight between them.
+      heroTag: null,
+      tooltip: mTr(context, 'Add a recommendation', 'הוספת המלצה'),
+      backgroundColor: AppColors.midBlue,
+      foregroundColor: Colors.white,
+      shape: const CircleBorder(),
+      onPressed: () => openRecommendForm(context, ref),
+      child: const Icon(Icons.add_rounded, size: 30),
     );
   }
 }

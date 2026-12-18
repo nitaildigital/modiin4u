@@ -62,6 +62,8 @@ import '../../features/realestate/screens/realestate_map_screen.dart';
 import '../../features/realestate/screens/neighborhood_detail_screen.dart';
 import '../../features/realestate/screens/realestate_search_screen.dart';
 import '../../features/community/screens/community_screen.dart';
+import '../../features/community/screens/recommend_screen.dart';
+import '../../features/community/screens/saved_posts_screen.dart';
 import '../../features/deals/screens/deals_screen.dart';
 import '../../features/deals/screens/deal_detail_screen.dart';
 import '../../features/municipal/screens/parking_detail_screen.dart';
@@ -86,7 +88,7 @@ import '../../features/business_owner/screens/business_events_screen.dart';
 import '../../features/business_owner/screens/create_event_screen.dart';
 
 
-/// The six destinations that live inside the bottom-navigation shell.
+/// The destinations that live inside the bottom-navigation shell.
 ///
 /// Navigating to one of these should switch tab, which is what `go` does.
 /// Navigating anywhere else with `go` throws the whole stack away, so the
@@ -96,6 +98,8 @@ const shellDestinations = {
   '/',
   '/businesses',
   '/news',
+  '/community',
+  '/me',
   '/map',
   '/municipal',
   '/realestate',
@@ -180,6 +184,9 @@ const _appOnlyPaths = {
   '/signup',
   '/signup/business',
   '/profile',
+  '/me',
+  '/recommend',
+  '/saved-posts',
   '/edit-profile',
   '/change-password',
   '/favorites',
@@ -367,6 +374,21 @@ final appRouter = GoRouter(
           path: '/news/category/:id',
           pageBuilder: (context, state) => NoTransitionPage(
             child: NewsScreen(categoryId: state.pathParameters['id']),
+          ),
+        ),
+        // A tab since 00098; `?post=<id>` is where a notification about a
+        // recommendation leads.
+        GoRoute(
+          path: '/community',
+          pageBuilder: (context, state) => NoTransitionPage(
+            child: CommunityScreen(postId: state.uri.queryParameters['post']),
+          ),
+        ),
+        // The "Me" tab: the profile, or the way in to one.
+        GoRoute(
+          path: '/me',
+          pageBuilder: (context, state) => const NoTransitionPage(
+            child: ProfileScreen(inTab: true),
           ),
         ),
         GoRoute(
@@ -570,9 +592,17 @@ final appRouter = GoRouter(
       ),
     ),
     GoRoute(
-      path: '/community',
+      path: '/saved-posts',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => const CommunityScreen(),
+      pageBuilder: (context, state) => _slideTransition(const SavedPostsScreen(), state),
+    ),
+    GoRoute(
+      path: '/recommend',
+      parentNavigatorKey: _rootNavigatorKey,
+      pageBuilder: (context, state) => _slideTransition(
+        RecommendScreen(businessId: state.uri.queryParameters['business']),
+        state,
+      ),
     ),
     GoRoute(
       path: '/deals',
@@ -680,6 +710,14 @@ final appRouter = GoRouter(
         // Anyone who typed this path opened the whole control centre.
         builder: (context, state) =>
             const AdminGate(child: AdminDashboardScreen()),
+      ),
+    if (kIsWeb)
+      GoRoute(
+        path: '/admin/recommendations',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AdminGate(
+          child: AdminDashboardScreen(initialSection: AdminDashboardScreen.recommendationsSection),
+        ),
       ),
     GoRoute(
       path: '/login',

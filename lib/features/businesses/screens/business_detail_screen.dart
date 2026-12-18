@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb, Uint8List;
 import '../hours_text.dart';
 import '../../../shared/widgets/sign_in_action.dart';
 import '../../../core/supabase/account_blocked.dart';
+import '../../community/widgets/business_recommendations.dart';
 import '../../../shared/widgets/report_sheet.dart';
 import '../../../shared/providers/blocked_users_provider.dart';
 import '../../../shared/providers/hidden_content_provider.dart';
@@ -954,6 +955,7 @@ class _BusinessDetailContentState
             // review, and a review needs an account: the app's, since 28
             // September, so the card is not drawn in a browser.
             _buildGallerySection(),
+            BusinessRecommendations(businessId: business.id),
             _buildReviewsSection(),
             // Wrong details, a business that has closed: to the panel's
             // Reports queue. App only, as reports need an account.

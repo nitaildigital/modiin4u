@@ -4,7 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/web_chrome.dart' show kContactEmail;
+import '../../../shared/widgets/web_chrome.dart' show kContactEmail, kContactWhatsApp;
 import '../widgets/m_account_widgets.dart';
 import 'web_help_support_screen.dart';
 
@@ -261,6 +261,13 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 16),
+                                  // Email and WhatsApp, both where someone can
+                                  // see them (Apple 1.2); the number is the one
+                                  // the site footer publishes.
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
                                   GestureDetector(
                                     // The address the site footer has always
                                     // published, named in web_chrome.dart.
@@ -289,6 +296,30 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                                         ),
                                       ),
                                     ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () => launchUrl(
+                                      Uri.parse('https://wa.me/$kContactWhatsApp'),
+                                      mode: LaunchMode.externalApplication,
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF123A72),
+                                        borderRadius: BorderRadius.circular(50),
+                                      ),
+                                      child: Text(
+                                        'WhatsApp',
+                                        style: TextStyle(
+                                          fontFamily: AppFonts.inter,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                    ],
                                   ),
                                 ],
                               ),

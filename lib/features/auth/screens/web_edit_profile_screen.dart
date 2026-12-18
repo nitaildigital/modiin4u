@@ -7,6 +7,7 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
+import '../../community/providers/post_providers.dart' show nameNotAllowedMessage;
 import '../../../core/supabase/supabase_config.dart';
 
 import '../../../shared/providers/neighborhood_names_provider.dart';
@@ -229,10 +230,15 @@ class _WebEditProfileContentState extends ConsumerState<WebEditProfileContent>
             brokerUrl: brokerUrl,
           );
       if (mounted) _leave();
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      _showError(_t('Could not save. Try again.', 'לא ניתן היה לשמור. נסו שוב.'));
+      // The database refuses a name with a listed word (00098).
+      _showError(
+        '$error'.contains('name-not-allowed')
+            ? nameNotAllowedMessage(he: _t('en', 'he') == 'he')
+            : _t('Could not save. Try again.', 'לא ניתן היה לשמור. נסו שוב.'),
+      );
     }
   }
 

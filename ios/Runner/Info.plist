@@ -63,7 +63,9 @@
 	<string>Modiin4U counts your steps and walking distance with your iPhone's motion sensor for your daily goal, your walking groups and the city step competitions.</string>
 	-->
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Modiin4U needs photo library access to upload images for your apartment listing.</string>
+	<string>Modiin4U needs photo library access to upload images for your apartment listing or recommendation.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Modiin4U uses the camera so you can photograph a place you recommend.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

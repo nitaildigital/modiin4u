@@ -468,26 +468,29 @@ class AuthNotifier extends StateNotifier<UserModel?> {
   /// Removes the account and everything keyed to it, then signs out. Required
   /// by both app stores, and asked for by the client.
   Future<void> deleteAccount() async {
-    await _removeProfilePhotos();
+    await _removeOwnFolder('avatars');
+    // Recommendations go with the profile row; their photographs do not.
+    await _removeOwnFolder('posts');
     await _client.rpc('delete_own_account');
     await _client.auth.signOut();
     state = null;
   }
 
-  /// Profile photographs are files in storage, which deleting the account's
-  /// rows does not reach — they stayed at their public address after the
-  /// account was gone, though /delete-account says no personal data is kept.
-  /// Every upload is a new file (edit_profile_screen), so the whole folder
+  /// Profile and recommendation photographs are files in storage, which
+  /// deleting the account's rows does not reach — they stayed at their public
+  /// address after the account was gone, though /delete-account says no
+  /// personal data is kept. Every upload is a new file, so the whole folder
   /// goes, not just the current photograph.
   ///
-  /// Done first, while the session still owns `avatars/<id>/` (00026). A
-  /// failure here does not stop the deletion: the account is what the person
-  /// asked to remove, and a leftover file is the lesser harm.
-  Future<void> _removeProfilePhotos() async {
+  /// Done first, while the session still owns `avatars/<id>/` (00026) and
+  /// `posts/<id>/` (00098). A failure here does not stop the deletion: the
+  /// account is what the person asked to remove, and a leftover file is the
+  /// lesser harm.
+  Future<void> _removeOwnFolder(String name) async {
     final uid = _client.auth.currentUser?.id;
     if (uid == null) return;
     try {
-      final folder = 'avatars/$uid';
+      final folder = '$name/$uid';
       final files = await _client.storage
           .from('media')
           .list(path: folder, searchOptions: const SearchOptions(limit: 1000));

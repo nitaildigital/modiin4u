@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import '../../community/providers/post_providers.dart' show nameNotAllowedMessage;
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/month_names.dart';
 import '../../../core/theme/app_fonts.dart';
@@ -173,10 +174,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             brokerUrl: brokerUrl,
           );
       if (mounted) context.back('/');
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      _showError(L.of(context).errCouldNotSave);
+      // The database refuses a name with a listed word (00098).
+      _showError(
+        '$error'.contains('name-not-allowed')
+            ? nameNotAllowedMessage(he: Localizations.localeOf(context).languageCode == 'he')
+            : L.of(context).errCouldNotSave,
+      );
     }
   }
 

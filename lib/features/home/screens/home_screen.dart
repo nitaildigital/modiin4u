@@ -22,6 +22,8 @@ import '../../businesses/providers/business_providers.dart';
 import '../../events/models/event.dart';
 import '../../events/models/event_labels.dart';
 import '../../events/widgets/m_event_card.dart' show mEventsIsHebrew;
+import '../../community/providers/post_providers.dart' show weeklyPostsProvider;
+import '../../community/widgets/weekly_recommendations.dart';
 import '../../deals/models/offer.dart';
 import '../../deals/providers/offer_providers.dart';
 import '../../events/providers/event_providers.dart';
@@ -87,7 +89,8 @@ class _MobileHomeContentState extends ConsumerState<_MobileHomeContent> {
       ..invalidate(eventsProvider)
       ..invalidate(eventCategoriesProvider)
       ..invalidate(listingsProvider)
-      ..invalidate(latestArticlesProvider);
+      ..invalidate(latestArticlesProvider)
+      ..invalidate(weeklyPostsProvider);
     try {
       await Future.wait([
         // Not the restaurants row itself: it can wait seconds for a
@@ -147,6 +150,9 @@ class _MobileHomeContentState extends ConsumerState<_MobileHomeContent> {
         _buildCategoryRow(),
 
         const SizedBox(height: 32),
+
+        // ── Recommended this week ── left out when there is nothing.
+        const WeeklyRecommendations(),
 
         // ── Near you, when we know where "you" is ──
         // The heading used to say "Popular near you" over a list that read

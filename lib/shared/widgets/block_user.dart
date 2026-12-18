@@ -58,8 +58,8 @@ Future<bool> confirmBlockUser(
       ),
       content: Text(
         t(
-          'You will no longer see their comments, reviews or replies. The Modiin4u team is told and reviews it within 24 hours. You can unblock them in Profile → Blocked users.',
-          'לא תראו יותר את התגובות, הביקורות והתשובות שלהם. צוות מודיעין בשבילך מקבל הודעה ובודק תוך 24 שעות. אפשר לבטל את החסימה בפרופיל ← משתמשים חסומים.',
+          'You will no longer see their recommendations, comments, reviews or replies. The Modiin4u team is told and reviews it within 24 hours. You can unblock them in Profile → Blocked users.',
+          'לא תראו יותר את ההמלצות, התגובות, הביקורות והתשובות שלהם. צוות מודיעין בשבילך מקבל הודעה ובודק תוך 24 שעות. אפשר לבטל את החסימה בפרופיל ← משתמשים חסומים.',
         ),
         style: TextStyle(fontFamily: AppFonts.rubik, fontSize: 14, height: 1.45),
       ),

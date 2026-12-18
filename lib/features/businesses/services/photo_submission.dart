@@ -127,7 +127,15 @@ abstract final class PhotoSubmissions {
   static Future<String> uploadForReview({
     required Uint8List bytes,
     required String fileName,
-  }) async {
+  }) => _upload('reviews', bytes, fileName);
+
+  /// A photograph for a recommendation, in `posts/<your id>/` (00098).
+  static Future<String> uploadForPost({
+    required Uint8List bytes,
+    required String fileName,
+  }) => _upload('posts', bytes, fileName);
+
+  static Future<String> _upload(String folder, Uint8List bytes, String fileName) async {
     if (bytes.lengthInBytes > maxBytes) throw const PhotoTooLarge();
     final client = SupabaseConfig.client;
     final uid = client.auth.currentUser?.id;
@@ -135,7 +143,7 @@ abstract final class PhotoSubmissions {
     final ext = _extensionOf(fileName);
     final stamp = DateTime.now().microsecondsSinceEpoch;
     final tail = Random().nextInt(0x7fffffff).toRadixString(16);
-    final path = 'reviews/$uid/${stamp}_$tail$ext';
+    final path = '$folder/$uid/${stamp}_$tail$ext';
     await client.storage
         .from('media')
         .uploadBinary(

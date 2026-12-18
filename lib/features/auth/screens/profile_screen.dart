@@ -22,7 +22,11 @@ import '../../../shared/widgets/status_bar_scrim.dart';
 /// Profile screen – blurred-photo header with avatar, name & badge, the
 /// person's details, the "Edit Profile" CTA and the ACCOUNT menu card.
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key});
+  /// The bottom bar's "Me" tab: signed out, it offers the way in and stays,
+  /// rather than sending the person to sign in for touching a tab.
+  final bool inTab;
+
+  const ProfileScreen({super.key, this.inTab = false});
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
@@ -161,6 +165,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       );
     }
 
+    if (user == null && widget.inTab && !_isDeleting) return const _SignedOutMe();
+
     if (user == null) {
       if (!_isDeleting) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -241,6 +247,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     final menu = [
       ..._menuItems(l),
+      if (!kIsWeb)
+        _MenuItem(
+          IconsaxPlusLinear.save_2,
+          mTr(context, 'What you saved', 'מה ששמרתם'),
+          mTr(context, 'Saved recommendations', 'המלצות ששמרתי'),
+          '/saved-posts',
+        ),
       // The people blocked from a comment or a review, and the way to
       // unblock them. App only, where blocking is.
       if (!kIsWeb)
@@ -411,7 +424,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             MSection(
                               label: l.account,
                               gap: 8,
-                              children: [for (final item in menu) _MenuRow(item: item)],
+                              children: [
+                                // The side menu's way to the business page,
+                                // for an owner who came by the "Me" tab.
+                                if (user.isBusinessOwner)
+                                  _MenuRow(
+                                    item: _MenuItem(
+                                      IconsaxPlusLinear.shop,
+                                      mTr(context, 'Name, photos and hours', 'שם, תמונות ושעות'),
+                                      mTr(context, 'My business', 'העסק שלי'),
+                                      '/my-business',
+                                    ),
+                                  ),
+                                for (final item in menu) _MenuRow(item: item),
+                              ],
                             ),
                             const SizedBox(height: 16),
                             Center(
@@ -439,6 +465,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ],
             ),
           ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Me" with no account: sign in, and what needs none.
+class _SignedOutMe extends StatelessWidget {
+  const _SignedOutMe();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.all(24),
+              children: [
+                MPrimaryButton(
+                  label: l.signIn,
+                  svgIcon: 'assets/icons/m_account_user.svg',
+                  onTap: () => context.push('/login?next=/me'),
+                ),
+                const SizedBox(height: 16),
+                for (final (label, route) in [
+                  (l.helpSupport, '/help-support'),
+                  (mTr(context, 'Settings', 'הגדרות'), '/settings'),
+                  (mTr(context, 'Terms of use', 'תנאי שימוש'), '/terms'),
+                ])
+                  TextButton(onPressed: () => context.push(route), child: Text(label)),
+              ],
+            ),
           ),
         ),
       ),

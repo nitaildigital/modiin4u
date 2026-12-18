@@ -206,7 +206,12 @@ class _PushHostState extends ConsumerState<PushHost> {
     if (link == null || !_inApp) return;
     _push.pendingLink.value = null;
     refreshForPushLink(ref, link);
-    appRouter.push(link);
+    // A tab is switched to; pushed, it would sit a second bar on the first.
+    if (shellDestinations.contains(link.split('?').first)) {
+      appRouter.go(link);
+    } else {
+      appRouter.push(link);
+    }
   }
 
   void _show(PushMessage message) {
