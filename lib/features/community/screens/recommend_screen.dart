@@ -375,6 +375,9 @@ class _RecommendScreenState extends ConsumerState<RecommendScreen> {
       return [
         InputChip(
           label: Text([_place!.name, ?_place!.neighborhood].join(' · ')),
+          // The theme's chip text has no colour of its own and came out white
+          // on the white chip.
+          labelStyle: const TextStyle(color: AppColors.navy, fontSize: 13),
           onDeleted: _sending ? null : () => setState(() => _place = null),
         ),
       ];
@@ -392,6 +395,7 @@ class _RecommendScreenState extends ConsumerState<RecommendScreen> {
             ])
               ChoiceChip(
                 label: Text(label),
+                labelStyle: const TextStyle(color: AppColors.navy, fontSize: 13),
                 selected: _newKind == kind,
                 onSelected: (_) => setState(() => _newKind = kind),
               ),
