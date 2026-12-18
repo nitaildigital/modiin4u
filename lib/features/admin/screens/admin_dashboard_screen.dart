@@ -36,6 +36,7 @@ import 'admin_revenue_screen.dart';
 import 'admin_ad_placements_screen.dart';
 import 'admin_campaigns_screen.dart';
 import 'admin_comments_screen.dart';
+import 'admin_recommendations_screen.dart';
 import 'admin_messages_screen.dart';
 import 'admin_redirects_screen.dart';
 import 'admin_reports_screen.dart';
@@ -54,7 +55,14 @@ import '../ui/admin_kit.dart';
 import '../../urban_profile/data/urban_profile.dart' show interestOf, urbanProfileLink;
 
 class AdminDashboardScreen extends ConsumerStatefulWidget {
-  const AdminDashboardScreen({super.key});
+  /// The section a direct address opens (`/admin/recommendations`), instead
+  /// of the one last open on this browser.
+  final int? initialSection;
+
+  /// Where המלצות sits in the sidebar.
+  static const recommendationsSection = 21;
+
+  const AdminDashboardScreen({super.key, this.initialSection});
 
   @override
   ConsumerState<AdminDashboardScreen> createState() =>
@@ -91,6 +99,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     (tr('מיקומי פרסום', 'Ad placements'), IconsaxPlusLinear.monitor_mobbile),
     (tr('קמפיינים', 'Campaigns'), IconsaxPlusLinear.magicpen),
     // ── אינטראקציה ──
+    (tr('המלצות', 'Recommendations'), IconsaxPlusLinear.like_1),
     (tr('ביקורות', 'Reviews'), IconsaxPlusLinear.star),
     (tr('תגובות', 'Comments'), IconsaxPlusLinear.message_text),
     (tr('הודעות', 'Messages'), IconsaxPlusLinear.messages_2),
@@ -132,7 +141,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     'offers', 'businesses', 'businesses', 'businesses', 'revenue', 'revenue', 'campaigns',
     'campaigns', //
     // Messages (00078) go with moderation, as its functions ask.
-    'moderation', 'moderation', 'moderation', 'moderation', 'push', 'settings', //
+    'moderation', 'moderation', 'moderation', 'moderation', 'moderation', 'push', 'settings', //
     'team', 'audit', 'settings', 'settings', 'settings', 'articles', null,
     // Redirects go with settings: they change where the site's addresses lead.
     'settings',
@@ -145,7 +154,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
   /// Where the settings pane sits in [_sections] — the top bar's gear jumps
   /// here rather than doing nothing, which is what it used to do.
-  static const _settingsSection = 33;
+  static const _settingsSection = 34;
 
   /// The index in [_sections] each sidebar heading sits above. They move
   /// whenever a section is added: when חניונים went in at 6 these were left
@@ -157,7 +166,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     9: tr('טקסונומיה', 'Taxonomy'),
     13: tr('מסחר ופרסום', 'Commerce & advertising'),
     21: tr('אינטראקציה', 'Interaction'),
-    27: tr('מערכת', 'System'),
+    28: tr('מערכת', 'System'),
   };
 
   /// The heading [i] sits under, for the top bar's "Content › Articles".
@@ -226,7 +235,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   Future<void> _restore() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final section = prefs.getInt(_sectionKey);
+      final section = widget.initialSection ?? prefs.getInt(_sectionKey);
       final collapsed = prefs.getBool(_collapsedKey) ?? false;
       if (!mounted) return;
       _update(() {
@@ -485,20 +494,21 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       18 => const AdminRevenueScreen(),
       19 => const AdminAdPlacementsScreen(),
       20 => const AdminCampaignsScreen(),
-      21 => const AdminReviewsScreen(),
-      22 => const AdminCommentsScreen(),
-      23 => const AdminMessagesScreen(),
-      24 => const AdminReportsScreen(),
-      25 => const AdminPushScreen(),
-      26 => const AdminStepsSection(),
-      27 => const AdminTeamScreen(),
-      28 => const AdminAuditScreen(),
-      29 => const AdminTrashScreen(),
-      30 => const AdminHomeBuilderScreen(),
-      31 => const AdminFlagsScreen(),
-      32 => const AdminSitePagesScreen(),
-      33 => const _SettingsSection(),
-      34 => const AdminRedirectsScreen(),
+      AdminDashboardScreen.recommendationsSection => const AdminRecommendationsScreen(),
+      22 => const AdminReviewsScreen(),
+      23 => const AdminCommentsScreen(),
+      24 => const AdminMessagesScreen(),
+      25 => const AdminReportsScreen(),
+      26 => const AdminPushScreen(),
+      27 => const AdminStepsSection(),
+      28 => const AdminTeamScreen(),
+      29 => const AdminAuditScreen(),
+      30 => const AdminTrashScreen(),
+      31 => const AdminHomeBuilderScreen(),
+      32 => const AdminFlagsScreen(),
+      33 => const AdminSitePagesScreen(),
+      34 => const _SettingsSection(),
+      35 => const AdminRedirectsScreen(),
       _ => const SizedBox(),
     };
   }
@@ -1353,6 +1363,8 @@ class _UsersSectionState extends ConsumerState<_UsersSection> {
     final id = p['id'] as String;
     final name = (p['full_name'] as String?)?.trim();
     final isBanned = p['is_banned'] == true;
+    // Null before 00098, when there is no such column to show or switch.
+    final restricted = p['posts_need_approval'] as bool?;
     final neighborhood = p['neighborhoods'] is Map
         ? (p['neighborhoods'] as Map)['name'] as String?
         : null;
@@ -1387,6 +1399,10 @@ class _UsersSectionState extends ConsumerState<_UsersSection> {
             if (isBanned) ...[
               const SizedBox(width: 6),
               AdminPill(tr('חסום', 'Blocked'), k.danger),
+            ],
+            if (restricted == true) ...[
+              const SizedBox(width: 6),
+              AdminPill(tr('המלצות באישור', 'Posts need approval'), k.warning),
             ],
           ],
         ),
@@ -1439,6 +1455,13 @@ class _UsersSectionState extends ConsumerState<_UsersSection> {
               icon: Icon(IconsaxPlusLinear.more, size: 20, color: k.muted),
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'edit', child: Text(tr('עריכה', 'Edit'))),
+                if (restricted != null)
+                  PopupMenuItem(
+                    value: restricted ? 'unrestrict' : 'restrict',
+                    child: Text(restricted
+                        ? tr('אפשר פרסום המלצות ללא אישור', 'Let posts publish without approval')
+                        : tr('המלצות רק אחרי אישור', 'Require approval for posts')),
+                  ),
                 PopupMenuItem(
                   value: 'ban',
                   child: Text(
@@ -1473,6 +1496,11 @@ class _UsersSectionState extends ConsumerState<_UsersSection> {
         } else {
           _askBanReason(id);
         }
+      case 'restrict' || 'unrestrict':
+        _run(
+          () => ref.read(adminProfilesProvider.notifier).updateProfile(id, {'posts_need_approval': action == 'restrict'}),
+          tr('נשמר', 'Saved'),
+        );
     }
   }
 

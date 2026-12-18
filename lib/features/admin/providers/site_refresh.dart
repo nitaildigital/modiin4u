@@ -54,7 +54,7 @@ Future<void> refreshSiteFor(String table, String id) async {
         await refreshSite(businesses: [id]);
       case 'articles':
         await refreshSite(articles: [id]);
-      case 'offers' || 'reviews' || 'jobs':
+      case 'offers' || 'reviews' || 'jobs' || 'posts':
         await businessOf(table, id);
       case 'comments':
         final c = await client.from('comments').select('entity_type, entity_id').eq('id', id).maybeSingle();

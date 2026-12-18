@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../providers/admin_reports_provider.dart';
 import '../admin_language.dart';
 import '../ui/admin_kit.dart';
+import '../widgets/post_view.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/supabase/supabase_config.dart';
 
@@ -109,6 +110,11 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                 tr('תגובות', 'Comments'),
                 _entityFilter == 'comment',
                 () => _toggleEntity('comment'),
+              ),
+              AdminFilterChip(
+                tr('המלצות', 'Recommendations'),
+                _entityFilter == 'post',
+                () => _toggleEntity('post'),
               ),
               AdminFilterChip(
                 tr('משתמשים', 'Users'),
@@ -409,7 +415,8 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                                     if ((status == 'open' ||
                                             status == 'reviewed') &&
                                         (r['entity_type'] == 'review' ||
-                                            r['entity_type'] == 'comment'))
+                                            r['entity_type'] == 'comment' ||
+                                            r['entity_type'] == 'post'))
                                       _IconAction(
                                         Icons.visibility_off_outlined,
                                         AppColors.error,
@@ -502,6 +509,11 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
       final client = SupabaseConfig.client;
       String? path;
       switch (type) {
+        // Shown here: the panel has the whole post, and a hidden or held one
+        // is nowhere else to be seen.
+        case 'post':
+          await _showPost(id);
+          return;
         // A conversation is not on the site: it is read in the panel's
         // Messages, where a reported one is marked.
         case 'conversation':
@@ -543,11 +555,36 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
     }
   }
 
+  Future<void> _showPost(String id) async {
+    final post = await SupabaseConfig.client
+        .from('posts')
+        .select('*, businesses!posts_business_id_fkey(name), events!posts_event_id_fkey(title), neighborhoods!posts_neighborhood_id_fkey(name)')
+        .eq('id', id)
+        .maybeSingle();
+    if (!mounted) return;
+    if (post == null) {
+      _toast(tr('הפריט כבר לא קיים', 'The item no longer exists'));
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: adminDir,
+        child: AlertDialog(
+          title: Text(post['author_name'] as String? ?? tr('המלצה', 'Recommendation')),
+          content: SizedBox(width: 480, child: SingleChildScrollView(child: PostView(post))),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('סגירה', 'Close')))],
+        ),
+      ),
+    );
+  }
+
   String _entityLabel(String t) => switch (t) {
     'business' => tr('עסק', 'Business'),
     'listing' => tr('נכס', 'Listing'),
     'review' => tr('ביקורת', 'Review'),
     'comment' => tr('תגובה', 'Comment'),
+    'post' => tr('המלצה', 'Recommendation'),
     'article' => tr('כתבה', 'Article'),
     'user' => tr('משתמש', 'User'),
     // 00080: read it in Messages.
@@ -559,6 +596,7 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
     'listing' => Icons.home_work_outlined,
     'review' => Icons.rate_review,
     'comment' => Icons.comment,
+    'post' => Icons.thumb_up_outlined,
     'article' => Icons.article,
     'user' => Icons.person,
     'conversation' => Icons.forum_outlined,
@@ -627,9 +665,9 @@ class _WhereReportsComeFromNote extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              tr('הדיווחים מגיעים מהאפליקציה: תושבים מדווחים על ביקורת, עסק או פארק, '
+              tr('הדיווחים מגיעים מהאפליקציה: תושבים מדווחים על המלצה, ביקורת, עסק או פארק, '
               'או מודעת נדל״ן. לאתר אין חשבונות תושבים, ולכן אין ממנו דיווחים.',
-              'Reports come from the app: residents report a review, a business or park, or a listing. The website has no resident accounts, so none come from it.'),
+              'Reports come from the app: residents report a recommendation, a review, a business or park, or a listing. The website has no resident accounts, so none come from it.'),
               style: TextStyle(
                 fontFamily: AppFonts.rubik,
                 fontSize: 12,

@@ -46,14 +46,15 @@ class AdminReportsNotifier extends AdminTableNotifier {
   Future<void> dismiss(String id, [String? resolution]) =>
       _close(id, 'dismissed', resolution);
 
-  /// Hides the reported review or reply and closes the report as resolved,
+  /// Hides the reported review, reply or recommendation and closes the report as resolved,
   /// in one step: resolving alone left the item on the site. Hidden, not
   /// deleted — Reviews and Comments can show it again.
   Future<void> hideAndResolve(String id, String entityType, String entityId) async {
     final table = switch (entityType) {
       'review' => 'reviews',
       'comment' => 'comments',
-      _ => throw ArgumentError('only a review or a reply can be hidden here'),
+      'post' => 'posts',
+      _ => throw ArgumentError('only a review, a reply or a recommendation can be hidden here'),
     };
     await updateRow(table, entityId, {'status': 'hidden'});
     unawaited(refreshSiteFor(table, entityId));

@@ -70,6 +70,10 @@ class AdminProfilesNotifier extends AdminTableNotifier {
     final fields = {
       'is_banned': banned,
       'ban_reason': banned ? (reason?.trim().isEmpty ?? true ? null : reason!.trim()) : null,
+      // A blocked resident goes back to approval, and stays there after
+      // unblocking until the restriction is lifted by hand (the client,
+      // 18 Dec). Left out before 00098, or blocking itself would fail.
+      if (banned && (loadedRow(id)?.containsKey('posts_need_approval') ?? false)) 'posts_need_approval': true,
     };
     await updateRow('profiles', id, fields);
     await recordAdminAction(

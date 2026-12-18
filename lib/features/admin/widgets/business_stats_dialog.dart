@@ -386,10 +386,29 @@ class _MonthlyReportDialogState extends State<_MonthlyReportDialog> {
       'p_to': _date(DateTime(month.year, month.month + 1, 0)),
     });
     final stats = _Stats.from(const [], List<Map<String, dynamic>>.from(rows as List));
-    return stats.isEmpty ? null : _write(month, stats);
+    final (posts, meToo) = await _recommendations(month);
+    return stats.isEmpty && posts == 0 ? null : _write(month, stats, posts, meToo);
   }
 
-  String _write(DateTime month, _Stats s) {
+  /// The residents' recommendations approved in the month and their "me too"
+  /// (00098). Zero when they cannot be read, so the report still comes out.
+  Future<(int, int)> _recommendations(DateTime month) async {
+    try {
+      final rows = await SupabaseConfig.client
+          .from('posts')
+          .select('me_too_count')
+          .eq('business_id', widget.businessId)
+          .eq('status', 'approved')
+          .gte('approved_at', israelToStored(month))
+          .lt('approved_at', israelToStored(DateTime(month.year, month.month + 1)));
+      return (rows.length, rows.fold<int>(0, (sum, r) => sum + ((r['me_too_count'] as num?)?.toInt() ?? 0)));
+    } catch (e) {
+      debugPrint('Monthly report, recommendations: $e');
+      return (0, 0);
+    }
+  }
+
+  String _write(DateTime month, _Stats s, int posts, int meToo) {
     // "1 times" reads as a machine's; Hebrew has its own word for once.
     String times(int n) => n == 1 ? tr('פעם אחת', 'once') : tr('$n פעמים', '$n times');
     String clicks(int n) => n == 1 ? tr('לחיצה אחת', '1 click') : tr('$n לחיצות', '$n clicks');
@@ -422,6 +441,9 @@ class _MonthlyReportDialogState extends State<_MonthlyReportDialog> {
         'reserve', 'deal', 'share', 'instagram', 'facebook', 'email',
       ])
         if (s.total(kind) > 0) line(kind, s.total(kind)),
+      if (posts == 1) tr('המלצה אחת חדשה של תושבים.', '1 new recommendation from residents.'),
+      if (posts > 1) tr('$posts המלצות חדשות של תושבים.', '$posts new recommendations from residents.'),
+      if (meToo > 0) tr('"גם אני" על ההמלצות האלה: $meToo.', '"Me too" on these recommendations: $meToo.'),
     ].join('\n');
   }
 
