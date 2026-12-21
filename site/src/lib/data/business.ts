@@ -160,6 +160,28 @@ export const primaryKinds = cache(async (): Promise<Record<string, Kind>> => {
   return Object.fromEntries(Object.entries(chosen).map(([id, c]) => [id, { category: c, rootSlug: rootOf(c) }]));
 });
 
+/** Every category a business is filed under, the narrowest first, each with
+ *  the slug at the top of its branch: what its schema.org type is read from
+ *  (schemaType), where the one category it is named by (primaryKinds) can be
+ *  a list like "פתוח בשבת" that says nothing of what it is. */
+export async function businessCategorySlugs(businessId: string): Promise<{ slug: string; rootSlug: string }[]> {
+  const [cats, links] = await Promise.all([activeCategories(), categoryLinks()]);
+  const byId = new Map(cats.map((c) => [c.id, c]));
+  const rootOf = (c: Cat) => {
+    let at = c;
+    for (let d = 0; d < 5 && at.parent_id; d++) {
+      const p = byId.get(at.parent_id);
+      if (!p) break;
+      at = p;
+    }
+    return at.slug;
+  };
+  return links.filter((l) => l.entity_id === businessId).map((l) => byId.get(l.category_id))
+    .filter((c): c is Cat => !!c && !NOT_A_KIND.test(c.name))
+    .sort((x, y) => Number(!x.parent_id) - Number(!y.parent_id))
+    .map((c) => ({ slug: c.slug, rootSlug: rootOf(c) }));
+}
+
 /** For a business filed under מסעדות or one of its sub-categories, the
  *  cuisines those sub-categories name, for its structured data
  *  (`servesCuisine`); null for any other business. A sub-category's name
@@ -208,7 +230,7 @@ const NOT_A_KIND = /כשר|ישפרו|שילת|מע["״]ר|פתוח|מרכזים
  *  a vet under a pizzeria): those in its narrowest category, or, when it is
  *  alone there, in the main category above it. The promoted first, then
  *  those with a photograph. [category] heads the row. */
-export async function similarBusinesses(b: Business, most = 8): Promise<{ cards: BusinessCard[]; category: Cat | null; kinds: Record<string, Kind> }> {
+export async function similarBusinesses(b: Business, most = 6): Promise<{ cards: BusinessCard[]; category: Cat | null; kinds: Record<string, Kind> }> {
   const [all, kinds, cats, links] = await Promise.all([activeBusinesses(), primaryKinds(), activeCategories(), categoryLinks()]);
   const members = new Map<string, Set<string>>();
   const add = (category: string, business: string) => {
@@ -229,8 +251,16 @@ export async function similarBusinesses(b: Business, most = 8): Promise<{ cards:
   const above = own.map((c) => (c.parent_id ? byId.get(c.parent_id) : undefined)).filter((c): c is Cat => !!c);
   const category = [...own, ...above].find((c) => others(c).length > 0) ?? null;
   if (!category) return { cards: [], category: null, kinds };
-  const rank = (x: BusinessCard) => (isPromoted(x) ? 0 : x.cover_url || x.og_image_url ? 1 : 2);
-  return { cards: others(category).sort((x, y) => rank(x) - rank(y)).slice(0, most), category, kinds };
+  // The paid ones first, as on the category pages, then the best rated (the
+  // client, 21 Dec); an unrated one after the rated, those with a photograph
+  // before those without.
+  const rank = (x: BusinessCard) => (isPromoted(x) ? 0 : 1);
+  const stars = (x: BusinessCard) => ((x.review_count ?? 0) > 0 ? x.rating ?? 0 : 0);
+  const photo = (x: BusinessCard) => (x.cover_url || x.og_image_url ? 0 : 1);
+  return {
+    cards: others(category).sort((x, y) => rank(x) - rank(y) || stars(y) - stars(x) || photo(x) - photo(y)).slice(0, most),
+    category, kinds,
+  };
 }
 
 /** Likes and "helpful" (00089) for a page's items, by id; who reacted is not

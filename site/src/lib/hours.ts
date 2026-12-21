@@ -14,34 +14,48 @@ export type Spans = [number, number][];
 const DAY = 24 * 60;
 const WEEK = 7 * DAY;
 const HE_DAYS: Record<string, number> = { 'ראשון': 0, 'שני': 1, 'שלישי': 2, 'רביעי': 3, 'חמישי': 4, 'שישי': 5, 'שבת': 6 };
+const SHORT_DAYS: Record<string, number> = { 'א': 0, 'ב': 1, 'ג': 2, 'ד': 3, 'ה': 4, 'ו': 5, 'ש': 6 };
+// A day as the lines write it: "ראשון", or "א׳" / "א'".
+const DAY_TOKEN = "ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|[אבגדהוש][׳']";
+const LINE = new RegExp(`^(?:יום )?(${DAY_TOKEN})(?:\\s*[–-]\\s*(?:יום )?(${DAY_TOKEN}))?:?\\s*(.+)$`);
+const dayOf = (token: string): number => HE_DAYS[token] ?? SHORT_DAYS[token[0]];
 
-/** The hours as written (hours_text), only when every line is one day as
- *  Google's listing writes it — "יום ראשון12:00–23:00", "יום שישי
- *  9:00–14:00, 17:00–22:00", "יום שבת סגור", "יום שבת פתוח 24 שעות" — and
- *  each day appears once. Anything else ("א-ה 8:00-23:00", a holiday note,
- *  Ensō's "יום שבת1") is not guessed at: null. [days] are the days the text
- *  names, the closed ones included. */
+/** The hours as written (hours_text), only when every line is a day, or a
+ *  run of days ("יום ראשון–חמישי", "א׳-ה׳"), as Google's listing writes it —
+ *  "יום ראשון12:00–23:00", "יום שישי 9:00–14:00, 17:00–22:00", "יום שבת
+ *  סגור", "יום שבת פתוח 24 שעות" — and each day appears once. Anything else
+ *  (a holiday note, Ensō's "יום שבת1") is not guessed at: null. [days] are
+ *  the days the text names, the closed ones included. */
 export function readHoursText(text: string | null | undefined): { days: Set<number>; openings: Opening[] } | null {
   if (!text?.trim()) return null;
   const days = new Set<number>();
   const openings: Opening[] = [];
   for (const raw of text.split('\n')) {
-    const line = raw.replace(/[‎‏ \r]/g, ' ').trim();
+    const line = raw.replace(/[‎‏ \r]/g, ' ').trim();
     if (!line) continue;
-    const m = /^יום (ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת):?\s*(.+)$/.exec(line);
+    const m = LINE.exec(line);
     if (!m) return null;
-    const day = HE_DAYS[m[1]];
-    if (days.has(day)) return null;
-    days.add(day);
-    const rest = m[2].trim();
-    if (rest === 'סגור') continue;
-    if (/^(פתוח )?24 שעות$/.test(rest)) { openings.push({ day, open: '00:00', close: '23:59' }); continue; }
-    for (const part of rest.split(/\s*,\s*/)) {
-      const r = /^(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})$/.exec(part);
-      if (!r) return null;
-      const open = r[1].padStart(5, '0'), close = r[2].padStart(5, '0');
-      if (+open.slice(0, 2) > 23 || +close.slice(0, 2) > 24) return null;
-      openings.push({ day, open, close });
+    const from = dayOf(m[1]);
+    const to = m[2] ? dayOf(m[2]) : from;
+    if (to < from) return null;
+    const rest = m[3].trim();
+    const times: [string, string][] = [];
+    if (rest !== 'סגור') {
+      if (/^(פתוח )?24 שעות$/.test(rest)) times.push(['00:00', '23:59']);
+      else {
+        for (const part of rest.split(/\s*,\s*/)) {
+          const r = /^(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})$/.exec(part);
+          if (!r) return null;
+          const open = r[1].padStart(5, '0'), close = r[2].padStart(5, '0');
+          if (+open.slice(0, 2) > 23 || +close.slice(0, 2) > 24) return null;
+          times.push([open, close]);
+        }
+      }
+    }
+    for (let day = from; day <= to; day++) {
+      if (days.has(day)) return null;
+      days.add(day);
+      for (const [open, close] of times) openings.push({ day, open, close });
     }
   }
   return days.size ? { days, openings } : null;

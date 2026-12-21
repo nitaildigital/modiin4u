@@ -5,7 +5,7 @@ import { getLang, tr, type Lang } from '@/lib/i18n';
 import { h1For, breadcrumb, href, SITE_NAME } from '@/lib/seo';
 import { SITE_URL } from '@/lib/config';
 import {
-  businessGallery, businessMenu, businessReviews, localName, similarBusinesses, primaryKinds, reactionCounts, restaurantCuisines, reviewReplies,
+  businessGallery, businessMenu, businessReviews, localName, similarBusinesses, businessCategorySlugs, primaryKinds, reactionCounts, restaurantCuisines, reviewReplies,
   type Business, type BusinessCard, type BusinessCategory, type Kind, type MenuItem,
 } from '@/lib/data/business';
 import { JsonLd } from '@/components/JsonLd';
@@ -18,6 +18,8 @@ import { DealTicket, JobRows } from './Blocks';
 import { groupMembers } from '@/lib/data/facebook-group';
 import { GroupStrip } from '@/components/group/GroupStrip';
 import { faqFromText, faqPage, type TextFaq } from '@/lib/faq';
+import { businessFaq, internationalPhone, isFood, schemaType, streetOf, type Faq as FaqItem } from '@/lib/business-seo';
+import { categoryPath } from '@/lib/routes';
 import { directionsUrl, shownPhone, telNumber, waNumber, withoutMarks } from '@/lib/contact';
 import { BusinessUI, BackButton, CallMenu, CoverPhoto, ExpandableText, GalleryStrip, PhotoThumb, ShareMenu, ShowAllPhotos, TrackedLink } from './ui';
 import { DesktopReviews, PhoneReviews, type ReviewView } from './Reviews';
@@ -112,6 +114,9 @@ type View = {
   /** The common questions at the end of the description, when it has them
    *  (faqFromText): [about] is then the text before them. */
   faq: TextFaq;
+  /** The questions worked out from the row (businessFaq), printed once and
+   *  said to Google from the same list. */
+  faqs: FaqItem[];
   cover: string | null; photos: string[];
   /** The week's openings for the live status, and as the table prints them. */
   spans: Spans | null; days: DayRow[] | null; hoursText: string | null;
@@ -140,10 +145,10 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
   const lang = await getLang();
   const t = tr(lang);
   const he = lang === 'he';
-  const [gallery, raw, menuRows, kinds, similar, cuisines, deals, jobs] = await Promise.all([
+  const [gallery, raw, menuRows, kinds, similar, cuisines, deals, jobs, filed] = await Promise.all([
     businessGallery(b.id), businessReviews(b.id), businessMenu(b.id), primaryKinds(), similarBusinesses(b),
     b.kind === 'park' ? null : restaurantCuisines(b.id),
-    dealsByBusiness(), b.kind === 'park' ? [] : jobsOfBusiness(b.id),
+    dealsByBusiness(), b.kind === 'park' ? [] : jobsOfBusiness(b.id), businessCategorySlugs(b.id),
   ]);
   const replies = await reviewReplies(raw.map((r) => r.id));
   const recommended = await businessRecommendations(b.id);
@@ -172,6 +177,7 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
     kind: k ? localName(k.category.name, k.category.name_en, lang) : null,
     about: faq.before,
     faq,
+    faqs: [],
     cover: b.cover_url || b.og_image_url || null,
     photos,
     spans: spansOf(b),
@@ -216,20 +222,36 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
     owner: isPark ? null : b.owner_id,
   };
 
+  v.faqs = businessFaq({
+    name, he, address: b.address, days: v.days, saturday: v.days?.[6] ?? null, openOnShabbat: b.open_on_shabbat,
+    phone: v.phone, website: v.website, order: v.order, menu: v.menuLink, reserve: v.reserve,
+  });
+
   const image = b.og_image_url || b.cover_url;
+  // The type its category names (Restaurant, BarOrPub, Dentist …); a park is
+  // a Park, and any place with cuisines is at least a Restaurant.
+  const type = isPark ? 'Park' : cuisines?.length ? 'Restaurant' : schemaType(filed);
   const ld: Record<string, unknown> = {
-    '@context': 'https://schema.org', '@type': isPark ? 'Park' : cuisines ? 'Restaurant' : 'LocalBusiness',
+    '@context': 'https://schema.org', '@type': type,
     name: b.name, url: SITE_URL + href(path),
   };
   if (cuisines?.length) ld.servesCuisine = cuisines;
-  if (b.address) ld.address = { '@type': 'PostalAddress', streetAddress: b.address, addressLocality: CITY, addressCountry: 'IL' };
-  if (v.tel) ld.telephone = v.phone;
+  const description = b.short_description?.replace(/\s+/g, ' ').trim();
+  if (description) ld.description = description;
+  const street = streetOf(b.address);
+  if (street) ld.address = { '@type': 'PostalAddress', streetAddress: street, addressLocality: CITY, addressCountry: 'IL' };
+  const telephone = internationalPhone(b.phone);
+  if (v.tel && telephone) ld.telephone = telephone;
   if (b.latitude && b.longitude) ld.geo = { '@type': 'GeoCoordinates', latitude: b.latitude, longitude: b.longitude };
   if (image) ld.image = image;
-  // No aggregateRating (the client, 10 Dec): the stars come from the site's
-  // own reviews, some written by the newsroom, and Google allows no review
-  // markup for a business the site itself rates — it can bring a manual
-  // action. The page still shows the reviews.
+  if (b.logo_url) ld.logo = b.logo_url;
+  // The stars are the site's own approved reviews, counted here from the
+  // rows (the client, 21 Dec — his answer to the 10 Dec one, which left
+  // them out): only a business with at least one has a rating.
+  if (!isPark && raw.length > 0) {
+    const sum = raw.reduce((n, r) => n + (r.rating ?? 0), 0);
+    ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: Math.round((sum / raw.length) * 10) / 10, reviewCount: raw.length };
+  }
   // The hours the panel keeps (not Google's, which the page reads live), so
   // search can show them under the result; days with the same hours share
   // one entry.
@@ -238,11 +260,18 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
   const spec = openingHours(b);
   const fromText = spec.length ? [] : openingHoursFromText(v.hoursText);
   if (spec.length || fromText.length) ld.openingHoursSpecification = spec.length ? spec : fromText;
-  if (cuisines?.length && b.cta_reserve_url?.trim()) ld.acceptsReservations = true;
-  // The business's own site and Instagram, for Google to tie the page to
-  // them. A link with a query is an ordering or tracking link (a few
-  // businesses' "website" is one), not where the business lives: left out.
-  const links = [v.website, v.instagram].filter(Boolean).map(webLink).filter((u) => !u.includes('?'));
+  if (v.reserve && isFood(type)) ld.acceptsReservations = true;
+  if (v.menuLink && isFood(type)) ld.hasMenu = v.menuLink;
+  const actions = [
+    v.reserve && { '@type': 'ReserveAction', target: v.reserve },
+    v.order && { '@type': 'OrderAction', target: v.order },
+  ].filter(Boolean);
+  if (actions.length) ld.potentialAction = actions;
+  // The business's social profiles, for Google to tie the page to them
+  // (the client, 21 Dec: not its website). The panel keeps an Instagram
+  // address and no Facebook one. A link with a query is a tracking link,
+  // not a profile: left out.
+  const links = [v.instagram].filter(Boolean).map(webLink).filter((u) => !u.includes('?'));
   if (links.length) ld.sameAs = links;
   const section: [string, string] = path.startsWith('/professionals/')
     ? ['אנשי מקצוע', '/professionals/']
@@ -251,9 +280,12 @@ export async function BusinessPage({ b, path }: { b: Business; path: string }) {
   return (
     <BusinessUI businessId={b.id} photos={photos} alts={alts}>
       <GetAppProvider he={he} ios={stores.ios} android={stores.android}>
-      <JsonLd data={[ld, breadcrumb([[SITE_NAME, '/'], section, [b.name, path]]), faqPage(faq.items)].filter(Boolean)} />
+      <JsonLd data={[ld, breadcrumb([[SITE_NAME, '/'], section, [b.name, path]]), faqPage(v.faqs)].filter(Boolean)} />
       <div className="hidden desk:block"><Desktop v={v} /></div>
       <div className="desk:hidden"><Phone v={v} /></div>
+      {/* Once, for both layouts: the same questions twice in the HTML would
+          say each of them twice to Google. */}
+      {v.faqs.length > 0 ? <Faq v={v} /> : <div className="hidden h-[120px] desk:block" />}
       </GetAppProvider>
     </BusinessUI>
   );
@@ -278,7 +310,6 @@ function Desktop({ v }: { v: View }) {
               <GroupStrip placement="business" members={v.members} lang={v.lang} />
             </div>
             {v.about && <About v={v} />}
-            {v.faq.items.length > 0 && <Faq v={v} />}
             {/* The menu the panel keeps — not a park's. */}
             {!v.isPark && v.menu.length > 0 && <DesktopMenu v={v} />}
             {v.photos.length > 0 && (
@@ -317,12 +348,12 @@ function Desktop({ v }: { v: View }) {
           </h2>
           {/* Two across, three on a laptop, five on a wide screen — and only
               as many as fit one row. */}
-          <ul className="mt-[30px] grid grid-cols-3 gap-6 min-[1560px]:grid-cols-5 [&>li:nth-child(n+4)]:hidden min-[1560px]:[&>li:nth-child(n+4)]:block">
-            {more.slice(0, 5).map((x) => <li key={x.id}><SmallCard x={x} kind={kinds[x.id]} deal={deals.get(x.id)} lang={v.lang} /></li>)}
+          <ul className="mt-[30px] grid grid-cols-3 gap-6">
+            {more.map((x) => <li key={x.id}><SmallCard x={x} kind={kinds[x.id]} deal={deals.get(x.id)} lang={v.lang} /></li>)}
           </ul>
+          <AllInCategory v={v} />
         </section>
       )}
-      <div className="h-[120px]" />
     </>
   );
 }
@@ -333,6 +364,20 @@ const jobsTitle = (v: View) => v.t(`דרושים ב${v.name}`, `Jobs at ${v.name
  *  they share, in the panel's own words for it. */
 const similarTitle = ({ similar: { category: c }, lang, t }: View) =>
   (c ? t(`עוד ${c.name}`, `More: ${localName(c.name, c.name_en, lang)}`) : '');
+
+/** The link under the row of similar businesses: all of the category. */
+function AllInCategory({ v, className = '' }: { v: View; className?: string }) {
+  const c = v.similar.category;
+  if (!c) return null;
+  const name = localName(c.name, c.name_en, v.lang);
+  return (
+    <p className={`mt-6 ${className}`}>
+      <Link prefetch={false} href={href(categoryPath(c.slug))} className="font-semibold text-midblue underline-offset-4 hover:underline">
+        {v.t(`לכל ${c.name} ←`, `All ${name} →`)}
+      </Link>
+    </p>
+  );
+}
 
 /** The cover across the page, the logo and the name over it. */
 function Hero({ v }: { v: View }) {
@@ -361,7 +406,7 @@ function Hero({ v }: { v: View }) {
               {kosher && <GlassPill icon="/web/business/check14.svg" label={he ? kosher : 'Kosher'} />}
               {/* The app's 👍 beside the rating (00089); liking is the app's. */}
               <AppAction label={t('לייק', 'Like')} className="flex items-center gap-[7px] rounded-full border border-white/50 bg-white/10 px-3 py-2 text-sm text-white hover:bg-white/20">
-                <Like1 size={14} color="#FFFFFF" />{v.likes > 0 ? v.likes : t('לייק', 'Like')}
+                <Like1 aria-hidden size={14} color="#FFFFFF" />{v.likes > 0 ? v.likes : t('לייק', 'Like')}
               </AppAction>
             </div>
             <p className="mt-6 flex min-h-5 items-center gap-3 text-base text-white">
@@ -394,13 +439,13 @@ function HeroActions({ v }: { v: View }) {
   const glass = `${base} border border-white/50 bg-black/45 text-white hover:bg-black/60`;
   return (
     <div className="mt-6 flex flex-wrap gap-3">
-      {v.order && <TrackedLink stat="order" href={v.order} className={solid}><ShoppingBag size={18} color="currentColor" />{orderLabel(v.order, t)}</TrackedLink>}
-      {v.tel && <CallMenu phone={v.phone} he={he}><span className={v.order ? glass : solid}><Call size={18} color="currentColor" />{t('התקשרו', 'Call')}</span></CallMenu>}
+      {v.order && <TrackedLink stat="order" href={v.order} className={solid}><ShoppingBag aria-hidden size={18} color="currentColor" />{orderLabel(v.order, t)}</TrackedLink>}
+      {v.tel && <CallMenu phone={v.phone} he={he}><span className={v.order ? glass : solid}><Call aria-hidden size={18} color="currentColor" />{t('התקשרו', 'Call')}</span></CallMenu>}
       {v.wa && <TrackedLink stat="whatsapp" href={`https://wa.me/${v.wa}`} className={glass}><WhatsAppMark size={20} />{t('וואטסאפ', 'WhatsApp')}</TrackedLink>}
-      {v.menuLink && <TrackedLink stat="menu" href={v.menuLink} className={glass}><MenuBoard size={18} color="currentColor" />{t('תפריט', 'Menu')}</TrackedLink>}
-      {v.reserve && <TrackedLink stat="reserve" href={v.reserve} className={glass}><Calendar size={18} color="currentColor" />{t('הזמנת שולחן', 'Book a table')}</TrackedLink>}
+      {v.menuLink && <TrackedLink stat="menu" href={v.menuLink} className={glass}><MenuBoard aria-hidden size={18} color="currentColor" />{t('תפריט', 'Menu')}</TrackedLink>}
+      {v.reserve && <TrackedLink stat="reserve" href={v.reserve} className={glass}><Calendar aria-hidden size={18} color="currentColor" />{t('הזמנת שולחן', 'Book a table')}</TrackedLink>}
       {v.directions && <TrackedLink stat="directions" href={v.directions} className={glass}><DirectionMark size={16} />{t('ניווט', 'Navigate')}</TrackedLink>}
-      {v.website && <TrackedLink stat="website" href={webLink(v.website)} className={glass}><Global size={18} color="currentColor" />{t('אתר', 'Website')}</TrackedLink>}
+      {v.website && <TrackedLink stat="website" href={webLink(v.website)} className={glass}><Global aria-hidden size={18} color="currentColor" />{t('אתר', 'Website')}</TrackedLink>}
       <SaveButton item={savedOf(v)} lang={v.lang} className="grid size-11 place-items-center rounded-full border border-white/50 bg-black/45 text-white hover:bg-black/60" />
     </div>
   );
@@ -416,14 +461,14 @@ function Features({ b, t, he, className = '' }: { b: Business; t: T; he: boolean
   const kosher = kosherLabel(b.kosher_level);
   const c = { size: 18, color: '#123A72' };
   const all: [React.ReactNode, string][] = [
-    b.has_delivery && [<TruckFast key="i" {...c} />, t('משלוחים', 'Delivery')],
-    b.open_on_shabbat && [<Clock key="i" {...c} />, t('פתוח בשבת', 'Open on Shabbat')],
-    b.has_takeaway && [<Bag2 key="i" {...c} />, t('איסוף עצמי', 'Takeaway')],
-    kosher && [<Verify key="i" {...c} />, !he ? 'Kosher' : kosher === 'כשר' ? kosher : `כשר · ${kosher}`],
-    b.has_parking && [<Car key="i" {...c} />, t('חניה', 'Parking')],
+    b.has_delivery && [<TruckFast aria-hidden key="i" {...c} />, t('משלוחים', 'Delivery')],
+    b.open_on_shabbat && [<Clock aria-hidden key="i" {...c} />, t('פתוח בשבת', 'Open on Shabbat')],
+    b.has_takeaway && [<Bag2 aria-hidden key="i" {...c} />, t('איסוף עצמי', 'Takeaway')],
+    kosher && [<Verify aria-hidden key="i" {...c} />, !he ? 'Kosher' : kosher === 'כשר' ? kosher : `כשר · ${kosher}`],
+    b.has_parking && [<Car aria-hidden key="i" {...c} />, t('חניה', 'Parking')],
     b.is_accessible && [<AccessibleMark key="i" size={18} className="text-midblue" />, t('נגיש', 'Accessible')],
-    b.has_outdoor && [<Sun1 key="i" {...c} />, t('ישיבה בחוץ', 'Outdoor seating')],
-    b.pet_friendly && [<Pet key="i" {...c} />, t('ידידותי לחיות מחמד', 'Pet friendly')],
+    b.has_outdoor && [<Sun1 aria-hidden key="i" {...c} />, t('ישיבה בחוץ', 'Outdoor seating')],
+    b.pet_friendly && [<Pet aria-hidden key="i" {...c} />, t('ידידותי לחיות מחמד', 'Pet friendly')],
   ].filter(Boolean) as [React.ReactNode, string][];
   if (!all.length) return null;
   return (
@@ -442,7 +487,7 @@ function HeroLogo({ url, isPark }: { url: string | null; isPark: boolean }) {
     <span className="flex size-[140px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
       {url ? <img src={sized(url, 140)} alt="" className="size-full object-contain" />
         : isPark ? <img src="/icons/m_municipal_parks.svg" alt="" width={56} height={56} />
-          : <Shop size={48} color="#123A72" />}
+          : <Shop aria-hidden size={48} color="#123A72" />}
     </span>
   );
 }
@@ -468,31 +513,28 @@ function About({ v }: { v: View }) {
   );
 }
 
-/** The description's common questions as an accordion: the newsroom's
- *  line ("שאלות נפוצות על …") the section's heading, each question a heading
- *  that opens its answer, the closing note (if any) after them. The answers
- *  are in the HTML while closed, for search to read with the FAQPage data.
- *  [phone]: the phone's copy, with heading roles instead of tags. */
-function Faq({ v, phone = false }: { v: View; phone?: boolean }) {
-  const { faq } = v;
-  const H2 = phone ? 'p' : 'h2';
-  const H3 = phone ? 'p' : 'h3';
+/** The business's common questions, printed once for both layouts. Each
+ *  answer is the same text the FAQPage data says. */
+function Faq({ v }: { v: View }) {
+  const { faq, name, t } = v;
+  const heading = t(`שאלות נפוצות על ${name}`, `Frequently asked questions about ${name}`);
   return (
-    <section className={phone ? 'mx-4 border-b border-line py-6' : 'max-w-[896px]'}>
-      <H2 {...(phone ? { role: 'heading', 'aria-level': 2 } : {})} dir={dirOf(faq.title)} className={phone ? phoneTitle : title}>{faq.title}</H2>
-      <div className={`${phone ? 'mt-3' : 'mt-6'} divide-y divide-line border-y border-line`}>
-        {faq.items.map((q, i) => (
-          <details key={i} className="group">
-            <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden ${phone ? 'py-3.5' : 'py-4'}`}>
-              <H3 {...(phone ? { role: 'heading', 'aria-level': 3 } : {})} dir={dirOf(q.question)}
-                className={phone ? 'text-sm font-semibold text-[#1F1F1F]' : 'text-lg font-semibold text-black'}>{q.question}</H3>
-              <ArrowDown2 size={phone ? 16 : 20} color="#123A72" className="shrink-0 transition-transform group-open:rotate-180" />
-            </summary>
-            <p dir={dirOf(q.answer)} className={`whitespace-pre-line pb-4 leading-[1.6] text-[#3D3D3D] ${phone ? 'text-sm' : 'text-base'}`}>{q.answer}</p>
-          </details>
-        ))}
+    <section className="wrap pb-24 desk:pb-[120px]">
+      <div className="max-w-[896px] px-4 desk:px-0">
+        <h2 dir={dirOf(heading)} className={`${title} !text-lg desk:!text-2xl`}>{heading}</h2>
+        <div className="mt-4 divide-y divide-line border-y border-line desk:mt-6">
+          {v.faqs.map((q, i) => (
+            <details key={i} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 desk:py-4 [&::-webkit-details-marker]:hidden">
+                <h3 dir={dirOf(q.question)} className="text-sm font-semibold text-[#1F1F1F] desk:text-lg desk:text-black">{q.question}</h3>
+                <ArrowDown2 size={18} color="#123A72" aria-hidden className="shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p dir={dirOf(q.answer)} className="whitespace-pre-line pb-4 text-sm leading-[1.6] text-[#3D3D3D] desk:text-base">{q.answer}</p>
+            </details>
+          ))}
+        </div>
+        {faq.after && <p dir={dirOf(faq.after)} className="mt-4 whitespace-pre-line text-xs leading-[1.6] text-[#6D6D6D] desk:text-sm">{faq.after}</p>}
       </div>
-      {faq.after && <p dir={dirOf(faq.after)} className={`mt-4 whitespace-pre-line leading-[1.6] text-[#6D6D6D] ${phone ? 'text-xs' : 'text-sm'}`}>{faq.after}</p>}
     </section>
   );
 }
@@ -612,7 +654,7 @@ function MoreInfo({ v }: { v: View }) {
       <h2 className="mb-1 font-nunito text-xl font-semibold text-midblue">{t('מידע נוסף', 'More Info')}</h2>
       {v.owner && (
         <MessageBusiness lang={v.lang} businessId={v.b.id} ownerId={v.owner} className="text-start">
-          <InfoRow icon={<MessageText size={20} color="#123A72" />} label={t('הודעה', 'Message')} value={t('כתבו לעסק', 'Write to the business')} />
+          <InfoRow icon={<MessageText aria-hidden size={20} color="#123A72" />} label={t('הודעה', 'Message')} value={t('כתבו לעסק', 'Write to the business')} />
         </MessageBusiness>
       )}
       {v.website && (
@@ -658,7 +700,7 @@ function SmallCard({ x, kind, deal, lang }: { x: BusinessCard; kind?: Kind; deal
   return (
     <Link prefetch={false} href={href(`/business/${x.slug || x.id}/`)} className="flex h-[348px] flex-col overflow-hidden rounded-xl border border-line bg-white">
       <span className="relative flex h-[200px] shrink-0 items-center justify-center bg-gradient-to-r from-[#0058B5] to-[#010A36]">
-        {photo ? <img src={sized(photo, 320)} alt="" loading="lazy" className="size-full object-cover" /> : <Shop size={40} color="rgba(255,255,255,0.6)" />}
+        {photo ? <img src={sized(photo, 320)} alt="" loading="lazy" className="size-full object-cover" /> : <Shop aria-hidden size={40} color="rgba(255,255,255,0.6)" />}
         {isPromoted(x) && <SponsoredPill lang={lang} className="absolute start-3 top-3" />}
         {deal ? <DealPill label={dealTag(deal, lang)} className="absolute bottom-3 start-3" />
           : x.open_on_shabbat && <ShabbatPill lang={lang} className="absolute bottom-3 start-3" />}
@@ -715,7 +757,7 @@ function Phone({ v }: { v: View }) {
   const hasMenu = !v.isPark && v.menu.length > 0;
   const hasHours = !!(v.days || v.hoursText || b.google_place_id);
   const hasPlace = hasHours || !!b.address?.trim() || v.hasPlace;
-  const about = v.about || (v.faq.items.length ? '' : null);
+  const about = v.about || null;
   const tabs = [
     ...(about !== null ? [{ id: 'p-about', label: t('סקירה', 'Overview') }] : []),
     ...(hasMenu ? [{ id: 'p-menu', label: t('תפריט', 'Menu') }] : []),
@@ -737,14 +779,14 @@ function Phone({ v }: { v: View }) {
           <BackButton fallback={href('/business/')} label={t('חזרה', 'Back')} />
           <span className="flex-1" />
           <SaveButton item={savedOf(v)} lang={v.lang} className={round} />
-          <ShareMenu title={v.name} he={he} nativeFirst><span className={round}><Export size={20} color="currentColor" /></span></ShareMenu>
+          <ShareMenu title={v.name} he={he} nativeFirst><span className={round}><Export aria-hidden size={20} color="currentColor" /></span></ShareMenu>
         </div>
         <div className="relative px-4 pb-5 pt-24">
           <p className="flex flex-wrap items-center gap-2 text-white">
             {v.kind && <span className="rounded-full bg-[#0033AC] px-2.5 py-1.5 text-xs font-medium leading-[15px]">{v.kind}</span>}
             {v.promoted && <SponsoredPill lang={v.lang} className="border border-white/40" />}
             {count > 0 && (
-              <span className="flex items-center gap-1 text-sm font-medium"><Star1 size={16} color="#FFC107" variant="Bold" />{(b.rating ?? 0).toFixed(1)} <span className="font-normal text-white/85">({count})</span></span>
+              <span className="flex items-center gap-1 text-sm font-medium"><Star1 aria-hidden size={16} color="#FFC107" variant="Bold" />{(b.rating ?? 0).toFixed(1)} <span className="font-normal text-white/85">({count})</span></span>
             )}
           </p>
           <div className="mt-3 flex items-center gap-3">
@@ -757,7 +799,7 @@ function Phone({ v }: { v: View }) {
           </div>
           <p className="mt-3 flex min-h-5 items-center gap-2 text-sm text-white">
             <LiveStatus hours={v.spans} lang={v.lang} dark className="shrink-0" />
-            {street && <span className="flex min-w-0 items-center gap-1"><Location size={16} color="currentColor" className="shrink-0" /><span dir={dirOf(street)} className="truncate">{street}</span></span>}
+            {street && <span className="flex min-w-0 items-center gap-1"><Location aria-hidden size={16} color="currentColor" className="shrink-0" /><span dir={dirOf(street)} className="truncate">{street}</span></span>}
           </p>
         </div>
       </div>
@@ -776,7 +818,6 @@ function Phone({ v }: { v: View }) {
               <div className="mt-3"><ExpandableText text={v.about} more={t('הצג עוד', 'See more')} less={t('הצג פחות', 'See less')} className="text-sm leading-[1.6] text-[#3D3D3D]" /></div>
             </section>
           )}
-          {v.faq.items.length > 0 && <Faq v={v} phone />}
         </div>
       )}
       {hasMenu && (
@@ -802,7 +843,7 @@ function Phone({ v }: { v: View }) {
               {b.address?.trim() && <p dir={dirOf(b.address)} className={`text-sm font-medium text-ink ${he ? 'text-right' : 'text-left'}`}>{b.address}</p>}
               {b.neighborhood_id && neighborhood && (
                 <Link href={href(`/neighborhood/${b.neighborhood_id}/`)} className="flex min-h-11 items-center gap-2 text-sm font-medium text-midblue">
-                  <Buildings2 size={16} color="#123A72" /><span className="truncate">{neighborhood}</span><ArrowLeft2 size={14} color="#123A72" className="ltr:-scale-x-100" />
+                  <Buildings2 aria-hidden size={16} color="#123A72" /><span className="truncate">{neighborhood}</span><ArrowLeft2 aria-hidden size={14} color="#123A72" className="ltr:-scale-x-100" />
                 </Link>
               )}
               <NavLinks v={v} className="mt-3" />
@@ -838,6 +879,7 @@ function Phone({ v }: { v: View }) {
           <ul className="mt-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none]">
             {v.similar.cards.map((x) => <li key={x.id} className="w-[270px] shrink-0 snap-start"><SmallCard x={x} kind={v.similar.kinds[x.id]} deal={v.similar.deals.get(x.id)} lang={v.lang} /></li>)}
           </ul>
+          <AllInCategory v={v} className="px-4" />
         </section>
       )}
       <ActionBar tel={v.tel} wa={v.wa} directions={v.directions} lang={v.lang} />
@@ -853,15 +895,15 @@ function PhoneActions({ v }: { v: View }) {
   const c = { size: 18, color: 'currentColor' };
   return (
     <div className="flex gap-2 overflow-x-auto px-4 py-4 [scrollbar-width:none]">
-      {v.order && <TrackedLink stat="order" href={v.order} className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-midblue px-5 text-sm font-medium text-white"><ShoppingBag {...c} />{orderLabel(v.order, t)}</TrackedLink>}
-      {v.menuLink && <TrackedLink stat="menu" href={v.menuLink} className={pill}><MenuBoard {...c} />{t('תפריט', 'Menu')}</TrackedLink>}
-      {v.reserve && <TrackedLink stat="reserve" href={v.reserve} className={pill}><Calendar {...c} />{t('הזמנת שולחן', 'Book a table')}</TrackedLink>}
+      {v.order && <TrackedLink stat="order" href={v.order} className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-midblue px-5 text-sm font-medium text-white"><ShoppingBag aria-hidden {...c} />{orderLabel(v.order, t)}</TrackedLink>}
+      {v.menuLink && <TrackedLink stat="menu" href={v.menuLink} className={pill}><MenuBoard aria-hidden {...c} />{t('תפריט', 'Menu')}</TrackedLink>}
+      {v.reserve && <TrackedLink stat="reserve" href={v.reserve} className={pill}><Calendar aria-hidden {...c} />{t('הזמנת שולחן', 'Book a table')}</TrackedLink>}
       {v.directions && <TrackedLink stat="directions" href={v.directions} className={pill}><DirectionMark size={16} />{t('ניווט', 'Navigate')}</TrackedLink>}
-      {v.website && <TrackedLink stat="website" href={webLink(v.website)} className={pill}><Global {...c} />{t('אתר', 'Website')}</TrackedLink>}
-      {v.instagram && <TrackedLink stat="instagram" href={webLink(v.instagram)} className={pill}><Instagram {...c} />{t('אינסטגרם', 'Instagram')}</TrackedLink>}
-      {v.owner && <MessageBusiness lang={v.lang} businessId={v.b.id} ownerId={v.owner} className={pill}><MessageText {...c} />{t('הודעה', 'Message')}</MessageBusiness>}
+      {v.website && <TrackedLink stat="website" href={webLink(v.website)} className={pill}><Global aria-hidden {...c} />{t('אתר', 'Website')}</TrackedLink>}
+      {v.instagram && <TrackedLink stat="instagram" href={webLink(v.instagram)} className={pill}><Instagram aria-hidden {...c} />{t('אינסטגרם', 'Instagram')}</TrackedLink>}
+      {v.owner && <MessageBusiness lang={v.lang} businessId={v.b.id} ownerId={v.owner} className={pill}><MessageText aria-hidden {...c} />{t('הודעה', 'Message')}</MessageBusiness>}
       {/* The app's 👍 (00089); liking is the app's. */}
-      <AppAction label={t('לייק', 'Like')} className={pill}><Like1 {...c} />{v.likes > 0 ? v.likes : t('לייק', 'Like')}</AppAction>
+      <AppAction label={t('לייק', 'Like')} className={pill}><Like1 aria-hidden {...c} />{v.likes > 0 ? v.likes : t('לייק', 'Like')}</AppAction>
     </div>
   );
 }
@@ -883,7 +925,7 @@ function PhoneSummary({ v }: { v: View }) {
         {[5, 4, 3, 2, 1].map((s) => (
           <div key={s} className="flex h-[22px] items-center">
             <span className="w-3 text-sm font-medium text-black">{s}</span>
-            <Star1 size={12} color="#FFC107" variant="Bold" className="ms-2" />
+            <Star1 aria-hidden size={12} color="#FFC107" variant="Bold" className="ms-2" />
             <span className="ms-[11px] h-1.5 flex-1 overflow-hidden rounded-md bg-line"><span className="block h-full rounded-md bg-turquoise" style={{ width: `${pct(s)}%` }} /></span>
             <span className="ms-[11px] w-[38px] text-end text-xs font-medium text-[#6D6D6D]">{pct(s)}%</span>
           </div>
@@ -896,7 +938,7 @@ function PhoneSummary({ v }: { v: View }) {
 function PhoneStars({ value, size, className = '' }: { value: number; size: number; className?: string }) {
   return (
     <span className={`flex ${className}`}>
-      {[1, 2, 3, 4, 5].map((i) => <Star1 key={i} size={size} color={i <= value ? '#FFC107' : '#D1D1D1'} variant="Bold" />)}
+      {[1, 2, 3, 4, 5].map((i) => <Star1 aria-hidden key={i} size={size} color={i <= value ? '#FFC107' : '#D1D1D1'} variant="Bold" />)}
     </span>
   );
 }
