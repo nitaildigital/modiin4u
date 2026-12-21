@@ -62,8 +62,10 @@ const ROWS_PER_LOAD = 2;
  *  [phoneOnly] draws only the phone layout: with `?category=` in the address
  *  the website shows the category browser instead, and the phone this list
  *  opened on that category. */
-export function EventsHome({ lang, heading, headingIsH1, events, categories, byEvent, initialFilter, phoneOnly = false }: {
-  lang: Lang; heading: string; headingIsH1: boolean; events: EventCard[]; categories: EventCategory[];
+export function EventsHome({ lang, heading, headingIsH1, intro, events, categories, byEvent, initialFilter, phoneOnly = false }: {
+  lang: Lang; heading: string; headingIsH1: boolean;
+  /** The paragraph under the heading that the panel keeps (site_pages, slug events); none until written. */
+  intro?: string; events: EventCard[]; categories: EventCategory[];
   byEvent: Record<string, EventCategory[]>; initialFilter: string; phoneOnly?: boolean;
 }) {
   const t = (he: string, en: string) => (lang === 'he' ? he : en);
@@ -131,7 +133,7 @@ export function EventsHome({ lang, heading, headingIsH1, events, categories, byE
             <div className="relative flex flex-col items-center desk:pt-[152px]">
               <div className="flex h-[52px] w-full items-center px-[15px] desk:h-auto desk:justify-center desk:px-6">
                 <Link href="/" aria-label={t('חזרה', 'Back')} className="flex size-6 shrink-0 items-center justify-center text-[#3D3D3D] desk:hidden">
-                  <span className="rtl:-scale-x-100"><ArrowLeft size={24} color="currentColor" /></span>
+                  <span className="rtl:-scale-x-100"><ArrowLeft aria-hidden size={24} color="currentColor" /></span>
                 </Link>
                 <Heading className="min-w-0 flex-1 text-center text-base font-medium text-black desk:flex-none desk:font-nunito desk:text-[44px] desk:font-semibold desk:leading-[1.25] desk:text-white">
                   {heading}
@@ -158,6 +160,14 @@ export function EventsHome({ lang, heading, headingIsH1, events, categories, byE
           </div>
         </div>
       </section>
+
+      {intro && (
+        <section className="wrap px-4 pt-5 desk:px-0 desk:pt-10">
+          <div className="mx-auto max-w-[900px] space-y-3 text-center text-sm leading-[1.6] text-[#3D3D3D] desk:text-base">
+            {intro.split(/\n\s*\n/).map((p, i) => <p key={i} className="whitespace-pre-line">{p.trim()}</p>)}
+          </div>
+        </section>
+      )}
 
       {/* ── The website: the circles open the category browser ── */}
       {!phoneOnly && circles.length > 0 && (
@@ -187,7 +197,7 @@ export function EventsHome({ lang, heading, headingIsH1, events, categories, byE
           <div className="mt-8">
             {found.length === 0 ? (
               <div className="flex flex-col items-center rounded-xl border border-line px-6 py-[72px] text-center">
-                {searching ? <SearchStatus size={44} color="rgba(95,94,90,0.5)" /> : <Calendar1 size={44} color="rgba(95,94,90,0.5)" />}
+                {searching ? <SearchStatus aria-hidden size={44} color="rgba(95,94,90,0.5)" /> : <Calendar1 aria-hidden size={44} color="rgba(95,94,90,0.5)" />}
                 <p className="mt-4 font-nunito text-xl font-semibold text-navy">
                   {searching ? t('אין אירועים שתואמים לחיפוש', 'No events match your search') : t('אין אירועים קרובים', 'No upcoming events')}
                 </p>
@@ -249,7 +259,7 @@ export function EventsHome({ lang, heading, headingIsH1, events, categories, byE
           <div className="mt-3">
             {phoneList.length === 0 ? (
               <div className="flex flex-col items-center px-6 py-12 text-center">
-                {searching ? <SearchStatus size={48} color="#9E9E9E" /> : <Calendar1 size={48} color="#9E9E9E" />}
+                {searching ? <SearchStatus aria-hidden size={48} color="#9E9E9E" /> : <Calendar1 aria-hidden size={48} color="#9E9E9E" />}
                 <p className="mt-4 text-base font-semibold text-[#1F1F1F]">{searching ? t('לא נמצאו אירועים מתאימים', 'No events match your search') : t('אין אירועים קרובים', 'No upcoming events')}</p>
                 {!searching && <p className="mt-2 text-sm text-gray-meta">{t('אירועים חדשים יופיעו כאן', 'New events will appear here')}</p>}
               </div>
@@ -278,7 +288,7 @@ function CirclePhoto({ url, size }: { url: string | null; size: number }) {
   if (url) return <img src={url} alt="" width={size} height={size} loading="lazy" className="size-full object-cover" />;
   return (
     <span className="flex size-full items-center justify-center" style={{ background: 'linear-gradient(135deg, #0058B5, #010A36)' }}>
-      <Calendar1 size={size > 100 ? 32 : 22} color="rgba(255,255,255,0.28)" variant="Bold" />
+      <Calendar1 aria-hidden size={size > 100 ? 32 : 22} color="rgba(255,255,255,0.28)" variant="Bold" />
     </span>
   );
 }

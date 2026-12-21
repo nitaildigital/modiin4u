@@ -30,6 +30,7 @@ class AdminSitePagesScreen extends ConsumerWidget {
     'terms': '/terms',
     'privacy': '/privacy',
     'delete-account': '/delete-account',
+    'events': '/events/',
   };
 
   @override
