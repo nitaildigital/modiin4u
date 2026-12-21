@@ -12,6 +12,7 @@ export function navItems(lang: Lang): NavItem[] {
     { id: 'realestate', label: t('נדל״ן', 'Real Estate'), href: '/search-apartments/', match: ['/realestate', '/listing', '/neighborhood', '/apartments', '/real-estate-agents', '/real-astate-agents', '/my-avenue', '/search-apartments'] },
     { id: 'deals', label: t('מבצעים', 'Deals'), href: '/deals/', match: ['/deals', '/deal/'] },
     { id: 'events', label: t('אירועים', 'Events'), href: '/events/', match: ['/events', '/event/'] },
+    { id: 'jobs', label: t('דרושים', 'Jobs'), href: '/jobs/', match: ['/jobs'] },
     { id: 'news', label: t('חדשות מודיעין', 'Modiin News'), href: '/news/', menu: 'news', match: ['/news', '/new/', '/modiin-news'] },
     { id: 'professionals', label: t('בעלי מקצוע', 'Professionals'), href: '/professionals/', menu: 'professionals', match: ['/professionals'] },
   ];

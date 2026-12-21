@@ -3,7 +3,7 @@ import { Briefcase } from 'iconsax-react';
 import type { Lang } from '@/lib/i18n';
 import { href } from '@/lib/seo';
 import type { BusinessDeal } from '@/lib/data/deals';
-import { jobPlace, jobType, type Job } from '@/lib/data/jobs';
+import { jobPath, jobPlace, jobType, type Job } from '@/lib/data/jobs';
 import { dirOf } from './format';
 import { TrackedLink } from './ui';
 
@@ -58,7 +58,7 @@ export function JobRows({ jobs, lang }: { jobs: Job[]; lang: Lang }) {
         <li key={j.id} className="relative flex items-center gap-3 rounded-xl border border-line bg-white p-3.5">
           <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-[#E8EEF7]"><Briefcase aria-hidden size={22} color="#123A72" /></span>
           <span className={`min-w-0 flex-1 ${lang === 'he' ? 'text-right' : 'text-left'}`}>
-            <Link prefetch={false} href={href(`/jobs/${j.id}/`)} dir="auto" className="line-clamp-2 block text-base font-semibold text-ink after:absolute after:inset-0">{j.title}</Link>
+            <Link prefetch={false} href={href(jobPath(j))} dir="auto" className="line-clamp-2 block text-base font-semibold text-ink after:absolute after:inset-0">{j.title}</Link>
             <span className="mt-0.5 block text-[13px] leading-snug text-gray-text">{[j.scope?.trim() || jobType(j, lang), jobPlace(j, lang), posted(j.published_at ?? j.created_at, lang)].filter(Boolean).join(' · ')}</span>
           </span>
           <span aria-hidden className="flex h-11 shrink-0 items-center rounded-full bg-midblue px-5 text-sm font-medium text-white">{t('הגשה', 'Apply')}</span>

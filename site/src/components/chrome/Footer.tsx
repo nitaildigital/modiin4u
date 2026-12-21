@@ -86,7 +86,7 @@ export async function Footer({ lang }: { lang: Lang }) {
     [t('הצהרת נגישות', 'Accessibility Statement'), '/accessibility/'], [t('מחיקת חשבון', 'Delete account'), '/delete-account/'],
   ];
   const exploreLinks: [string, string][] = [
-    [t('חדשות', 'News'), '/news/'], [t('אירועים', 'Events'), '/events/'], [t('עסקים', 'Businesses'), '/business/'],
+    [t('חדשות', 'News'), '/news/'], [t('אירועים', 'Events'), '/events/'], [t('דרושים', 'Jobs'), '/jobs/'], [t('עסקים', 'Businesses'), '/business/'],
     [t('בעלי מקצוע', 'Professionals'), '/professionals/'], [t('נדל״ן', 'Real Estate'), '/search-apartments/'], [t('מפה', 'Map'), '/map/'],
     [t('מסעדות', 'Restaurants'), '/search-rest-modiin/'], [t('מבצעים', 'Deals'), '/deals/'], [t('קהילה', 'Community'), '/community/'],
     // The group itself, by its name, beside the community page (the client,

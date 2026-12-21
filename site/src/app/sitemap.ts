@@ -58,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     filedCategories(),
     db.from('redirects').select('old_path').eq('is_active', true),
     // Open jobs (13 Oct): Google lists jobs from their JobPosting data.
-    db.from('jobs').select('id, updated_at').eq('status', 'active')
+    db.from('jobs').select('id, slug, updated_at').eq('status', 'active')
       .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`),
     // Published apartments (28 Oct): Google otherwise reaches them only
     // through links. One that sells or expires leaves 'active' and the list.
@@ -82,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const b of biz) if (b.slug && !b.noindex) out.set(`/business/${b.slug}/`, b.updated_at);
   for (const e of evs) if (!e.noindex) out.set(eventPath(e), e.updated_at);
   for (const n of hoods.data ?? []) out.set(`/neighborhood/${n.id}/`, n.updated_at);
-  for (const j of jobs.data ?? []) out.set(`/jobs/${j.id}/`, j.updated_at);
+  for (const j of jobs.data ?? []) out.set(`/jobs/${j.slug || j.id}/`, j.updated_at);
   for (const l of listings) out.set(`/listing/${l.id}/`, l.updated_at);
   for (const w of writers.data ?? []) if (w.slug) out.set(`/author/${w.slug}/`, w.updated_at);
   for (const c of cats.data ?? []) if (c.slug && used.has(c.id)) out.set(c.scope === 'business' ? categoryPath(c.slug) : `/new/${c.slug}/`, c.updated_at);
