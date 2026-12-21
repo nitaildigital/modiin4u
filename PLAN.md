@@ -6805,3 +6805,37 @@ the app. Migration 00098.
   their posts back to approval (in the database too).
 - A default word list is seeded and the terms section is a draft
   (docs/terms-recommendations-draft.md), both for the client to approve.
+
+## Developer spec of 20 Dec (client's answers, 21 Dec)
+
+- Business schema: type from the business's categories (not the one it is
+  named by: Alibi Room is filed only under lists, so it stays LocalBusiness
+  until the client files it under bars), street only in `streetAddress`,
+  international phone, `logo`, `description`, `hasMenu` / `acceptsReservations`
+  for food types, Reserve and Order actions, `sameAs` = Instagram only (there
+  is no Facebook column; the website is not in `sameAs`, per the client).
+- `aggregateRating` is back (reverses 10 Dec) at the client's request: only
+  from approved reviews, only when there is at least one. Google's rules on
+  self-serving reviews for LocalBusiness are the risk; he has been told.
+- Hours: `readHoursText` now reads day ranges ("יום ראשון–חמישי: …") and
+  "א׳-ה׳"; 541 of 656 texts parse, up from 501.
+- Business FAQ is generated from the row (`business-seo.ts`), printed once
+  and said once in FAQPage; it replaces the newsroom FAQ at the end of
+  descriptions (the text after it is still shown under the new one).
+- "More" block: 6, paid first, then best rated; link to the category.
+- /events/: title, H1, description fixed in code; intro and FAQ are the
+  `events` row of `site_pages` (00099, not yet applied), the FAQ in the same
+  plain format as a business description.
+- Events: `/event/<slug>/`, old ids answer a permanent redirect (308, not
+  301); ticket button; HTML descriptions through `event-html.ts`.
+- Home: Shabbat card, same Hebcal data as the Shabbat page.
+
+## Event ticket button (client, 21 Dec)
+
+- One button from `ticket_url`: "לרכישת כרטיסים · ₪80" (paid), "להרשמה" (free),
+  a disabled "אזלו הכרטיסים" (sold out), none without a link. In the hero
+  (website), the invitation card, and a sticky bar on the phone.
+- The link pasted into the description is removed (with a label line that
+  only introduced it). Each click sends `ticket_click` to analytics.
+- Event offers: url, price (ILS), availability, validFrom (published_at); no
+  offer without a ticket link.
