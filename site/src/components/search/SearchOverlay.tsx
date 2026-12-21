@@ -205,7 +205,7 @@ export function SearchOverlay({ lang, placeholder, initial = '', triggerClassNam
               {query ? (
                 <button type="button" aria-label={t('ניקוי', 'Clear')} className="flex size-11 shrink-0 items-center justify-center text-[#6D6D6D]"
                   onClick={() => { setQuery(''); input.current?.focus(); }}>
-                  <CloseCircle size={20} color="currentColor" />
+                  <CloseCircle aria-hidden size={20} color="currentColor" />
                 </button>
               ) : <span className="w-3 shrink-0" />}
             </div>

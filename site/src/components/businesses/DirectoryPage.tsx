@@ -118,17 +118,17 @@ const PHONE_COLORS = ['#17A9D0', '#2ECC71', '#8B5CF6', '#E74C3C', '#FF9800', '#1
 function PhoneIcon({ slug }: { slug: string }) {
   const p = { size: 26, color: 'currentColor', variant: 'Bold' as const };
   switch (slug) {
-    case 'restaurants': return <Reserve {...p} />;
-    case 'cafe-bakery': return <Coffee {...p} />;
-    case 'health': return <Health {...p} />;
-    case 'sports-fitness': return <Weight {...p} />;
-    case 'education': return <Book {...p} />;
-    case 'services': return <Setting2 {...p} />;
-    case 'shopping': return <ShoppingBag {...p} />;
-    case 'automotive': return <Car {...p} />;
-    case 'beauty': return <Brush2 {...p} />;
-    case 'entertainment': return <Music {...p} />;
-    default: return <Shop {...p} />;
+    case 'restaurants': return <Reserve aria-hidden {...p} />;
+    case 'cafe-bakery': return <Coffee aria-hidden {...p} />;
+    case 'health': return <Health aria-hidden {...p} />;
+    case 'sports-fitness': return <Weight aria-hidden {...p} />;
+    case 'education': return <Book aria-hidden {...p} />;
+    case 'services': return <Setting2 aria-hidden {...p} />;
+    case 'shopping': return <ShoppingBag aria-hidden {...p} />;
+    case 'automotive': return <Car aria-hidden {...p} />;
+    case 'beauty': return <Brush2 aria-hidden {...p} />;
+    case 'entertainment': return <Music aria-hidden {...p} />;
+    default: return <Shop aria-hidden {...p} />;
   }
 }
 

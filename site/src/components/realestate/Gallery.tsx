@@ -32,15 +32,15 @@ function Viewer({ photos, alts, start, onClose }: { photos: string[]; alts?: str
   return (
     <div dir="ltr" role="dialog" aria-modal className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90" onClick={onClose}>
       <img src={photo(photos[i], 1000)} alt={alts?.[i] ?? ''} className="max-h-[calc(100vh-128px)] max-w-[calc(100vw-48px)] object-contain desk:max-w-[calc(100vw-192px)]" onClick={(e) => e.stopPropagation()} />
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute end-6 top-6 text-white"><CloseCircle size={32} color="currentColor" /></button>
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute end-6 top-6 text-white"><CloseCircle aria-hidden size={32} color="currentColor" /></button>
       {i > 0 && (
         <button type="button" aria-label="Previous" onClick={(e) => { e.stopPropagation(); setI(i - 1); }} className="absolute left-3 top-1/2 -translate-y-1/2 p-3 text-white desk:left-6">
-          <ArrowLeft2 size={40} color="currentColor" />
+          <ArrowLeft2 aria-hidden size={40} color="currentColor" />
         </button>
       )}
       {i < photos.length - 1 && (
         <button type="button" aria-label="Next" onClick={(e) => { e.stopPropagation(); setI(i + 1); }} className="absolute right-3 top-1/2 -translate-y-1/2 p-3 text-white desk:right-6">
-          <ArrowRight2 size={40} color="currentColor" />
+          <ArrowRight2 aria-hidden size={40} color="currentColor" />
         </button>
       )}
       <p className="absolute inset-x-0 bottom-6 text-center text-sm text-white">{i + 1} / {photos.length}</p>
@@ -118,7 +118,7 @@ export function PhoneGallery({ photos, alts, alt, back, backLabel, corner, hood 
           : <Fallback hood={hood} size={80} />}
         <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent to-black/40" />
         <Link href={back} aria-label={backLabel} className="absolute start-3 top-3 flex size-10 items-center justify-center rounded-full bg-white text-[#3D3D3D]">
-          <ArrowLeft size={20} color="currentColor" className="rtl:-scale-x-100" />
+          <ArrowLeft aria-hidden size={20} color="currentColor" className="rtl:-scale-x-100" />
         </Link>
         {corner && <div className="absolute end-3 top-3">{corner}</div>}
       </div>

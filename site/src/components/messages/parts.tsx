@@ -38,7 +38,7 @@ export function SignInFirst({ lang, next, title, text, icon }: {
   const t = (he: string, en: string) => (lang === 'he' ? he : en);
   return (
     <div className="flex flex-col items-center py-16 text-center">
-      <span className="flex size-[72px] items-center justify-center rounded-full bg-midblue/[0.08]">{icon ?? <Messages2 size={32} color="#123A72" />}</span>
+      <span className="flex size-[72px] items-center justify-center rounded-full bg-midblue/[0.08]">{icon ?? <Messages2 aria-hidden size={32} color="#123A72" />}</span>
       <p className="mt-5 text-lg font-semibold text-ink">{title ?? t('התחברו כדי לראות את ההודעות', 'Sign in to see your messages')}</p>
       <p className="mt-2 max-w-sm text-sm text-[#6D6D6D]">{text ?? t('השיחות עם עסקים נשמרות בחשבון שלכם.', 'Conversations with businesses are kept with your account.')}</p>
       <Link href={`/signin/?next=${encodeURIComponent(next)}`}

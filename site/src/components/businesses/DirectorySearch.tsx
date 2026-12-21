@@ -56,7 +56,7 @@ function SearchBox({ placeholder, button, lang, big }: { placeholder: string; bu
       <div className={big
         ? 'flex h-16 items-center rounded-full border border-line bg-white shadow-[0_6px_24px_rgba(0,0,0,0.06)]'
         : 'flex h-12 items-center gap-2.5 rounded-3xl border border-line bg-white px-4'}>
-        <SearchNormal1 size={20} color="#6D6D6D" className={big ? 'ms-6 shrink-0' : 'shrink-0'} />
+        <SearchNormal1 aria-hidden size={20} color="#6D6D6D" className={big ? 'ms-6 shrink-0' : 'shrink-0'} />
         <input type="search" enterKeyHint="search" value={query} placeholder={placeholder} aria-label={placeholder}
           role="combobox" aria-expanded={shown} aria-controls="directory-suggestions" autoComplete="off"
           onChange={(e) => { setQuery(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
@@ -64,7 +64,7 @@ function SearchBox({ placeholder, button, lang, big }: { placeholder: string; bu
           className={`h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#6D6D6D] [&::-webkit-search-cancel-button]:hidden ${big ? 'mx-3 text-base text-[#1C1C1E]' : 'text-sm'}`} />
         {query && (
           <button type="button" onClick={() => { setQuery(''); setOpen(false); }} className="px-2" aria-label={t('ניקוי', 'Clear')}>
-            <CloseCircle size={20} color="#6D6D6D" />
+            <CloseCircle aria-hidden size={20} color="#6D6D6D" />
           </button>
         )}
         {big && button && <button type="submit" className="me-2 ms-2 h-12 rounded-full bg-midblue px-8 text-base font-medium text-white hover:bg-midblue/90">{button}</button>}
@@ -78,7 +78,7 @@ function SearchBox({ placeholder, button, lang, big }: { placeholder: string; bu
               {cats.map((c) => (
                 <li key={c.href}>
                   <Link href={c.href} className="flex items-center gap-3 px-5 py-2.5 hover:bg-surface">
-                    <Category size={18} color="#123A72" className="shrink-0" />
+                    <Category aria-hidden size={18} color="#123A72" className="shrink-0" />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-navy">{c.name}</span>
                     <span className="shrink-0 text-xs text-gray-meta">{c.line}</span>
                   </Link>
@@ -88,7 +88,7 @@ function SearchBox({ placeholder, button, lang, big }: { placeholder: string; bu
               {biz.map((b) => (
                 <li key={b.href}>
                   <Link href={b.href} className="flex items-center gap-3 px-5 py-2.5 hover:bg-surface">
-                    <Shop size={18} color="#6D6D6D" className="shrink-0" />
+                    <Shop aria-hidden size={18} color="#6D6D6D" className="shrink-0" />
                     <span dir="auto" className="min-w-0 flex-1 truncate text-sm text-[#1C1C1E]">{b.name}</span>
                     {b.line && <span className="max-w-[45%] shrink-0 truncate text-xs text-gray-meta">{b.line}</span>}
                   </Link>

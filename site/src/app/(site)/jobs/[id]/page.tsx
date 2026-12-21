@@ -81,12 +81,12 @@ export default async function JobPage({ params }: Props) {
   const path = `/jobs/${id}/`;
   const biz = jobBusiness(j, lang);
   const facts: [React.ReactNode, string][] = ([
-    [<Location key="l" size={18} color="#123A72" />, jobPlace(j, lang)],
-    [<Briefcase key="b" size={18} color="#123A72" />, jobType(j, lang)],
-    [<MoneySend key="m" size={18} color="#123A72" />, jobSalary(j, lang)],
-    [<Teacher key="t" size={18} color="#123A72" />, jobExperience(j, lang)],
-    [<Timer1 key="s" size={18} color="#123A72" />, jobSchedule(j, lang)],
-    [<Clock key="h" size={18} color="#123A72" />, j.hours?.trim() || null],
+    [<Location aria-hidden key="l" size={18} color="#123A72" />, jobPlace(j, lang)],
+    [<Briefcase aria-hidden key="b" size={18} color="#123A72" />, jobType(j, lang)],
+    [<MoneySend aria-hidden key="m" size={18} color="#123A72" />, jobSalary(j, lang)],
+    [<Teacher aria-hidden key="t" size={18} color="#123A72" />, jobExperience(j, lang)],
+    [<Timer1 aria-hidden key="s" size={18} color="#123A72" />, jobSchedule(j, lang)],
+    [<Clock aria-hidden key="h" size={18} color="#123A72" />, j.hours?.trim() || null],
   ] as [React.ReactNode, string | null][]).filter((f): f is [React.ReactNode, string] => !!f[1]);
   const sections: [string, string | null][] = [
     [t('על המשרה', 'About the job'), j.description],
@@ -97,9 +97,9 @@ export default async function JobPage({ params }: Props) {
   const whatsapp = waNumber(j.contact_whatsapp || j.contact_phone);
   const email = j.contact_email?.trim();
   const direct: [React.ReactNode, string, string][] = [
-    ...(j.apply_by_call && phone ? [[<Call key="c" size={18} color="currentColor" />, t('התקשרו', 'Call'), `tel:${phone}`] as [React.ReactNode, string, string]] : []),
+    ...(j.apply_by_call && phone ? [[<Call aria-hidden key="c" size={18} color="currentColor" />, t('התקשרו', 'Call'), `tel:${phone}`] as [React.ReactNode, string, string]] : []),
     ...(j.apply_by_whatsapp && whatsapp ? [[<span key="w" aria-hidden>💬</span>, 'WhatsApp', `https://wa.me/${whatsapp}?text=${encodeURIComponent(t(`שלום, אני פונה לגבי המשרה ${j.title}`, `Hello, I'm writing about the job ${j.title}`))}`] as [React.ReactNode, string, string]] : []),
-    ...(j.apply_by_email && email ? [[<Sms key="e" size={18} color="currentColor" />, t('אימייל', 'E-mail'), `mailto:${email}?subject=${encodeURIComponent(j.title)}`] as [React.ReactNode, string, string]] : []),
+    ...(j.apply_by_email && email ? [[<Sms aria-hidden key="e" size={18} color="currentColor" />, t('אימייל', 'E-mail'), `mailto:${email}?subject=${encodeURIComponent(j.title)}`] as [React.ReactNode, string, string]] : []),
   ];
   const image = j.image_url || j.images?.[0];
   return (
@@ -110,7 +110,7 @@ export default async function JobPage({ params }: Props) {
         <BackLink href="/jobs/" label={t('כל המשרות', 'All jobs')} lang={lang} className="hidden desk:block" />
         <div className="mt-2 flex items-start gap-4 desk:mt-6">
           <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#E7ECF7]">
-            {j.businesses?.logo_url ? <img src={ownPhoto(j.businesses.logo_url, 200) ?? j.businesses.logo_url} alt="" className="size-full object-cover" /> : <Briefcase size={30} color="#123A72" />}
+            {j.businesses?.logo_url ? <img src={ownPhoto(j.businesses.logo_url, 200) ?? j.businesses.logo_url} alt="" className="size-full object-cover" /> : <Briefcase aria-hidden size={30} color="#123A72" />}
           </span>
           <span className="min-w-0">
             <h1 dir="auto" className="font-nunito text-2xl font-semibold leading-tight text-navy desk:text-4xl">{j.title}</h1>

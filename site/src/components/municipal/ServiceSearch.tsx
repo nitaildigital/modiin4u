@@ -44,13 +44,13 @@ export function DeskSearchBar({ lang }: { lang: Lang }) {
   return (
     <form role="search" onSubmit={(e) => { e.preventDefault(); scrollToServices(); }}
       className="mx-auto flex h-16 max-w-[820px] items-center rounded-full border border-line bg-white shadow-[0_6px_24px_rgba(0,0,0,0.06)]">
-      <SearchNormal1 size={20} color="#6D6D6D" className="ms-6 shrink-0" />
+      <SearchNormal1 aria-hidden size={20} color="#6D6D6D" className="ms-6 shrink-0" />
       <input value={q} onChange={(e) => set(e.target.value)} placeholder={t('חיפוש שירותי עירייה...', 'Search municipal services...')}
         aria-label={t('חיפוש שירותי עירייה', 'Search municipal services')}
         className="mx-3 min-w-0 flex-1 bg-transparent text-base text-[#1C1C1E] outline-none placeholder:text-[#6D6D6D]" />
       {q && (
         <button type="button" onClick={() => set('')} aria-label={t('ניקוי', 'Clear')} className="px-2">
-          <CloseCircle size={20} color="#6D6D6D" />
+          <CloseCircle aria-hidden size={20} color="#6D6D6D" />
         </button>
       )}
       <button type="submit" className="me-2 ms-2 h-12 rounded-full bg-midblue px-8 text-base font-medium text-white">{t('חיפוש', 'Search')}</button>
@@ -64,7 +64,7 @@ export function PhoneSearchBar({ lang }: { lang: Lang }) {
   const t = (he: string, en: string) => (lang === 'he' ? he : en);
   return (
     <div className="flex h-12 items-center gap-2 rounded-full border border-line bg-white px-4">
-      <SearchNormal1 size={18} color="#6D6D6D" className="shrink-0" />
+      <SearchNormal1 aria-hidden size={18} color="#6D6D6D" className="shrink-0" />
       <input type="search" value={q} onChange={(e) => set(e.target.value)} placeholder={t('חיפוש שירותי עירייה...', 'Search municipal services...')}
         aria-label={t('חיפוש שירותי עירייה', 'Search municipal services')}
         className="min-w-0 flex-1 bg-transparent text-sm text-black outline-none placeholder:text-[#6D6D6D]" />
@@ -95,7 +95,7 @@ export function DeskServiceGrid({ services, lang }: { services: Service[]; lang:
       </p>
       {shown.length === 0 ? (
         <div className="mt-8 flex h-[280px] flex-col items-center justify-center rounded-xl border border-line">
-          <Bank size={44} color="#5F5E5A80" />
+          <Bank aria-hidden size={44} color="#5F5E5A80" />
           <p className="mt-4 text-lg font-semibold text-[#1C1C1E]">{t('לא נמצא שירות שתואם לחיפוש', 'No service matches your search')}</p>
           <p className="mt-2 text-sm text-gray-text">{t('נסו מילה אחרת, או התקשרו למוקד העירוני 106.', 'Try a different word, or call the municipal hotline on 106.')}</p>
           <button type="button" onClick={() => set('')} className="mt-5 rounded-full bg-midblue px-7 py-3 text-sm font-medium text-white">{t('נקו חיפוש', 'Clear search')}</button>

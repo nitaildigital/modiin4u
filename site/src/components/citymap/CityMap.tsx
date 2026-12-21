@@ -122,7 +122,7 @@ function PhoneCard({ s, layer, lang, onClose }: { s: MapSlide; layer: MapLayer; 
           {layer === 'Real Estate' && s.tag && <p className="mb-2 text-xs font-medium text-turquoise">{s.tag}</p>}
           <p className="truncate font-nunito text-xl font-semibold leading-[25px] text-navy">{s.headline}</p>
           {layer !== 'Real Estate' && layer !== 'Parkings' && <p className="mt-2 truncate text-sm text-gray-text">{s.badge}</p>}
-          {s.address && <p className="mt-[11px] flex items-center gap-2 text-xs text-gray-text"><Location size={14} color="#17A9D0" variant="Bold" className="shrink-0" /><span className="truncate">{s.address}</span></p>}
+          {s.address && <p className="mt-[11px] flex items-center gap-2 text-xs text-gray-text"><Location aria-hidden size={14} color="#17A9D0" variant="Bold" className="shrink-0" /><span className="truncate">{s.address}</span></p>}
           {s.facts.length > 0 && <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2 text-xs text-[#3D3D3D]">{s.facts.filter((f) => f !== s.badge).map((f) => <span key={f}>{f}</span>)}</p>}
           {layer !== 'Real Estate' && s.tag && <p className="pt-1 font-nunito text-base font-semibold text-navy">{s.tag}</p>}
         </div>
@@ -201,7 +201,7 @@ export function CityMap({ pins, lang, title, intro }: { pins: CityPin[]; lang: L
           <img src="/web/map/search20.svg" alt="" width={20} height={20} />
           <input value={q} onChange={(e) => search(e.target.value)} placeholder={t('חיפוש מקומות, עסקים או אירועים', 'Search for places, businesses, or events')}
             className="min-w-0 flex-1 bg-transparent text-base text-black outline-none placeholder:text-[#4F4F4F]" />
-          {q && <button type="button" onClick={() => search('')} aria-label={t('ניקוי', 'Clear')}><CloseCircle size={20} color="#6D6D6D" /></button>}
+          {q && <button type="button" onClick={() => search('')} aria-label={t('ניקוי', 'Clear')}><CloseCircle aria-hidden size={20} color="#6D6D6D" /></button>}
         </label>
       </div>
       {selected && desk && (
@@ -213,7 +213,7 @@ export function CityMap({ pins, lang, title, intro }: { pins: CityPin[]; lang: L
       {/* ── Phone: the search bar and the layer chips, the card at the foot ── */}
       <div className="pointer-events-none absolute inset-x-0 top-3.5 z-[500] desk:hidden">
         <label className="pointer-events-auto mx-4 flex h-12 items-center gap-2 rounded-full border border-line bg-white px-4 shadow-[0_2px_8px_rgba(0,0,0,0.1)]">
-          <SearchNormal1 size={18} color="#6D6D6D" />
+          <SearchNormal1 aria-hidden size={18} color="#6D6D6D" />
           <input type="search" value={q} onChange={(e) => search(e.target.value)} placeholder={t('חיפוש מקומות, עסקים ואירועים', 'Search for places, businesses, or events')}
             className="min-w-0 flex-1 bg-transparent text-sm text-navy outline-none placeholder:text-[#6D6D6D]" />
         </label>

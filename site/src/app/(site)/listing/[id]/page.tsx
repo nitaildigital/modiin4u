@@ -84,10 +84,10 @@ export default async function ListingPage({ params }: Props) {
     { label: t('חניה', 'Parking'), on: !!l.has_parking, icon: <img src={`${A}/detail_spec_parking.svg`} alt="" className="size-8 p-[3px] desk:p-0" />, phone: 2 },
     { label: t('מעלית', 'Elevator'), on: !!l.has_elevator, icon: <img src={`${A}/detail_spec_elevator.svg`} alt="" className="size-8 p-[3px] desk:p-0" />, phone: 3 },
     { label: t('ממ״ד', 'Protected Space'), on: !!l.has_mamad, icon: <img src={`${A}/detail_spec_mamad.svg`} alt="" className="size-8 p-[3px] desk:p-0" />, phone: 5 },
-    ...(l.has_storage ? [{ label: t('מחסן', 'Storage'), on: true, icon: <Box1 size={30} color="#123A72" />, phone: 4 }] : []),
-    ...(l.is_furnished ? [{ label: t('מרוהטת', 'Furnished'), on: true, icon: <HomeHashtag size={30} color="#123A72" />, phone: null }] : []),
-    ...(l.is_accessible ? [{ label: t('נגישה', 'Accessible'), on: true, icon: <Profile2User size={30} color="#123A72" />, phone: null }] : []),
-    ...(l.is_renovated ? [{ label: t('משופצת', 'Renovated'), on: true, icon: <Brush2 size={30} color="#123A72" />, phone: null }] : []),
+    ...(l.has_storage ? [{ label: t('מחסן', 'Storage'), on: true, icon: <Box1 aria-hidden size={30} color="#123A72" />, phone: 4 }] : []),
+    ...(l.is_furnished ? [{ label: t('מרוהטת', 'Furnished'), on: true, icon: <HomeHashtag aria-hidden size={30} color="#123A72" />, phone: null }] : []),
+    ...(l.is_accessible ? [{ label: t('נגישה', 'Accessible'), on: true, icon: <Profile2User aria-hidden size={30} color="#123A72" />, phone: null }] : []),
+    ...(l.is_renovated ? [{ label: t('משופצת', 'Renovated'), on: true, icon: <Brush2 aria-hidden size={30} color="#123A72" />, phone: null }] : []),
   ];
   const phoneSpecs = specs.some((s) => s.on && s.phone != null);
 
@@ -130,7 +130,7 @@ export default async function ListingPage({ params }: Props) {
       <div className="desk:hidden">
         <PhoneGallery photos={photos} alt={l.title} back="/search-apartments/" backLabel={t('חזרה לנדל״ן', 'Back to Real Estate')}
           corner={<ShareMenu url={url} title={l.title} lang={lang} place="end"
-            className="flex size-10 items-center justify-center rounded-full bg-white text-[#3D3D3D]" icon={<Export size={20} color="currentColor" />} />} />
+            className="flex size-10 items-center justify-center rounded-full bg-white text-[#3D3D3D]" icon={<Export aria-hidden size={20} color="currentColor" />} />} />
         {price != null && (
           <p className="flex items-center gap-1.5 px-4 pt-6">
             <span dir="ltr" className="font-nunito text-[28px] font-semibold text-black">{shekels(price)}</span>
@@ -151,7 +151,7 @@ export default async function ListingPage({ params }: Props) {
           <div className="mt-3 flex items-center gap-4">
             {where && (
               <p className="flex min-w-0 items-center gap-2 text-sm text-[#6D6D6D] desk:text-black">
-                <Location size={16} color="#888888" className="shrink-0 desk:hidden" />
+                <Location aria-hidden size={16} color="#888888" className="shrink-0 desk:hidden" />
                 <span className="hidden size-4 shrink-0 items-center justify-center desk:flex"><img src={`${A}/detail_pin.svg`} alt="" width={12} height={16} /></span>
                 <span dir="auto" className="truncate">{where}</span>
               </p>
@@ -272,7 +272,7 @@ export default async function ListingPage({ params }: Props) {
                 {brokerSite && (
                   <a href={brokerSite} target="_blank" rel="noopener nofollow ugc"
                     className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-[60px] border border-midblue text-sm font-medium text-midblue">
-                    <Global size={18} color="currentColor" />
+                    <Global aria-hidden size={18} color="currentColor" />
                     {t('לאתר המתווך', "Visit broker's website")}
                   </a>
                 )}
@@ -321,7 +321,7 @@ export default async function ListingPage({ params }: Props) {
                     center={[l.latitude, l.longitude]} zoom={15} interactive={false} lang={lang} />
                   <a href={`https://www.google.com/maps/search/?api=1&query=${l.latitude},${l.longitude}`} target="_blank" rel="noopener"
                     className="absolute bottom-[17px] left-1/2 z-[500] flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-4 py-3 text-sm font-medium text-navy shadow-[0_4px_8px_rgba(0,0,0,0.15)] desk:hidden">
-                    <Map1 size={16} color="currentColor" />{t('הצג במפה', 'View on Map')}
+                    <Map1 aria-hidden size={16} color="currentColor" />{t('הצג במפה', 'View on Map')}
                   </a>
                 </div>
               </section>
@@ -335,7 +335,7 @@ export default async function ListingPage({ params }: Props) {
               <section className={`mt-8 desk:col-start-1 desk:mt-16 ${hoodText.length ? '' : 'desk:hidden'}`}>
                 <h2 className={heading}>
                   {hoodPath
-                    ? <Link href={hoodPath} className="flex items-center justify-between gap-2 desk:inline">{t(`על ${hood}`, `About ${hood}`)}<ArrowLeft2 size={18} color="#123A72" className="shrink-0 ltr:-scale-x-100 desk:hidden" /></Link>
+                    ? <Link href={hoodPath} className="flex items-center justify-between gap-2 desk:inline">{t(`על ${hood}`, `About ${hood}`)}<ArrowLeft2 aria-hidden size={18} color="#123A72" className="shrink-0 ltr:-scale-x-100 desk:hidden" /></Link>
                     : t(`על ${hood}`, `About ${hood}`)}
                 </h2>
                 {hoodText.length > 0 && <HoodText paras={hoodText} more={hoodPath} label={t('קראו עוד', 'Read More')} less={t('הצג פחות', 'Show less')} align={align} />}
@@ -393,7 +393,7 @@ function Strip({ title, lang, arrowTop, children }: { title: string; lang: 'he' 
 function AgentPhoto({ url, size }: { url: string | null; size: number }) {
   return url
     ? <img src={url} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
-    : <span className="flex shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#0058B5,#010A36)] text-white/30" style={{ width: size, height: size }}><User size={size * 0.43} color="currentColor" variant="Bold" /></span>;
+    : <span className="flex shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#0058B5,#010A36)] text-white/30" style={{ width: size, height: size }}><User aria-hidden size={size * 0.43} color="currentColor" variant="Bold" /></span>;
 }
 
 /** The neighbourhood's text, faded under "Read More": five lines on a phone,

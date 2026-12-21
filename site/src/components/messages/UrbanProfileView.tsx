@@ -81,7 +81,7 @@ export function UrbanProfileView({ lang, username, stores }: {
           <div className="flex justify-center py-16"><span className="size-9 animate-spin rounded-full border-[3px] border-midblue border-t-transparent" aria-hidden /></div>
         ) : profile === null ? (
           <div className="flex flex-col items-center py-12 text-center">
-            <span className="flex size-[72px] items-center justify-center rounded-full bg-midblue/[0.08]"><Lock1 size={32} color="#123A72" /></span>
+            <span className="flex size-[72px] items-center justify-center rounded-full bg-midblue/[0.08]"><Lock1 aria-hidden size={32} color="#123A72" /></span>
             <h1 className="mt-5 text-xl font-semibold text-ink">
               {session ? t('הפרופיל הזה פרטי', 'This profile is private') : t('פרופיל עירוני במודיעין בשבילך', 'An Urban Profile on Modiin4U')}
             </h1>
@@ -120,7 +120,7 @@ export function UrbanProfileView({ lang, username, stores }: {
             <div className="px-5 pb-6 pt-2">
               <h1 className="text-[22px] font-bold text-black">{profile.name}</h1>
               {profile.neighborhood && (
-                <p className="mt-1 flex items-center gap-1 text-sm text-[#6D6D6D]"><Location size={15} color="#6D6D6D" />{local(profile.neighborhood, profile.neighborhood_en)}</p>
+                <p className="mt-1 flex items-center gap-1 text-sm text-[#6D6D6D]"><Location aria-hidden size={15} color="#6D6D6D" />{local(profile.neighborhood, profile.neighborhood_en)}</p>
               )}
               {profile.bio?.trim() && <p className="mt-4 text-[15px] italic leading-[1.45] text-ink">“{profile.bio.trim()}”</p>}
               {profile.interests.length > 0 && (

@@ -171,11 +171,11 @@ export function ArticleBar({ item, url, comments }: { item: Saved; url: string; 
       className="m4u-actionbar m4u-float fixed inset-x-3.5 bottom-[calc(var(--tabbar)+10px)] z-30 mx-auto flex max-w-[480px] items-center gap-1.5 rounded-full border border-line bg-white p-1.5 shadow-[0_8px_28px_rgba(15,22,30,0.14)] desk:hidden">
       <button type="button" aria-pressed={mine === 'like'} aria-label={t('אהבתי', 'Like')} onClick={() => react('like')}
         className={`${cell} ${mine === 'like' ? 'bg-[#E8EEF7] text-midblue' : 'text-ink'}`}>
-        <Like1 size={20} color="currentColor" variant={mine === 'like' ? 'Bold' : 'Linear'} />{counts.like > 0 && counts.like}
+        <Like1 aria-hidden size={20} color="currentColor" variant={mine === 'like' ? 'Bold' : 'Linear'} />{counts.like > 0 && counts.like}
       </button>
       <button type="button" aria-label={t('תגובות', 'Comments')} className={`${cell} text-ink`}
         onClick={() => document.getElementById('comments')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
-        <MessageText1 size={20} color="currentColor" />{comments > 0 && comments}
+        <MessageText1 aria-hidden size={20} color="currentColor" />{comments > 0 && comments}
       </button>
       <a href={`https://wa.me/?text=${encodeURIComponent(`${item.name}\n${url}`)}`} target="_blank" rel="noopener" aria-label={t('שיתוף בוואטסאפ', 'Share on WhatsApp')}
         className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#15803D] px-3 text-base font-semibold text-white">
@@ -188,7 +188,7 @@ export function ArticleBar({ item, url, comments }: { item: Saved; url: string; 
             : now ? t('נשמר במכשיר הזה. הרשימה בתפריט, תחת „שמורים”', 'Saved on this device. Find it in the menu, under “Saved”')
               : t('הוסר מהשמורים', 'Removed from Saved'));
         }}>
-        <Archive size={20} color="currentColor" variant={saved ? 'Bold' : 'Linear'} />
+        <Archive aria-hidden size={20} color="currentColor" variant={saved ? 'Bold' : 'Linear'} />
       </button>
     </div>
   );

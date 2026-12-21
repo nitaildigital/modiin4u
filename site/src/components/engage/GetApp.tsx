@@ -38,7 +38,7 @@ export function GetAppProvider({ he, ios, android, title, text, children }: {
             className="relative w-full max-w-[420px] rounded-[20px] bg-white px-6 pb-8 pt-10 text-center shadow-xl">
             <button type="button" aria-label={t('סגירה', 'Close')} onClick={() => setShown(false)}
               className="absolute end-4 top-3 text-2xl leading-none text-[#6D6D6D]">×</button>
-            <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-midblue/[0.08]"><Mobile size={30} color="#123A72" /></span>
+            <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-midblue/[0.08]"><Mobile aria-hidden size={30} color="#123A72" /></span>
             <p className="mt-5 font-nunito text-xl font-semibold text-navy">{title ?? t('הצטרפו לשיחה באפליקציה', 'Join the conversation in the app')}</p>
             <p className="mt-2 text-sm leading-[1.6] text-gray-text">
               {text ?? t('לייקים, תגובות וביקורות נעשים באפליקציית מודיעין בשבילך. הורידו אותה בחינם:',

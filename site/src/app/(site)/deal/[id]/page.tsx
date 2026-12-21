@@ -123,7 +123,7 @@ export default async function DealPage({ params }: Props) {
             </Link>
             <div className="absolute end-3 top-[7px]">
               <ShareMenu url={url} title={d.name} message={shareMessage} lang={lang} align="end" className="flex size-10 items-center justify-center rounded-full bg-white">
-                <Export size={20} color="#3D3D3D" />
+                <Export aria-hidden size={20} color="#3D3D3D" />
               </ShareMenu>
             </div>
             {gallery.length > 0 && (
@@ -235,16 +235,16 @@ export default async function DealPage({ params }: Props) {
             )}
             {(d.end_at || d.points_required > 0 || place) && (
               <div className="mt-6 flex flex-col gap-5 border-t border-line pt-6">
-                {d.end_at && <DeskFact icon={<Calendar1 size={20} color="#123A72" />} label={t('בתוקף עד', 'Valid Until')} value={longDate(d.end_at, lang)} align={align} />}
+                {d.end_at && <DeskFact icon={<Calendar1 aria-hidden size={20} color="#123A72" />} label={t('בתוקף עד', 'Valid Until')} value={longDate(d.end_at, lang)} align={align} />}
                 {d.points_required > 0 && (
-                  <DeskFact icon={<MedalStar size={20} color="#123A72" />} label={t('נקודות', 'Points')} value={t(`${d.points_required} נקודות`, `${d.points_required} points`)} align={align} />
+                  <DeskFact icon={<MedalStar aria-hidden size={20} color="#123A72" />} label={t('נקודות', 'Points')} value={t(`${d.points_required} נקודות`, `${d.points_required} points`)} align={align} />
                 )}
-                {place && <DeskFact icon={<Location size={20} color="#123A72" />} label={t('מיקום', 'Location')} value={place} align={align} />}
+                {place && <DeskFact icon={<Location aria-hidden size={20} color="#123A72" />} label={t('מיקום', 'Location')} value={place} align={align} />}
               </div>
             )}
             {!ended && (
               <div className="mt-7 flex items-start gap-3 rounded-xl bg-[#EEF3FB] p-4">
-                <Mobile size={22} color="#123A72" className="shrink-0" />
+                <Mobile aria-hidden size={22} color="#123A72" className="shrink-0" />
                 <span>
                   <span className="block text-[15px] font-semibold text-midblue">{t('מממשים באפליקציית מודיעין בשבילך', 'Claim it in the Modiin4u app')}</span>
                   <span className="mt-1 block text-sm leading-[1.4] text-[#3D3D3D]">{t('האפליקציה נותנת את הקוד להצגה בבית העסק.', 'The app gives you the code to show at the business.')}</span>

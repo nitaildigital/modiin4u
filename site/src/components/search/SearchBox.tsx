@@ -13,7 +13,7 @@ export function DeskSearchBox({ q, lang, placeholder, button }: { q: string; lan
       className="max-w-[820px]"
       barClassName="h-16 rounded-[50px] border border-line bg-white shadow-[0_6px_24px_rgba(0,0,0,0.06)]"
       inputClassName="mx-3 h-11 rounded-full bg-section px-6 text-base text-[#1C1C1E] placeholder:text-[#6D6D6D]"
-      before={<SearchNormal1 size={20} color="#6D6D6D" className="ms-6 shrink-0" />}
+      before={<SearchNormal1 aria-hidden size={20} color="#6D6D6D" className="ms-6 shrink-0" />}
       after={<button type="submit" className="me-2 h-12 shrink-0 rounded-[50px] bg-midblue px-8 text-base font-medium text-white hover:bg-midblue/90">{button}</button>} />
   );
 }
@@ -25,7 +25,7 @@ export function PhoneSearchBox({ q, lang, placeholder, count }: { q: string; lan
     <div className="mx-5 mb-4 mt-2">
       <SearchOverlay key={q} lang={lang} initial={q} placeholder={lang === 'he' ? 'חיפוש במודיעין...' : 'Search in Modiin…'}
         triggerClassName="flex h-12 w-full items-center gap-2.5 rounded-[50px] bg-surface px-4 text-start">
-        <SearchNormal1 size={20} color="#888780" className="shrink-0" />
+        <SearchNormal1 aria-hidden size={20} color="#888780" className="shrink-0" />
         <span dir="auto" className={`min-w-0 flex-1 truncate font-rubik text-[15px] ${q ? 'text-ink' : 'text-gray-light'}`}>{q || placeholder}</span>
         {count && <span className="shrink-0 font-rubik text-xs text-gray-meta">{count}</span>}
       </SearchOverlay>

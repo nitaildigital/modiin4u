@@ -41,7 +41,7 @@ function DeletionRequest({ lang, size }: { lang: Lang; size: number }) {
     <div>
       <a href={mail} className="inline-flex items-center gap-2 rounded-full bg-midblue font-semibold text-white"
         style={{ height: size * 3.125, paddingInline: size * 1.75, fontSize: size }}>
-        <Trash size={size * 1.25} color="#fff" />{t('בקשה למחיקת חשבון', 'Request account deletion')}
+        <Trash aria-hidden size={size * 1.25} color="#fff" />{t('בקשה למחיקת חשבון', 'Request account deletion')}
       </a>
       {/* The address under the button, for someone whose browser has no
           mail app to open. */}
@@ -84,7 +84,7 @@ export async function InfoPage({ slug }: { slug: string }) {
             <>
               {updated && (
                 <p className="flex items-center gap-2 text-xs text-[#6D6D6D] desk:mt-3 desk:text-sm">
-                  <Clock size={16} color="#6D6D6D" className="hidden desk:block" />
+                  <Clock aria-hidden size={16} color="#6D6D6D" className="hidden desk:block" />
                   {tc(`עודכן לאחרונה: ${updated}`, `Last updated: ${updated}`)}
                 </p>
               )}
@@ -94,7 +94,7 @@ export async function InfoPage({ slug }: { slug: string }) {
             </>
           ) : (
             <div className="mt-0 flex flex-col items-center rounded-xl border border-line bg-[#F5F7FB] px-[21px] py-[35px] text-center desk:mt-10 desk:px-6 desk:py-10">
-              <DocumentText size={32} color="#6D6D6D" />
+              <DocumentText aria-hidden size={32} color="#6D6D6D" />
               <p className="mt-3 text-sm leading-[1.5] text-[#3D3D3D] desk:text-base">{t('תוכן העמוד יפורסם בקרוב', 'The content of this page will be published soon')}</p>
             </div>
           )}

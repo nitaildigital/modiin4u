@@ -5,7 +5,7 @@ import type { Lang } from '@/lib/i18n';
 /** The arrow that points back in the page's direction: right in Hebrew,
  *  left in English (arrow_right_3 / arrow_left in the app). */
 export function BackArrow({ lang, size = 20, color = 'currentColor' }: { lang: Lang; size?: number; color?: string }) {
-  return lang === 'he' ? <ArrowRight size={size} color={color} /> : <ArrowLeft size={size} color={color} />;
+  return lang === 'he' ? <ArrowRight aria-hidden size={size} color={color} /> : <ArrowLeft aria-hidden size={size} color={color} />;
 }
 
 /** "← Back" above a page's title, as the site's inner pages draw it. */

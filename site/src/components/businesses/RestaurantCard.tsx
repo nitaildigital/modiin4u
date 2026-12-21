@@ -61,7 +61,7 @@ export function RestaurantCard({ p, lang, compact = false, showDelivery = false 
           <LiveStatus hours={p.hours} lang={lang} className="text-sm leading-[17px]" />
           <span className="shrink-0"><Rating rating={p.rating} reviews={p.reviews} rated={p.rating > 0 || p.reviews > 0} lang={lang} /></span>
           {showDelivery && p.delivery && (
-            <span className="flex shrink-0 items-center gap-2 text-sm font-medium text-black"><TruckFast size={16} color="#5D5D5D" />{t('משלוחים', 'Delivery')}</span>
+            <span className="flex shrink-0 items-center gap-2 text-sm font-medium text-black"><TruckFast aria-hidden size={16} color="#5D5D5D" />{t('משלוחים', 'Delivery')}</span>
           )}
         </div>
         {!compact && (p.phone || p.whatsapp) && (

@@ -28,7 +28,7 @@ export function ShabbatWeekPanel({ week, lang, large = false }: { week: ShabbatW
   return (
     <div className={`rounded-xl border border-[#D68200]/20 bg-[#FEF8EF] ${large ? 'p-6' : 'p-4'}`}>
       <p className="flex items-center gap-2">
-        <Candle size={large ? 24 : 20} color="#D68200" />
+        <Candle aria-hidden size={large ? 24 : 20} color="#D68200" />
         <span className={`font-semibold text-[#1F1F1F] ${large ? 'text-xl' : 'text-base'}`}>{t('שבת הקרובה', 'Upcoming Shabbat')}</span>
       </p>
       <p className="mt-2 text-[#6D6D6D]" style={{ fontSize: body }}>{shabbatDates(week, lang)}</p>

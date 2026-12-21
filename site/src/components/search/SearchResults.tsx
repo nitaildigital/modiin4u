@@ -28,7 +28,7 @@ export function CategoryLinks({ categories, lang, className = '' }: { categories
         {categories.map((c) => (
           <li key={c.href}>
             <Link prefetch={false} href={c.href} className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-medium text-ink hover:border-midblue">
-              <Category size={18} color="#123A72" className="shrink-0" />
+              <Category aria-hidden size={18} color="#123A72" className="shrink-0" />
               <span dir="auto">{c.name}</span>
               <span className="text-xs font-normal text-gray-meta">{c.count}</span>
             </Link>

@@ -43,7 +43,7 @@ function CommentRow({ c, replies, likes, lang }: { c: Comment; replies: Comment[
   const t = tr(lang);
   const like = (id: string, size: number) => (
     <AppAction label={t('לייק', 'Like')} className="flex min-h-[44px] min-w-[44px] items-center gap-1.5 text-sm font-medium text-[#6D6D6D]">
-      <Like1 size={size} color="#6D6D6D" />{(likes[id]?.likes ?? 0) > 0 && likes[id].likes}
+      <Like1 aria-hidden size={size} color="#6D6D6D" />{(likes[id]?.likes ?? 0) > 0 && likes[id].likes}
     </AppAction>
   );
   return (
@@ -53,7 +53,7 @@ function CommentRow({ c, replies, likes, lang }: { c: Comment; replies: Comment[
       {c.entity_type === 'article' && (
         <div className="flex items-center gap-5">
           {like(c.id, 18)}
-          <AppAction className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-midblue"><MessageText1 size={18} color="#123A72" />{t('הגבה', 'Reply')}</AppAction>
+          <AppAction className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-midblue"><MessageText1 aria-hidden size={18} color="#123A72" />{t('הגבה', 'Reply')}</AppAction>
         </div>
       )}
       {replies.map((r) => (

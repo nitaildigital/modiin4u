@@ -89,7 +89,7 @@ export function SignIn({ lang, stores }: { lang: Lang; stores: { android: string
       <div className="mx-auto max-w-[520px] py-10 desk:py-14">
         <div className="rounded-[20px] border border-line bg-white p-6 shadow-[0_6px_24px_rgba(0,0,0,0.06)] desk:p-10">
           <span className="flex size-[72px] items-center justify-center rounded-full bg-midblue/[0.08]">
-            <Messages2 size={32} color="#123A72" />
+            <Messages2 aria-hidden size={32} color="#123A72" />
           </span>
           <h1 className="mt-6 font-nunito text-[32px] font-semibold leading-[1.2] text-[#1C1C1E]">{t('התחברות', 'Sign in')}</h1>
           <p className="mt-2 text-sm leading-[1.45] text-[#6D6D6D]">
@@ -110,7 +110,7 @@ export function SignIn({ lang, stores }: { lang: Lang; stores: { android: string
                   className="h-[50px] w-full rounded-[10px] border border-[#C6C6C6] bg-white pe-12 ps-4 text-sm font-medium text-[#1F1F1F] outline-none placeholder:text-[#6D6D6D] focus:border-[1.5px] focus:border-midblue" />
                 <button type="button" onClick={() => setShow(!show)} aria-label={show ? t('הסתרת הסיסמה', 'Hide password') : t('הצגת הסיסמה', 'Show password')}
                   className="absolute end-3 top-1/2 -translate-y-1/2 p-1">
-                  {show ? <Eye size={20} color="#6D6D6D" /> : <EyeSlash size={20} color="#6D6D6D" />}
+                  {show ? <Eye aria-hidden size={20} color="#6D6D6D" /> : <EyeSlash aria-hidden size={20} color="#6D6D6D" />}
                 </button>
               </div>
               <button type="button" onClick={forgot} className="mt-2 text-sm font-medium text-midblue hover:underline">
@@ -119,7 +119,7 @@ export function SignIn({ lang, stores }: { lang: Lang; stores: { android: string
             </div>
             {resetSent && (
               <p role="status" className="flex items-start gap-2 rounded-xl bg-[#2ECC711F] px-4 py-3 text-sm text-[#1E7B45]">
-                <TickCircle size={18} color="#1E7B45" className="mt-0.5 shrink-0" />
+                <TickCircle aria-hidden size={18} color="#1E7B45" className="mt-0.5 shrink-0" />
                 {t('שלחנו אליכם קישור לבחירת סיסמה חדשה.', 'We sent you a link to choose a new password.')}
               </p>
             )}

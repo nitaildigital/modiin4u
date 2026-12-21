@@ -20,7 +20,7 @@ export function LandingMenu({ links, label }: { links: [string, string][]; label
     <div ref={box} className="desk:hidden">
       <button type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}
         className="flex size-10 items-center justify-center rounded-full text-midblue">
-        {open ? <CloseCircle size={26} color="currentColor" /> : <HambergerMenu size={26} color="currentColor" />}
+        {open ? <CloseCircle aria-hidden size={26} color="currentColor" /> : <HambergerMenu aria-hidden size={26} color="currentColor" />}
       </button>
       {open && (
         <nav aria-label={label} className="absolute inset-x-4 top-[72px] z-50 rounded-2xl border border-line bg-white p-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">

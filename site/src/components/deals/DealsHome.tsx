@@ -120,7 +120,7 @@ export function DealsHome({ lang, heading, deals, categories, kinds, banners, de
         <div className="relative pb-[25px] desk:mx-auto desk:max-w-[calc(1600px_+_2*clamp(16px,4.5vw,80px))] desk:px-[clamp(16px,4.5vw,80px)] desk:pb-0 desk:pt-14">
           <div className="relative flex h-11 items-center justify-center desk:hidden">
             <Link href="/" aria-label={t('חזרה', 'Back')} className="absolute start-[15px] flex size-6 items-center justify-center text-[#3D3D3D]">
-              <span className="rtl:-scale-x-100"><ArrowLeft size={24} color="currentColor" /></span>
+              <span className="rtl:-scale-x-100"><ArrowLeft aria-hidden size={24} color="currentColor" /></span>
             </Link>
             <span className="text-base font-medium text-black">{t('מבצעים', 'Deals')}</span>
           </div>
@@ -229,7 +229,7 @@ export function DealsHome({ lang, heading, deals, categories, kinds, banners, de
         <div className="mt-4">
           {phoneList.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-12 text-center">
-              <span className="flex size-[72px] items-center justify-center rounded-full bg-[#F2F2F2]"><DiscountShape size={30} color="#6D6D6D" /></span>
+              <span className="flex size-[72px] items-center justify-center rounded-full bg-[#F2F2F2]"><DiscountShape aria-hidden size={30} color="#6D6D6D" /></span>
               <p className="mt-4 text-base font-semibold text-[#1F1F1F]">{t('אין מבצעים כרגע', 'No deals right now')}</p>
               <p className="mt-2 text-[13px] text-[#6D6D6D]">{t('כשעסקים במודיעין יוסיפו מבצעים, הם יופיעו כאן.', 'When businesses in Modiin add offers, they will appear here.')}</p>
             </div>
@@ -292,7 +292,7 @@ function Notice({ lang, narrowed, onClear }: { lang: Lang; narrowed: boolean; on
   const t = (he: string, en: string) => (lang === 'he' ? he : en);
   return (
     <div className="flex h-[353px] flex-col items-center justify-center rounded-xl border border-line px-8 text-center">
-      <DiscountShape size={44} color="rgba(95,94,90,0.5)" />
+      <DiscountShape aria-hidden size={44} color="rgba(95,94,90,0.5)" />
       <p className="mt-4 text-lg font-semibold text-[#1C1C1E]">{narrowed ? t('אין מבצעים מתאימים', 'No deals match') : t('אין עדיין מבצעים', 'No deals yet')}</p>
       <p className="mt-2 max-w-[520px] text-sm leading-normal text-gray-text">
         {narrowed ? t('נקו את הסינון כדי לראות את כל המבצעים.', 'Clear the filter to see every deal running now.')

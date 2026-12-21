@@ -32,7 +32,7 @@ export default async function JoinPage({ params }: Props) {
 
   const message = (text: string, retry: boolean) => (
     <div className="flex flex-col items-center py-4 text-center">
-      <InfoCircle size={32} color="#6D6D6D" />
+      <InfoCircle aria-hidden size={32} color="#6D6D6D" />
       <p className="mt-3 text-sm text-[#3D3D3D]">{text}</p>
       {retry && <a href={`/join/${code}/`} className="mt-3 px-3 py-2 text-sm text-[#6D6D6D]">{t('נסו שוב', 'Try again')}</a>}
     </div>
@@ -48,14 +48,14 @@ export default async function JoinPage({ params }: Props) {
             : !group ? message(t('ההזמנה הזו כבר לא בתוקף. בקשו קישור חדש.', 'This invitation is no longer valid. Ask for a new link.'), false)
               : (
                 <div className="flex flex-col items-center text-center">
-                  <span className="flex size-16 items-center justify-center rounded-[20px] bg-[#E7ECF7]"><People size={30} color="#123A72" /></span>
+                  <span className="flex size-16 items-center justify-center rounded-[20px] bg-[#E7ECF7]"><People aria-hidden size={30} color="#123A72" /></span>
                   <p className="mt-4 text-[13px] font-medium text-[#6D6D6D]">{title}</p>
                   <h1 dir="auto" className="mt-1.5 font-nunito text-2xl font-bold text-navy">{group.name}</h1>
                   <p className="mt-1 text-sm text-[#6D6D6D]">
                     {group.member_count === 1 ? t('חבר אחד', '1 member') : t(`${group.member_count} חברים`, `${group.member_count} members`)}
                   </p>
                   <p className="mt-5 flex items-start gap-2 rounded-xl bg-[#F1F6FD] p-3 text-start text-[13px] text-[#3D3D3D]">
-                    <InfoCircle size={18} color="#123A72" className="shrink-0" />
+                    <InfoCircle aria-hidden size={18} color="#123A72" className="shrink-0" />
                     {t('חברי הקבוצה רואים את מספר הצעדים היומי זה של זה. אפשר לצאת בכל עת.', "Members of the group see each other's daily steps. You can leave at any time.")}
                   </p>
                   {/* The app's own scheme, which both platforms route to the

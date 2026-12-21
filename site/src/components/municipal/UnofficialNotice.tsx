@@ -14,7 +14,7 @@ export function UnofficialNotice({ lang, className = '' }: { lang: Lang; classNa
   const t = (he: string, en: string) => (lang === 'he' ? he : en);
   return (
     <aside className={`flex items-start gap-3 rounded-xl border border-[#D8E2EF] bg-[#F2F6FB] p-4 ${className}`}>
-      <InfoCircle size={20} color="#123A72" className="mt-0.5 shrink-0" />
+      <InfoCircle aria-hidden size={20} color="#123A72" className="mt-0.5 shrink-0" />
       <div className="text-start">
         <p className="text-sm font-semibold text-[#1F1F1F]">
           {t('אפליקציה פרטית, לא אפליקציה עירונית רשמית', 'A private app, not an official municipal app')}

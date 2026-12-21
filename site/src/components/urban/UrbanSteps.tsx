@@ -59,7 +59,7 @@ export function UrbanSteps({ lang, step }: { lang: Lang; step: Step }) {
   if (!session) return <div className="wrap"><SignInFirst lang={lang} next={`/urban-profile/${step === 'start' ? '' : step + '/'}`}
     title={t('התחברו כדי למלא את הפרופיל העירוני', 'Sign in to fill in your Urban Profile')}
     text={t('הפרופיל העירוני נשמר בחשבון שלכם.', 'Your Urban Profile is kept with your account.')}
-    icon={<User size={32} color="#123A72" />} /></div>;
+    icon={<User aria-hidden size={32} color="#123A72" />} /></div>;
   if (failed || !me) return <Card><p className="py-16 text-center text-sm text-[#6D6D6D]">{t('לא ניתן היה לטעון את הפרופיל.', 'Could not load your profile.')}</p></Card>;
   if (me.isBusiness) {
     return (
@@ -139,8 +139,8 @@ function PhotoBio({ lang, me, onDone, onSkip, onBack }: { lang: Lang; me: Mine; 
       primary={t('המשך', 'Continue')}>
       <div className="flex flex-col items-center">
         <button type="button" onClick={() => pick.current?.click()} className="relative size-28 overflow-hidden rounded-full bg-[#E7ECF7]" aria-label={t('בחירת תמונה', 'Choose a photo')}>
-          {shown ? <img src={shown} alt="" className="size-full object-cover" /> : <span className="flex size-full items-center justify-center"><User size={44} color="#123A72" /></span>}
-          <span className="absolute bottom-1 end-1 flex size-9 items-center justify-center rounded-full bg-midblue text-white"><Camera size={18} color="#fff" /></span>
+          {shown ? <img src={shown} alt="" className="size-full object-cover" /> : <span className="flex size-full items-center justify-center"><User aria-hidden size={44} color="#123A72" /></span>}
+          <span className="absolute bottom-1 end-1 flex size-9 items-center justify-center rounded-full bg-midblue text-white"><Camera aria-hidden size={18} color="#fff" /></span>
         </button>
         <input ref={pick} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) setFile(f); }} />
       </div>
@@ -227,7 +227,7 @@ function Places({ lang, me, onDone, onSkip, onBack }: { lang: Lang; me: Mine; on
         <span className="size-12 shrink-0 overflow-hidden rounded-lg bg-[#E7ECF7]">{p.image && <img src={ownPhoto(p.image, 120) ?? p.image} alt="" loading="lazy" className="size-full object-cover" />}</span>
         <span dir="auto" className="min-w-0 flex-1 truncate text-sm font-medium text-[#1C1C1E]">{name(p)}</span>
         <span className={`text-xs font-medium ${has(p) ? 'text-midblue' : 'text-[#6D6D6D]'}`}>
-          {has(p) ? <TickCircle size={20} color="#123A72" variant="Bold" /> : t('הוספה', 'Add')}
+          {has(p) ? <TickCircle aria-hidden size={20} color="#123A72" variant="Bold" /> : t('הוספה', 'Add')}
         </span>
       </button>
     </li>
@@ -238,7 +238,7 @@ function Places({ lang, me, onDone, onSkip, onBack }: { lang: Lang; me: Mine; on
       subtitle={t(`בחרו עד ${MAX_PLACES} מקומות במודיעין שתמיד כיף לחזור אליהם.`, `Choose up to ${MAX_PLACES} places in Modiin you are always happy to return to.`)}
       primary={t('בואו נתחיל', 'Get Started')}>
       <label className="flex h-11 items-center gap-2 rounded-full border border-line px-4">
-        <SearchNormal1 size={18} color="#6D6D6D" />
+        <SearchNormal1 aria-hidden size={18} color="#6D6D6D" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('חיפוש מקומות במודיעין…', 'Search places in Modiin…')}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
@@ -297,7 +297,7 @@ function Done({ lang, me, reload, enter }: { lang: Lang; me: Mine; reload: () =>
       <h1 className="text-center font-nunito text-2xl font-semibold text-[#1C1C1E]">{t('הפרופיל העירוני שלכם מוכן 🎉', 'Your Urban Profile is ready 🎉')}</h1>
       <div className="mt-6 flex flex-col items-center text-center">
         <span className="size-24 overflow-hidden rounded-full bg-[#E7ECF7]">
-          {me.avatar_url ? <img src={ownPhoto(me.avatar_url, 240) ?? me.avatar_url} alt="" className="size-full object-cover" /> : <span className="flex size-full items-center justify-center"><User size={40} color="#123A72" /></span>}
+          {me.avatar_url ? <img src={ownPhoto(me.avatar_url, 240) ?? me.avatar_url} alt="" className="size-full object-cover" /> : <span className="flex size-full items-center justify-center"><User aria-hidden size={40} color="#123A72" /></span>}
         </span>
         <p dir="auto" className="mt-3 font-nunito text-xl font-semibold text-navy">{me.name}</p>
         {me.bio && <p dir="auto" className="mt-1 max-w-[380px] text-sm text-[#4F4F4F]">{me.bio}</p>}
@@ -319,7 +319,7 @@ function Done({ lang, me, reload, enter }: { lang: Lang; me: Mine; reload: () =>
             <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-[#3D3D3D]">{link ?? '…'}</span>
             {link && (
               <button type="button" onClick={() => { navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}
-                className="flex items-center gap-1 text-sm font-medium text-midblue"><Copy size={16} color="currentColor" />{copied ? t('הקישור הועתק', 'Link copied') : t('העתקת הקישור לפרופיל', 'Copy Profile Link')}</button>
+                className="flex items-center gap-1 text-sm font-medium text-midblue"><Copy aria-hidden size={16} color="currentColor" />{copied ? t('הקישור הועתק', 'Link copied') : t('העתקת הקישור לפרופיל', 'Copy Profile Link')}</button>
             )}
             <button type="button" onClick={() => { setDraft(me.username ?? ''); setEditing(true); }} className="text-sm font-medium text-[#6D6D6D]">{t('שינוי', 'Change')}</button>
           </div>

@@ -88,7 +88,7 @@ export function ShareMenu({ url, title, label, className, icon, lang, place = 's
           <button type="button" role="menuitem"
             onClick={async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* no clipboard */ } }}
             className="flex h-12 w-full items-center gap-3 px-4 text-start text-[15px] font-medium text-navy hover:bg-section">
-            {copied ? <TickCircle size={22} color="#2ECC71" /> : <Copy size={22} color="#123A72" />}
+            {copied ? <TickCircle aria-hidden size={22} color="#2ECC71" /> : <Copy aria-hidden size={22} color="#123A72" />}
             {copied ? (lang === 'he' ? 'הקישור הועתק' : 'Link copied') : (lang === 'he' ? 'העתקת קישור' : 'Copy link')}
           </button>
       </Floating>

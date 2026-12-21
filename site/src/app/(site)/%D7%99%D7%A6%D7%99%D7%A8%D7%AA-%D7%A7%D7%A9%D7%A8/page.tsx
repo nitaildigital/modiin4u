@@ -20,9 +20,9 @@ export default async function ContactPage() {
   const t = tr(lang);
   const h1 = h1For(PATH, t('צור קשר', 'Contact Us'));
   const ways: [React.ReactNode, string, string, string][] = [
-    [<Call key="p" size={24} color="#123A72" />, t('טלפון', 'Phone'), CONTACT.phone, `tel:${CONTACT.phone}`],
-    [<Sms key="e" size={24} color="#123A72" />, t('אימייל', 'Email'), CONTACT.email, `mailto:${CONTACT.email}`],
-    [<Whatsapp key="w" size={24} color="#123A72" />, t('וואטסאפ', 'WhatsApp'), CONTACT.phone, `https://wa.me/${CONTACT.whatsapp}`],
+    [<Call aria-hidden key="p" size={24} color="#123A72" />, t('טלפון', 'Phone'), CONTACT.phone, `tel:${CONTACT.phone}`],
+    [<Sms aria-hidden key="e" size={24} color="#123A72" />, t('אימייל', 'Email'), CONTACT.email, `mailto:${CONTACT.email}`],
+    [<Whatsapp aria-hidden key="w" size={24} color="#123A72" />, t('וואטסאפ', 'WhatsApp'), CONTACT.phone, `https://wa.me/${CONTACT.whatsapp}`],
   ];
   const socials: [string, string][] = [['Facebook', CONTACT.facebook], ['Instagram', CONTACT.instagram], ['TikTok', CONTACT.tiktok]];
 
@@ -59,7 +59,7 @@ export default async function ContactPage() {
           {socials.map(([name, url]) => (
             <li key={name}>
               <a href={url} target="_blank" rel="noopener" className="flex h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-medium text-midblue hover:border-midblue">
-                {name === 'Instagram' && <Instagram size={18} color="#123A72" />}{name}
+                {name === 'Instagram' && <Instagram aria-hidden size={18} color="#123A72" />}{name}
               </a>
             </li>
           ))}

@@ -107,7 +107,7 @@ function PhoneControls({ s, lang, kind, hoods }: { s: Search; lang: Lang; kind: 
         {s.max != null && <input type="hidden" name="max" value={s.max} />}
         {s.sort !== 'newest' && <input type="hidden" name="sort" value={s.sort} />}
         <label className="flex h-12 items-center gap-2 rounded-full border border-line bg-white px-4">
-          <SearchNormal1 size={18} color="#6D6D6D" />
+          <SearchNormal1 aria-hidden size={18} color="#6D6D6D" />
           <input type="search" name="q" defaultValue={s.q} placeholder={t('חיפוש לפי מיקום, שכונה...', 'Search by location, neighborhood...')}
             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-sm placeholder:text-[#6D6D6D]" />
         </label>
@@ -147,7 +147,7 @@ function PhoneControls({ s, lang, kind, hoods }: { s: Search; lang: Lang; kind: 
           <Link href={searchHref({ ...s, neighborhood: null })} scroll={false} aria-label={t('הסרת הסינון לפי שכונה', 'Remove the neighborhood filter')}
             className="flex h-9 items-center gap-1.5 rounded-full bg-[#E8EEF7] ps-3 pe-2 text-sm text-midblue">
             {t('שכונה: ', 'Neighborhood: ')}{localName(hood.name, hood.name_en, lang)}
-            <CloseCircle size={18} color="currentColor" />
+            <CloseCircle aria-hidden size={18} color="currentColor" />
           </Link>
         </div>
       )}
@@ -162,7 +162,7 @@ function PhoneList({ rows, s, lang }: { rows: Listing[]; s: Search; lang: Lang }
     const filtering = !!s.q || filterCount(s) > 0;
     return (
       <div className="flex flex-col items-center px-8 py-20 text-center">
-        <span className="flex size-[72px] items-center justify-center rounded-full bg-[#F2F2F2]"><Home2 size={30} color="#6D6D6D" /></span>
+        <span className="flex size-[72px] items-center justify-center rounded-full bg-[#F2F2F2]"><Home2 aria-hidden size={30} color="#6D6D6D" /></span>
         <p className="mt-4 text-base font-semibold text-[#1F1F1F]">{filtering ? t('לא נמצאו מודעות מתאימות', 'No listings match your search') : t('אין מודעות כרגע', 'No listings right now')}</p>
         {!filtering && <p className="mt-2 text-[13px] text-[#6D6D6D]">{t('כשתפורסמנה דירות במודיעין, הן יופיעו כאן.', 'When apartments are posted in Modiin, they will appear here.')}</p>}
       </div>
@@ -177,7 +177,7 @@ function PhoneList({ rows, s, lang }: { rows: Listing[]; s: Search; lang: Lang }
         <div className="pointer-events-none sticky bottom-[calc(var(--tabbar)+12px)] z-30 mt-4 flex justify-center">
           <Link href={searchHref({ ...s, kind: s.kind ?? 'sale' }, '/realestate-map/')}
             className="pointer-events-auto flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-medium text-navy shadow-[0_4px_12px_rgba(0,0,0,0.25)]">
-            <Map1 size={16} color="currentColor" />{t('הצג במפה', 'View on Map')}
+            <Map1 aria-hidden size={16} color="currentColor" />{t('הצג במפה', 'View on Map')}
           </Link>
         </div>
       )}
@@ -488,7 +488,7 @@ function DeskSearch({ s, all, hoods, lang }: { s: Search; all: Listing[]; hoods:
               body={t('נכסים יופיעו כאן עם פרסומם.', 'Properties will appear here as they are published.')} /></div>
           ) : !results.length ? (
             <div className="flex flex-col items-center py-16 text-center">
-              <SearchStatus size={48} color="rgba(123,137,154,0.6)" />
+              <SearchStatus aria-hidden size={48} color="rgba(123,137,154,0.6)" />
               <p className="mt-4 font-nunito text-xl font-semibold text-navy">{t('אין דירות שתואמות את הסינון', 'No apartments match your filters')}</p>
               <p className="mt-2 text-sm text-gray-text">{t('נסו להרחיב את טווח המחירים או להסיר סינון.', 'Try widening the price range or clearing a filter.')}</p>
               {filterCount(s) > 0 && (

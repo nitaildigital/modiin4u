@@ -38,18 +38,18 @@ export function ChatMenu({ lang, conversationId, userId, blockedByMe, blockedByT
     <div className="relative">
       <button type="button" onClick={() => setOpen(!open)} aria-label={t('עוד', 'More')} aria-expanded={open}
         className="flex size-9 items-center justify-center rounded-full text-[#3D3D3D] hover:bg-surface">
-        <More size={22} color="currentColor" />
+        <More aria-hidden size={22} color="currentColor" />
       </button>
       {open && (
         <div className="absolute end-0 top-10 z-20 w-48 overflow-hidden rounded-xl border border-line bg-white shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
           <button type="button" onClick={() => { setOpen(false); setReporting(true); }}
             className="flex w-full items-center gap-2.5 px-4 py-3 text-start text-sm text-ink hover:bg-surface">
-            <Flag size={18} color="currentColor" />{t('דיווח', 'Report')}
+            <Flag aria-hidden size={18} color="currentColor" />{t('דיווח', 'Report')}
           </button>
           {!blockedByThem && (
             <button type="button" onClick={() => setBlocked(!blockedByMe)}
               className={`flex w-full items-center gap-2.5 px-4 py-3 text-start text-sm hover:bg-surface ${blockedByMe ? 'text-ink' : 'text-[#E5484D]'}`}>
-              <Slash size={18} color="currentColor" />{blockedByMe ? t('ביטול חסימה', 'Unblock') : t('חסימה', 'Block')}
+              <Slash aria-hidden size={18} color="currentColor" />{blockedByMe ? t('ביטול חסימה', 'Unblock') : t('חסימה', 'Block')}
             </button>
           )}
         </div>

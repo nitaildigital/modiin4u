@@ -29,14 +29,14 @@ export function SavedView({ lang }: { lang: Lang }) {
         {list.map((s) => (
           <li key={s.id} className="relative flex items-center gap-3 rounded-xl border border-line bg-white p-3">
             <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-section">
-              {s.image ? <img src={ownPhoto(s.image, 200) ?? s.image} alt="" loading="lazy" className={`size-full bg-white ${s.photo ? 'object-cover' : 'object-contain'}`} /> : <Shop size={24} color="#123A72" />}
+              {s.image ? <img src={ownPhoto(s.image, 200) ?? s.image} alt="" loading="lazy" className={`size-full bg-white ${s.photo ? 'object-cover' : 'object-contain'}`} /> : <Shop aria-hidden size={24} color="#123A72" />}
             </span>
             <span className={`min-w-0 flex-1 ${lang === 'he' ? 'text-right' : 'text-left'}`}>
               <Link prefetch={false} href={s.href} dir="auto" className="line-clamp-2 text-base font-semibold text-navy after:absolute after:inset-0">{s.name}</Link>
               {s.kind && <span className="mt-0.5 block truncate text-sm text-gray-text">{s.kind}</span>}
             </span>
             <button type="button" onClick={() => toggleSaved(s)} aria-label={t(`הסרת ${s.name}`, `Remove ${s.name}`)} className="relative z-10 grid size-11 shrink-0 place-items-center text-[#6D6D6D]">
-              <CloseCircle size={22} color="currentColor" />
+              <CloseCircle aria-hidden size={22} color="currentColor" />
             </button>
           </li>
         ))}

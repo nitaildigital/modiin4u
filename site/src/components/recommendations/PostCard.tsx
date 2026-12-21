@@ -49,10 +49,10 @@ export function PostCard({ post, lang, highlighted = false }: { post: Recommenda
           {place && (
             <Link prefetch={false} href={place.path} className="flex min-h-9 min-w-0 items-center gap-1 font-semibold text-midblue hover:underline">
               <span dir="auto" className="truncate">{place.name}</span>
-              <ArrowLeft2 size={14} color="currentColor" className="shrink-0 ltr:-scale-x-100" />
+              <ArrowLeft2 aria-hidden size={14} color="currentColor" className="shrink-0 ltr:-scale-x-100" />
             </Link>
           )}
-          {hood && <span className="flex items-center gap-1 text-gray-text"><Location size={15} color="currentColor" />{hood}</span>}
+          {hood && <span className="flex items-center gap-1 text-gray-text"><Location aria-hidden size={15} color="currentColor" />{hood}</span>}
         </p>
       )}
 
@@ -83,7 +83,7 @@ export function PostCard({ post, lang, highlighted = false }: { post: Recommenda
         <span className="flex-1" />
         <ShareMenu url={SITE_URL + href('/recommendations/') + `?post=${post.id}`} title={title || place?.name || t('המלצה של תושב', "A resident's recommendation")}
           lang={lang} align="end" className="flex h-11 items-center gap-2 px-2 text-sm font-medium text-midblue">
-          <Export size={18} color="currentColor" />{t('שיתוף', 'Share')}
+          <Export aria-hidden size={18} color="currentColor" />{t('שיתוף', 'Share')}
         </ShareMenu>
       </footer>
     </article>

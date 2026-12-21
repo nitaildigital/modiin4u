@@ -52,7 +52,7 @@ export function ParksList({ parks, lang, title }: { parks: ParkItem[]; lang: Lan
   if (!parks.length) {
     return (
       <div className="flex h-80 flex-col items-center justify-center rounded-xl text-center desk:border desk:border-line">
-        <Tree size={44} color="#5F5E5A80" />
+        <Tree aria-hidden size={44} color="#5F5E5A80" />
         <p className="mt-4 text-lg font-semibold text-[#1C1C1E]">{t('עדיין לא נוספו פארקים', 'No parks listed yet')}</p>
         <p className="mt-2 text-sm text-gray-text">{t('פארקים יופיעו כאן ברגע שיתווספו', 'Parks will appear here as soon as they are added.')}</p>
       </div>
@@ -64,11 +64,11 @@ export function ParksList({ parks, lang, title }: { parks: ParkItem[]; lang: Lan
       {/* The phone's search and filter control. */}
       <div className="desk:hidden">
         <div className="flex h-12 items-center gap-2 rounded-full border border-line pe-1 ps-4">
-          <SearchNormal1 size={18} color="#6D6D6D" />
+          <SearchNormal1 aria-hidden size={18} color="#6D6D6D" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(`חיפוש ב${title}...`, `Search ${title}...`)}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#6D6D6D]" />
           <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t('סינון', 'Filter')} className="relative p-2.5">
-            <Setting4 size={20} color="#123A72" />
+            <Setting4 aria-hidden size={20} color="#123A72" />
             {filtering && <span className="absolute end-2 top-2 size-2 rounded-full bg-turquoise" />}
           </button>
         </div>
@@ -94,7 +94,7 @@ export function ParksList({ parks, lang, title }: { parks: ParkItem[]; lang: Lan
           </div>
         )}
         <p className="mt-5 flex items-center gap-2">
-          <span className="flex size-8 items-center justify-center rounded-md bg-[#E8EEF7]"><Tree size={18} color="#123A72" /></span>
+          <span className="flex size-8 items-center justify-center rounded-md bg-[#E8EEF7]"><Tree aria-hidden size={18} color="#123A72" /></span>
           <span className="truncate">
             <span className="text-base font-medium text-midblue">{list.length === 1 ? t('פארק אחד', '1 park') : t(`${list.length} פארקים`, `${list.length} parks`)}</span>
             <span className="text-sm text-[#6D6D6D]">{t(' במודיעין', ' in Modiin')}</span>
@@ -114,14 +114,14 @@ export function ParksList({ parks, lang, title }: { parks: ParkItem[]; lang: Lan
             <Link prefetch={false} href={p.href} className="block desk:h-[404px] desk:overflow-hidden desk:rounded-xl desk:border desk:border-line desk:bg-white">
               {p.photo
                 ? <img src={p.photo} alt={p.name} loading="lazy" className="h-[200px] w-full rounded-xl object-cover desk:rounded-none" />
-                : <span className="flex h-[200px] items-center justify-center rounded-xl bg-[linear-gradient(135deg,#123A7214,#123A720A)] desk:rounded-none"><Tree size={40} color="#123A72" /></span>}
+                : <span className="flex h-[200px] items-center justify-center rounded-xl bg-[linear-gradient(135deg,#123A7214,#123A720A)] desk:rounded-none"><Tree aria-hidden size={40} color="#123A72" /></span>}
               <span className="block pt-4 desk:p-4">
                 <span dir="auto" className={`${side} block truncate font-nunito text-xl font-semibold leading-[1.25] text-navy desk:text-[#0A1230]`}>{p.name}</span>
                 {p.kind && <span dir="auto" className={`${side} mt-2 block truncate text-sm text-gray-text desk:hidden`}>{p.kind}</span>}
                 {p.subtitle && <span dir="auto" className={`${side} mt-2 hidden truncate text-sm text-gray-text desk:block`}>{p.subtitle}</span>}
                 {p.address && (
                   <span className="mt-3 flex items-center gap-2 text-sm text-gray-text desk:hidden">
-                    <Location size={16} color="#17A9D0" variant="Bold" className="shrink-0" /><span dir="auto" className={`${side} min-w-0 flex-1 truncate`}>{p.address}</span>
+                    <Location aria-hidden size={16} color="#17A9D0" variant="Bold" className="shrink-0" /><span dir="auto" className={`${side} min-w-0 flex-1 truncate`}>{p.address}</span>
                   </span>
                 )}
                 {p.deskAddress && (
@@ -131,7 +131,7 @@ export function ParksList({ parks, lang, title }: { parks: ParkItem[]; lang: Lan
                 )}
                 {p.reviews > 0 && (
                     <span className="mt-3 flex items-center gap-2 text-sm desk:mt-4">
-                      <Star1 size={16} color="#FFC107" variant="Bold" />
+                      <Star1 aria-hidden size={16} color="#FFC107" variant="Bold" />
                       <span className="font-medium text-black">{p.rating.toFixed(1)}</span>
                       <span className="text-[#6D6D6D]">({p.reviews})</span>
                     </span>

@@ -13,7 +13,7 @@ const CELL = 'grid h-14 w-full place-items-center rounded-full';
  *  its code does not hold up the page. */
 const SearchTab = dynamic(() => import('./SearchTab').then((m) => m.SearchTab), {
   ssr: false,
-  loading: () => <Link prefetch={false} href="/search/" aria-label="חיפוש" className={`${CELL} text-ink`}><SearchNormal1 size={26} color="currentColor" /></Link>,
+  loading: () => <Link prefetch={false} href="/search/" aria-label="חיפוש" className={`${CELL} text-ink`}><SearchNormal1 aria-hidden size={26} color="currentColor" /></Link>,
 });
 
 /** The phone layout's bottom menu (the client's spec, 15 Dec): a white pill

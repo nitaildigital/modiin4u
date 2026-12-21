@@ -115,11 +115,11 @@ export function BusinessList({ items, lang, title, cuisines = [], food = false }
         {!empty && (
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <label className="flex h-14 w-[340px] items-center gap-2 rounded-full border border-[#D1D1D1] bg-white px-5 focus-within:border-midblue">
-              <SearchNormal1 size={18} color="#6D6D6D" className="shrink-0" />
+              <SearchNormal1 aria-hidden size={18} color="#6D6D6D" className="shrink-0" />
               <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
                 placeholder={t(`חיפוש ב${title}...`, `Search ${title}...`)} aria-label={t(`חיפוש ב${title}`, `Search ${title}`)}
                 className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#6D6D6D] [&::-webkit-search-cancel-button]:hidden" />
-              {query && <button type="button" onClick={() => setQuery('')} aria-label={t('ניקוי החיפוש', 'Clear the search')}><CloseCircle size={20} color="#6D6D6D" /></button>}
+              {query && <button type="button" onClick={() => setQuery('')} aria-label={t('ניקוי החיפוש', 'Clear the search')}><CloseCircle aria-hidden size={20} color="#6D6D6D" /></button>}
             </label>
             {quick.map((x) => <FilterPill key={x.id} on={x.on} onClick={() => { x.flip(); setShown(PAGE); }}>{x.label}</FilterPill>)}
             {hasRating && (
@@ -149,12 +149,12 @@ export function BusinessList({ items, lang, title, cuisines = [], food = false }
       {/* Phone: the search box with the filter control, then the count. */}
       <div className="desk:hidden">
         <div className="mt-1 flex h-12 items-center gap-2 rounded-full border border-line pe-1 ps-4">
-          <SearchNormal1 size={18} color="#6D6D6D" className="shrink-0" />
+          <SearchNormal1 aria-hidden size={18} color="#6D6D6D" className="shrink-0" />
           <input type="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder={t(`חיפוש ב${title}...`, `Search ${title}...`)} aria-label={t(`חיפוש ב${title}`, `Search ${title}`)}
             className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#6D6D6D] [&::-webkit-search-cancel-button]:hidden" />
           <button type="button" onClick={() => setSheet(true)} aria-label={t('סינון', 'Filter')} className="relative grid size-10 place-items-center">
-            <Setting4 size={20} color="#123A72" />
+            <Setting4 aria-hidden size={20} color="#123A72" />
             {filtering && <span className="absolute end-2 top-2 size-2 rounded-full bg-turquoise" />}
           </button>
         </div>
@@ -175,7 +175,7 @@ export function BusinessList({ items, lang, title, cuisines = [], food = false }
 
       {empty || list.length === 0 ? (
         <div className="mt-8 flex h-80 flex-col items-center justify-center rounded-xl border border-line px-4 text-center">
-          {empty ? <Shop size={44} color="#5F5E5A80" /> : <FilterRemove size={44} color="#5F5E5A80" />}
+          {empty ? <Shop aria-hidden size={44} color="#5F5E5A80" /> : <FilterRemove aria-hidden size={44} color="#5F5E5A80" />}
           <p className="mt-4 text-lg font-semibold text-[#1C1C1E]">
             {empty ? t('אין עסקים להצגה', 'No businesses to show') : t('אין תוצאות לסינון הזה', 'Nothing here matches that filter')}
           </p>

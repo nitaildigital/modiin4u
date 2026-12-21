@@ -35,7 +35,7 @@ export default async function JobsPage() {
         <p className="mt-2 text-sm leading-[1.5] text-gray-text desk:text-base">{intro(lang)}</p>
         {jobs.length === 0 ? (
           <div className="mt-8 flex flex-col items-center rounded-2xl border border-line bg-midblue/[0.03] px-6 py-12 text-center">
-            <Briefcase size={44} color="#123A724D" />
+            <Briefcase aria-hidden size={44} color="#123A724D" />
             <p className="mt-4 text-base font-medium text-[#1C1C1E]">{t('אין כרגע משרות פתוחות', 'No open jobs right now')}</p>
             <p className="mt-2 max-w-[420px] text-sm text-gray-text">{t('עסקים מפרסמים משרות באפליקציה, ומשרות חדשות מופיעות כאן.', 'Businesses post jobs in the app, and new ones appear here.')}</p>
             <div className="mt-6"><AppStores ios={stores.ios} android={stores.android} /></div>

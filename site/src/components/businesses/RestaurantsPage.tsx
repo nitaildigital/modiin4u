@@ -199,13 +199,13 @@ export async function RestaurantsPage({ path }: { path: string }) {
             ))}
             {/* Every place on the map, with the filters (/restaurants-map). */}
             <Link href="/restaurants-map/" className="flex items-center gap-2 rounded-lg bg-white px-3 py-2.5 text-xs leading-[15px] text-midblue hover:bg-white/90">
-              <MapIcon size={14} color="currentColor" />{t('הצגה במפה', 'View on Map')}
+              <MapIcon aria-hidden size={14} color="currentColor" />{t('הצגה במפה', 'View on Map')}
             </Link>
           </div>
           <Link href={catHref('restaurants')} className="mt-1 flex h-12 items-center gap-2 rounded-full border border-line bg-white px-4 desk:hidden">
-            <SearchNormal1 size={18} color="#6D6D6D" />
+            <SearchNormal1 aria-hidden size={18} color="#6D6D6D" />
             <span className="flex-1 text-sm text-[#6D6D6D]">{t('חיפוש מסעדה, מטבח או מיקום', 'Search a restaurant, cuisine or place')}</span>
-            <Setting4 size={20} color="#123A72" />
+            <Setting4 aria-hidden size={20} color="#123A72" />
           </Link>
         </div>
       </section>
@@ -325,7 +325,7 @@ export async function RestaurantsPage({ path }: { path: string }) {
             instead of riding over the footer (21 Oct). */}
         <div className="pointer-events-none sticky bottom-[calc(var(--tabbar)+12px)] z-30 mt-4 mb-6 flex justify-center">
           <Link href="/restaurants-map/" className="pointer-events-auto flex h-10 items-center gap-1.5 rounded-[50px] bg-white px-4 text-sm font-medium text-navy shadow-[0_4px_4px_rgba(0,0,0,0.15)]">
-            <MapIcon size={16} color="currentColor" />{t('הצג במפה', 'View on Map')}
+            <MapIcon aria-hidden size={16} color="currentColor" />{t('הצג במפה', 'View on Map')}
           </Link>
         </div>
       </div>
@@ -368,7 +368,7 @@ function PhoneAddress({ b, lang }: { b: BizRow; lang: Lang }) {
   const address = [b.address, bizNeighborhood(b, lang)].filter(Boolean).join(', ');
   return (
     <p className="mt-3 flex items-center gap-2 text-sm text-gray-text">
-      <Location size={16} color="#17A9D0" variant="Bold" className="shrink-0" />
+      <Location aria-hidden size={16} color="#17A9D0" variant="Bold" className="shrink-0" />
       <span dir="auto" className="truncate">{address}</span>
     </p>
   );

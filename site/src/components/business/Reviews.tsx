@@ -35,11 +35,11 @@ export function ReviewActions({ likes, helpful, he, small = false }: { likes: nu
   const size = small ? 16 : 18;
   return (
     <div className="flex flex-wrap items-center gap-x-5">
-      <AppAction className={cls} label={t('לייק', 'Like')}><Like1 size={size} color="#6D6D6D" />{likes > 0 && likes}</AppAction>
+      <AppAction className={cls} label={t('לייק', 'Like')}><Like1 aria-hidden size={size} color="#6D6D6D" />{likes > 0 && likes}</AppAction>
       {helpful !== undefined && (
-        <AppAction className={cls}><TickCircle size={size} color="#6D6D6D" />{t('מועיל', 'Helpful')}{helpful > 0 && ` · ${helpful}`}</AppAction>
+        <AppAction className={cls}><TickCircle aria-hidden size={size} color="#6D6D6D" />{t('מועיל', 'Helpful')}{helpful > 0 && ` · ${helpful}`}</AppAction>
       )}
-      <AppAction className={`${cls} text-midblue`}><MessageText1 size={size} color="#123A72" />{t('הגבה', 'Reply')}</AppAction>
+      <AppAction className={`${cls} text-midblue`}><MessageText1 aria-hidden size={size} color="#123A72" />{t('הגבה', 'Reply')}</AppAction>
     </div>
   );
 }

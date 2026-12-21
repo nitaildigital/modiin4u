@@ -105,7 +105,7 @@ export function MyActivityView({ lang }: { lang: Lang }) {
         {!ready ? (
           <p className="py-16 text-center text-sm text-[#6D6D6D]">…</p>
         ) : !session ? (
-          <SignInFirst lang={lang} next="/my-activity/" icon={<MessageText1 size={32} color="#123A72" />}
+          <SignInFirst lang={lang} next="/my-activity/" icon={<MessageText1 aria-hidden size={32} color="#123A72" />}
             title={t('התחברו כדי לראות את הפעילות שלכם', 'Sign in to see your activity')}
             text={t('הביקורות והתגובות שכתבתם באפליקציה, ומה קרה איתן.', 'The reviews and comments you wrote in the app, and what came of them.')} />
         ) : (
@@ -162,9 +162,9 @@ function Row({ x, lang }: { x: Item; lang: Lang }) {
       {x.body.trim() && <p dir="auto" className="mt-1.5 line-clamp-3 whitespace-pre-line text-sm leading-[1.4] text-[#3D3D3D]">{x.body}</p>}
       {(x.likes > 0 || x.helpful > 0 || x.answered) && (
         <p className="mt-2 flex flex-wrap items-center gap-4 text-[13px] font-semibold text-midblue">
-          {x.likes > 0 && <span className="flex items-center gap-1"><Like1 size={16} color="#123A72" variant="Bold" />{x.likes}</span>}
-          {x.helpful > 0 && <span className="flex items-center gap-1"><TickCircle size={16} color="#123A72" variant="Bold" />{t('מועיל', 'Helpful')} · {x.helpful}</span>}
-          {x.answered && <span className="flex items-center gap-1"><MessageText1 size={16} color="#123A72" variant="Bold" />{t('התקבלה תשובה', 'Answered')}</span>}
+          {x.likes > 0 && <span className="flex items-center gap-1"><Like1 aria-hidden size={16} color="#123A72" variant="Bold" />{x.likes}</span>}
+          {x.helpful > 0 && <span className="flex items-center gap-1"><TickCircle aria-hidden size={16} color="#123A72" variant="Bold" />{t('מועיל', 'Helpful')} · {x.helpful}</span>}
+          {x.answered && <span className="flex items-center gap-1"><MessageText1 aria-hidden size={16} color="#123A72" variant="Bold" />{t('התקבלה תשובה', 'Answered')}</span>}
         </p>
       )}
     </div>

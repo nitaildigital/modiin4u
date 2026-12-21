@@ -108,7 +108,7 @@ export function ChatView({ lang, id }: { lang: Lang; id: string }) {
                 <h1 className="truncate text-base font-semibold text-black">{name}</h1>
                 {conversation.job_title && (
                   <span className="flex items-center gap-1.5 text-xs text-[#6D6D6D]">
-                    <Briefcase size={13} color="#6D6D6D" /><span className="truncate">{conversation.job_title}</span>
+                    <Briefcase aria-hidden size={13} color="#6D6D6D" /><span className="truncate">{conversation.job_title}</span>
                   </span>
                 )}
               </span>
@@ -176,7 +176,7 @@ export function ChatView({ lang, id }: { lang: Lang; id: string }) {
                 className="max-h-40 min-h-12 flex-1 resize-none rounded-3xl border border-line bg-white px-4 py-3 text-[15px] text-ink outline-none focus:border-midblue" />
               <button type="submit" disabled={!text.trim() || sending} aria-label={t('שליחה', 'Send')}
                 className="flex size-12 shrink-0 items-center justify-center rounded-full bg-midblue text-white disabled:bg-midblue/40">
-                <Send2 size={20} color="currentColor" className={lang === 'he' ? '-scale-x-100' : ''} />
+                <Send2 aria-hidden size={20} color="currentColor" className={lang === 'he' ? '-scale-x-100' : ''} />
               </button>
             </form>
             )}

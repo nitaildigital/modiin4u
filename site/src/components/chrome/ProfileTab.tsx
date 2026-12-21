@@ -44,7 +44,7 @@ export function ProfileTab({ lang, path, className, tapped, onTap }: {
       className={`${className} text-ink ${on ? 'bg-[#EEEFF2] [&_path]:[stroke-width:2.1]' : ''}`}>
       {photo
         ? <img src={ownPhoto(photo, 64) ?? photo} alt="" width={32} height={32} className="size-8 rounded-full border border-line object-cover" onError={() => setPhoto(null)} />
-        : <Profile size={26} color="currentColor" />}
+        : <Profile aria-hidden size={26} color="currentColor" />}
     </Link>
   );
 }

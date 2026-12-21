@@ -59,7 +59,7 @@ export function Photo({ card, className = '', glyph = 40, eager = false }: { car
   const [a, b] = GRADIENTS[h % GRADIENTS.length];
   return (
     <span className={`flex items-center justify-center ${className}`} style={{ background: `linear-gradient(to bottom, ${a}, ${b})` }} role="img" aria-label={card.title}>
-      {glyph ? <ImageIcon size={glyph} color="rgba(255,255,255,0.55)" /> : null}
+      {glyph ? <ImageIcon aria-hidden size={glyph} color="rgba(255,255,255,0.55)" /> : null}
     </span>
   );
 }
@@ -74,7 +74,7 @@ function Badges({ card, chip, lang, lead }: { card: NewsCard; chip?: NewsCategor
   const t = tr(lang);
   return (
     <span className="absolute start-4 top-4 flex gap-3">
-      {card.is_breaking && <Badge className="bg-error text-white"><Danger size={20} color="#fff" />{t('מבזק', 'Breaking')}</Badge>}
+      {card.is_breaking && <Badge className="bg-error text-white"><Danger aria-hidden size={20} color="#fff" />{t('מבזק', 'Breaking')}</Badge>}
       {lead && card.is_featured && (
         <Badge className="bg-[#C9F31D] text-navy"><img src="/web/news/now_in_modiin.svg" alt="" width={20} height={20} />{t('עכשיו במודיעין', 'Now in Modiin')}</Badge>
       )}
@@ -241,14 +241,14 @@ export function EmptyNews({ lang, category }: { lang: Lang; category: boolean })
   return (
     <>
       <div className="hidden flex-col items-center rounded-xl border border-line px-6 py-24 text-center desk:flex">
-        <Note size={44} color="rgba(95,94,90,0.5)" />
+        <Note aria-hidden size={44} color="rgba(95,94,90,0.5)" />
         <p className="mt-4 font-nunito text-xl font-semibold text-navy">
           {category ? t('אין עדיין כתבות בקטגוריה הזו', 'Nothing in this category yet') : t('עדיין לא פורסמו כתבות', 'No articles published yet')}
         </p>
         <p className="mt-2 text-sm text-gray-text">{t('כתבות יופיעו כאן עם פרסומן.', 'Stories will appear here as the newsroom publishes them.')}</p>
       </div>
       <div className="flex flex-col items-center px-6 py-24 text-center desk:hidden">
-        <DocumentText size={48} color="#888780" />
+        <DocumentText aria-hidden size={48} color="#888780" />
         <p className="mt-4 text-base font-semibold text-ink">{t('אין כתבות להצגה', 'No stories yet')}</p>
         <p className="mt-1 text-sm text-gray-text">{t('כתבות חדשות יופיעו כאן', 'New stories will appear here')}</p>
       </div>

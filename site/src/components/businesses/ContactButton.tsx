@@ -43,10 +43,10 @@ export function ContactButton({ phone, whatsapp, email, lang, className = '', ch
         {children}
       </button>
       <Floating open={open} anchor={anchor} menu={menu}>
-        {tel && <a role="menuitem" href={`tel:${tel}`} className={row}><Call size={20} color="#123A72" /><span dir="ltr">{shown}</span></a>}
-        {tel && <button role="menuitem" type="button" onClick={copy} className={row}><Copy size={20} color="#123A72" />{t('העתקת המספר', 'Copy number')}</button>}
-        {wa && <a role="menuitem" href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className={row}><Message size={20} color="#123A72" />WhatsApp</a>}
-        {mail && <a role="menuitem" href={`mailto:${mail}`} className={row}><Sms size={20} color="#123A72" /><span dir="ltr" className="truncate">{mail}</span></a>}
+        {tel && <a role="menuitem" href={`tel:${tel}`} className={row}><Call aria-hidden size={20} color="#123A72" /><span dir="ltr">{shown}</span></a>}
+        {tel && <button role="menuitem" type="button" onClick={copy} className={row}><Copy aria-hidden size={20} color="#123A72" />{t('העתקת המספר', 'Copy number')}</button>}
+        {wa && <a role="menuitem" href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className={row}><Message aria-hidden size={20} color="#123A72" />WhatsApp</a>}
+        {mail && <a role="menuitem" href={`mailto:${mail}`} className={row}><Sms aria-hidden size={20} color="#123A72" /><span dir="ltr" className="truncate">{mail}</span></a>}
       </Floating>
       {note && <div role="status" className="fixed bottom-[calc(var(--tabbar)+16px)] left-1/2 z-50 -translate-x-1/2 rounded-xl bg-ink px-5 py-3 text-sm text-white shadow-lg">{note}</div>}
     </div>

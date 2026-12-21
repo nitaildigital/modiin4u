@@ -15,7 +15,7 @@ export function Mention({ b, lang }: { b: Mentioned; lang: Lang }) {
   return (
     <Link prefetch={false} href={href(`/business/${b.slug || b.id}/`)} className="my-6 flex max-w-[640px] items-center gap-3 rounded-xl border border-line bg-white p-3 hover:border-midblue">
       <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white">
-        {image ? <img src={ownPhoto(image, 200) ?? image} alt="" loading="lazy" className={`size-full ${b.logo_url ? 'object-contain' : 'object-cover'}`} /> : <Shop size={24} color="#123A72" />}
+        {image ? <img src={ownPhoto(image, 200) ?? image} alt="" loading="lazy" className={`size-full ${b.logo_url ? 'object-contain' : 'object-cover'}`} /> : <Shop aria-hidden size={24} color="#123A72" />}
       </span>
       <span className={`min-w-0 flex-1 ${he ? 'text-right' : 'text-left'}`}>
         <span className="block text-xs text-[#5F5E5A]">{he ? 'מוזכר בכתבה' : 'Mentioned in this story'}</span>

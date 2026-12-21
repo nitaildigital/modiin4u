@@ -88,12 +88,12 @@ export default async function MunicipalPage() {
   const freeCount = lots.filter((l) => l.is_free === true).length;
 
   const contacts: [string, string, React.ReactNode][] = [
-    [t('משטרה', 'Police'), '100', <ShieldTick key="p" size={22} color="#123A72" />],
-    [t('מגן דוד אדום', 'Ambulance (MDA)'), '101', <Health key="a" size={22} color="#123A72" />],
-    [t('כבאות והצלה', 'Fire & Rescue'), '102', <Danger key="f" size={22} color="#123A72" />],
-    [t('פיקוד העורף', 'Home Front Command'), '104', <ShieldSecurity key="h" size={22} color="#123A72" />],
-    [t('מוקד עירוני', 'Municipal Hotline'), '106', <Call key="m" size={22} color="#123A72" />],
-    [t('חברת החשמל', 'Electric Company'), '103', <Flash key="e" size={22} color="#123A72" />],
+    [t('משטרה', 'Police'), '100', <ShieldTick aria-hidden key="p" size={22} color="#123A72" />],
+    [t('מגן דוד אדום', 'Ambulance (MDA)'), '101', <Health aria-hidden key="a" size={22} color="#123A72" />],
+    [t('כבאות והצלה', 'Fire & Rescue'), '102', <Danger aria-hidden key="f" size={22} color="#123A72" />],
+    [t('פיקוד העורף', 'Home Front Command'), '104', <ShieldSecurity aria-hidden key="h" size={22} color="#123A72" />],
+    [t('מוקד עירוני', 'Municipal Hotline'), '106', <Call aria-hidden key="m" size={22} color="#123A72" />],
+    [t('חברת החשמל', 'Electric Company'), '103', <Flash aria-hidden key="e" size={22} color="#123A72" />],
   ];
   const hours: [string, string][] = [
     [t('א׳, ג׳, ה׳', 'Sun, Tue, Thu'), '08:30–13:00'],
@@ -131,20 +131,20 @@ export default async function MunicipalPage() {
           <div className="mt-6 grid grid-cols-3 gap-6">
             {/* The coming Shabbat, from Hebcal for Modi'in. Until Hebcal
                 answers, or if it cannot, the times are left out. */}
-            <QuickCard bg="#FEF8EF" border="#D6820033" accent="#D68200" icon={<Candle size={26} color="#D68200" />} title={t('שבת הקרובה', 'Upcoming Shabbat')} href="/shabat-times-modiin/">
+            <QuickCard bg="#FEF8EF" border="#D6820033" accent="#D68200" icon={<Candle aria-hidden size={26} color="#D68200" />} title={t('שבת הקרובה', 'Upcoming Shabbat')} href="/shabat-times-modiin/">
               {week && <span className="block text-sm text-gray-text">{name ? `${shabbatDates(week, lang)} · ${name}` : shabbatDates(week, lang)}</span>}
               <span className="mt-4 block">
-                {week?.candles && <InfoRow icon={<Clock size={16} color="#6D6D6D" />} label={t('כניסת שבת', 'Candle lighting')} value={week.candles} />}
-                {week?.havdalah && <InfoRow icon={<Moon size={16} color="#6D6D6D" />} label={t('צאת שבת', 'Havdalah')} value={week.havdalah} />}
+                {week?.candles && <InfoRow icon={<Clock aria-hidden size={16} color="#6D6D6D" />} label={t('כניסת שבת', 'Candle lighting')} value={week.candles} />}
+                {week?.havdalah && <InfoRow icon={<Moon aria-hidden size={16} color="#6D6D6D" />} label={t('צאת שבת', 'Havdalah')} value={week.havdalah} />}
               </span>
             </QuickCard>
             {/* Only what is behind it: no availability or paid hours, which
                 nothing the client enters says. */}
-            <QuickCard bg="#F0F7FD" border="#D9E8F4" accent="#123A72" icon={<Car size={26} color="#123A72" />} title={t('חניה במודיעין', 'Parking in Modiin')} href="/parking/">
+            <QuickCard bg="#F0F7FD" border="#D9E8F4" accent="#123A72" icon={<Car aria-hidden size={26} color="#123A72" />} title={t('חניה במודיעין', 'Parking in Modiin')} href="/parking/">
               <span className="block text-sm leading-[1.4] text-gray-text">{t('כל החניונים בעיר, על המפה.', 'Every car park in the city, on the map.')}</span>
               <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-midblue">{t('למפת החניה', 'Open parking map')}<Chevron size={18} color="#123A72" /></span>
             </QuickCard>
-            <QuickCard bg="#EFF9F3" border="#12855A33" accent="#12855A" icon={<Call size={26} color="#12855A" />} title={t('המוקד העירוני', 'Municipal Hotline')}>
+            <QuickCard bg="#EFF9F3" border="#12855A33" accent="#12855A" icon={<Call aria-hidden size={26} color="#12855A" />} title={t('המוקד העירוני', 'Municipal Hotline')}>
               <span className="block text-sm leading-[1.4] text-gray-text">{t('דיווח על תקלה, מפגע או פנס רחוב – 24/7.', 'Report a fault, a pothole or a street light — 24/7.')}</span>
               <a href="tel:106" dir="ltr" className="mt-4 block font-nunito text-4xl font-bold text-[#12855A] rtl:text-right">106</a>
               <span className="mt-1 block text-[13px] text-gray-text">{t('או', 'or')} <a href="tel:089726000" dir="ltr">08-9726000</a></span>
@@ -178,8 +178,8 @@ export default async function MunicipalPage() {
             <div dir={lang === 'he' ? 'rtl' : 'ltr'} className="flex gap-10">
               <div className="flex-[3]">
                 <h2 id="cityhall" className="font-nunito text-[32px] font-semibold leading-[1.25] text-white">{t('עיריית מודיעין-מכבים-רעות', 'Modiin-Maccabim-Reut City Hall')}</h2>
-                <p className="mt-4 flex items-center gap-2 text-base text-white/90"><Location size={18} color="#FFFFFFB3" />{t('רחוב דם המכבים 1, מודיעין', '1 Dam HaMaccabim St., Modiin')}</p>
-                <p className="mt-2.5 flex items-center gap-2 text-base text-white/90"><Global size={18} color="#FFFFFFB3" /><a href="https://www.modiin.muni.il" target="_blank" rel="noopener">modiin.muni.il</a></p>
+                <p className="mt-4 flex items-center gap-2 text-base text-white/90"><Location aria-hidden size={18} color="#FFFFFFB3" />{t('רחוב דם המכבים 1, מודיעין', '1 Dam HaMaccabim St., Modiin')}</p>
+                <p className="mt-2.5 flex items-center gap-2 text-base text-white/90"><Global aria-hidden size={18} color="#FFFFFFB3" /><a href="https://www.modiin.muni.il" target="_blank" rel="noopener">modiin.muni.il</a></p>
               </div>
               <div className="flex-[2]">
                 <h3 className="text-base font-semibold text-white">{t('שעות קבלת קהל', 'Reception Hours')}</h3>
@@ -221,13 +221,13 @@ export default async function MunicipalPage() {
             <span className="flex items-center gap-3 border-b border-line pb-3">
               <img src="/icons/m_municipal_parking_circle.svg" alt="" width={48} height={48} className="size-12 shrink-0" />
               <TwoLineTitle text={t('חניה במודיעין', 'Parking in Modiin')} />
-              {lang === 'he' ? <ArrowLeft2 size={16} color="#0A1230" className="ms-auto shrink-0" /> : <ArrowRight2 size={16} color="#0A1230" className="ms-auto shrink-0" />}
+              {lang === 'he' ? <ArrowLeft2 aria-hidden size={16} color="#0A1230" className="ms-auto shrink-0" /> : <ArrowRight2 aria-hidden size={16} color="#0A1230" className="ms-auto shrink-0" />}
             </span>
             {lots.length > 0 && (
               <span className="mt-3 block text-xs text-navy">
-                <span className="flex items-center gap-1.5"><Car size={14} color="#17A9D0" />{lots.length === 1 ? t('חניון אחד', '1 car park') : t(`${lots.length} חניונים`, `${lots.length} car parks`)}</span>
+                <span className="flex items-center gap-1.5"><Car aria-hidden size={14} color="#17A9D0" />{lots.length === 1 ? t('חניון אחד', '1 car park') : t(`${lots.length} חניונים`, `${lots.length} car parks`)}</span>
                 {freeCount > 0 && (
-                  <span className="mt-1.5 flex items-center gap-1.5"><TickCircle size={14} color="#17A9D0" />{freeCount === 1 ? t('אחד מהם בחינם', '1 of them free') : t(`${freeCount} מהם בחינם`, `${freeCount} of them free`)}</span>
+                  <span className="mt-1.5 flex items-center gap-1.5"><TickCircle aria-hidden size={14} color="#17A9D0" />{freeCount === 1 ? t('אחד מהם בחינם', '1 of them free') : t(`${freeCount} מהם בחינם`, `${freeCount} of them free`)}</span>
                 )}
               </span>
             )}

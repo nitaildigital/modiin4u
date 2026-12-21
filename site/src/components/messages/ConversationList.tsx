@@ -66,7 +66,7 @@ export function ConversationList({ lang }: { lang: Lang }) {
         ) : (
           <>
             <label className="mt-5 flex h-12 items-center gap-2 rounded-full border border-line bg-white px-4 focus-within:border-midblue">
-              <SearchNormal1 size={19} color="#3D3D3D" />
+              <SearchNormal1 aria-hidden size={19} color="#3D3D3D" />
               <input value={query} onChange={(e) => setQuery(e.target.value)} type="search"
                 placeholder={t('חיפוש לפי עסק או משרה', 'Search employers or job titles')}
                 className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-[#8A8A8A]" />
@@ -110,7 +110,7 @@ function Row({ c, lang }: { c: Conversation; lang: Lang }) {
           </span>
           {job && (
             <span className="mt-0.5 flex items-center gap-1.5 text-xs text-[#6D6D6D]">
-              <Briefcase size={13} color="#6D6D6D" /><span className="truncate">{job}</span>
+              <Briefcase aria-hidden size={13} color="#6D6D6D" /><span className="truncate">{job}</span>
             </span>
           )}
           <span className="mt-1 flex items-center gap-2">
@@ -140,7 +140,7 @@ function Spinner() {
 function Empty({ title, text }: { title: string; text: string }) {
   return (
     <div className="flex flex-col items-center py-16 text-center">
-      <span className="flex size-[72px] items-center justify-center rounded-full bg-midblue/[0.08]"><Messages2 size={32} color="#123A72" /></span>
+      <span className="flex size-[72px] items-center justify-center rounded-full bg-midblue/[0.08]"><Messages2 aria-hidden size={32} color="#123A72" /></span>
       <p className="mt-5 text-lg font-semibold text-ink">{title}</p>
       <p className="mt-2 max-w-sm text-sm text-[#6D6D6D]">{text}</p>
     </div>

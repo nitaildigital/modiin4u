@@ -53,7 +53,7 @@ export default async function ParkingPage() {
         <div className="desk:mt-10">
           {lots.length === 0 ? (
             <div className="flex h-[300px] flex-col items-center justify-center rounded-2xl border border-line bg-midblue/[0.03] p-8 text-center">
-              <Car size={44} color="#123A724D" />
+              <Car aria-hidden size={44} color="#123A724D" />
               <p className="mt-4 text-base font-medium text-[#1C1C1E]">{t('החניונים יתווספו בקרוב', 'Car parks will be added soon')}</p>
             </div>
           ) : <ParkingExplorer lots={lots} lang={lang} />}

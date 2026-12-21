@@ -121,7 +121,7 @@ export function ParkingDetail({ lot, lang }: { lot: ParkingLot; lang: Lang }) {
       {address && <p dir="auto" className={`mt-1.5 text-sm leading-[1.4] text-gray-text ${side}`}>{address}</p>}
       {g?.rating != null && g.ratingCount > 0 && (
         <p className="mt-2.5 flex items-center gap-1 text-[13px] text-gray-text">
-          <Star1 size={18} color="#FAB005" variant="Bold" />
+          <Star1 aria-hidden size={18} color="#FAB005" variant="Bold" />
           {t(`${g.rating.toFixed(1)} · ${g.ratingCount} דירוגים בגוגל`, `${g.rating.toFixed(1)} · ${g.ratingCount} ratings on Google`)}
         </p>
       )}
@@ -129,24 +129,24 @@ export function ParkingDetail({ lot, lang }: { lot: ParkingLot; lang: Lang }) {
       <div className="mt-[18px] flex gap-2">
         <Directions waze={wazeUrl(lot.latitude, lot.longitude)} google={google} lang={lang} variant="filled" />
         {g?.phone && (
-          <a href={`tel:${g.phone}`} aria-label={t('התקשרות', 'Call')} className="flex size-[46px] items-center justify-center rounded-xl border border-midblue text-midblue"><Call size={20} color="currentColor" /></a>
+          <a href={`tel:${g.phone}`} aria-label={t('התקשרות', 'Call')} className="flex size-[46px] items-center justify-center rounded-xl border border-midblue text-midblue"><Call aria-hidden size={20} color="currentColor" /></a>
         )}
         {g?.website && (
-          <a href={g.website} target="_blank" rel="noopener" aria-label="Website" className="flex size-[46px] items-center justify-center rounded-xl border border-midblue text-midblue"><Global size={20} color="currentColor" /></a>
+          <a href={g.website} target="_blank" rel="noopener" aria-label="Website" className="flex size-[46px] items-center justify-center rounded-xl border border-midblue text-midblue"><Global aria-hidden size={20} color="currentColor" /></a>
         )}
       </div>
       <div className="mt-5">
         {g && g.hours.length > 0 ? (
-          <Section icon={<Clock size={18} color="#17A9D0" />} title={t('שעות פתיחה', 'Opening hours')}>
+          <Section icon={<Clock aria-hidden size={18} color="#17A9D0" />} title={t('שעות פתיחה', 'Opening hours')}>
             {g.hours.map((h) => <p key={h}>{hoursLine(h)}</p>)}
           </Section>
         ) : lot.hours && (
-          <Section icon={<Clock size={18} color="#17A9D0" />} title={t('שעות פתיחה', 'Opening hours')}><p dir="auto">{lot.hours}</p></Section>
+          <Section icon={<Clock aria-hidden size={18} color="#17A9D0" />} title={t('שעות פתיחה', 'Opening hours')}><p dir="auto">{lot.hours}</p></Section>
         )}
-        {pay.length > 0 && <Section icon={<Card size={18} color="#17A9D0" />} title={t('תשלום', 'Payment')}><p>{pay.join(' · ')}</p></Section>}
-        {lot.price_note && <Section icon={<Ticket size={18} color="#17A9D0" />} title={t('תשלום', 'Payment')}><p dir="auto">{lot.price_note}</p></Section>}
-        {lot.capacity != null && <Section icon={<Car size={18} color="#17A9D0" />} title={t(`${lot.capacity} מקומות חניה`, `${lot.capacity} spaces`)} />}
-        {lot.notes && <Section icon={<Note1 size={18} color="#17A9D0" />} title={lot.notes} />}
+        {pay.length > 0 && <Section icon={<Card aria-hidden size={18} color="#17A9D0" />} title={t('תשלום', 'Payment')}><p>{pay.join(' · ')}</p></Section>}
+        {lot.price_note && <Section icon={<Ticket aria-hidden size={18} color="#17A9D0" />} title={t('תשלום', 'Payment')}><p dir="auto">{lot.price_note}</p></Section>}
+        {lot.capacity != null && <Section icon={<Car aria-hidden size={18} color="#17A9D0" />} title={t(`${lot.capacity} מקומות חניה`, `${lot.capacity} spaces`)} />}
+        {lot.notes && <Section icon={<Note1 aria-hidden size={18} color="#17A9D0" />} title={lot.notes} />}
       </div>
       <div className="mt-2 h-[200px] overflow-hidden rounded-xl">
         <MapView pins={pins} lang={lang} center={[lot.latitude, lot.longitude]} zoom={16} interactive={false} fit={false} />

@@ -150,7 +150,7 @@ export default async function ArticlePage({ params }: Props) {
             )}
             <Link href={href('/news/')} aria-label={t('חזרה לחדשות', 'Back to news')}
               className="absolute start-4 top-4 flex size-11 items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.15)] desk:hidden">
-              <ArrowLeft size={22} color="currentColor" className="rtl:-scale-x-100" />
+              <ArrowLeft aria-hidden size={22} color="currentColor" className="rtl:-scale-x-100" />
             </Link>
           </div>
         )}
@@ -164,7 +164,7 @@ export default async function ArticlePage({ params }: Props) {
             {a.is_sponsored && <SponsoredPill lang={lang} />}
             {views >= VIEWS_FROM && (
               <span className="ms-auto flex items-center gap-1.5 text-base text-ink desk:hidden" aria-label={t('צפיות', 'Views')}>
-                <Eye size={22} color="currentColor" />{views.toLocaleString()}
+                <Eye aria-hidden size={22} color="currentColor" />{views.toLocaleString()}
               </span>
             )}
           </div>
@@ -185,14 +185,14 @@ export default async function ArticlePage({ params }: Props) {
               )}
               {a.published_at && (
                 <span className="flex items-center gap-2">
-                  <Calendar size={18} color="currentColor" />
+                  <Calendar aria-hidden size={18} color="currentColor" />
                   {/* The app's "22 באוקטובר 2026 | 16:53" on a phone. */}
                   <time dateTime={a.published_at} className="desk:hidden">{formatDate(a.published_at, lang)} | {formatTime(a.published_at, lang)}</time>
                   <time dateTime={a.published_at} className="hidden desk:inline">{formatDate(a.published_at, lang, true)}</time>
                 </span>
               )}
               <span className="flex items-center gap-2">
-                <Clock size={18} color="currentColor" />{t(minutes === 1 ? 'דקת קריאה' : `${minutes} דק׳ קריאה`, `${minutes} min read`)}
+                <Clock aria-hidden size={18} color="currentColor" />{t(minutes === 1 ? 'דקת קריאה' : `${minutes} דק׳ קריאה`, `${minutes} min read`)}
               </span>
               {updated && (
                 <span>{t('עודכן', 'Updated')} <time dateTime={updated}>{formatDate(updated, lang)}</time></span>
@@ -250,7 +250,7 @@ export default async function ArticlePage({ params }: Props) {
                       <span className="min-w-0">
                         <span className="line-clamp-2 text-lg leading-snug text-ink">{r.title}</span>
                         {r.is_sponsored && <SponsoredPill lang={lang} size="sm" className="mt-1.5" />}
-                        <span className="mt-1 flex items-center gap-2 text-sm text-gray-meta"><Calendar size={16} color="currentColor" />{formatDate(r.published_at, lang)}</span>
+                        <span className="mt-1 flex items-center gap-2 text-sm text-gray-meta"><Calendar aria-hidden size={16} color="currentColor" />{formatDate(r.published_at, lang)}</span>
                       </span>
                     </Link>
                   </li>

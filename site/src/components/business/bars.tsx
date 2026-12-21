@@ -25,7 +25,7 @@ export function ActionBar({ tel, wa, directions, lang }: { tel: string | null; w
       role="group" aria-label={t('יצירת קשר עם העסק', 'Contact the business')}>
       {tel && (
         <TrackedLink stat="call" href={`tel:${tel}`} newTab={false} className={`${wide} bg-midblue text-white`}>
-          <Call size={20} color="currentColor" />{t('התקשרו', 'Call')}
+          <Call aria-hidden size={20} color="currentColor" />{t('התקשרו', 'Call')}
         </TrackedLink>
       )}
       {wa && (
@@ -110,7 +110,7 @@ export function SaveButton({ item, lang, className = '' }: { item: Saved; lang: 
           : now ? t('נשמר במכשיר הזה. הרשימה בתפריט, תחת „שמורים”', 'Saved on this device. Find it in the menu, under “Saved”')
             : t('הוסר מהשמורים', 'Removed from Saved'));
       }}>
-      <Heart size={20} color={on ? '#E74C3C' : 'currentColor'} variant={on ? 'Bold' : 'Linear'} />
+      <Heart aria-hidden size={20} color={on ? '#E74C3C' : 'currentColor'} variant={on ? 'Bold' : 'Linear'} />
     </button>
   );
 }

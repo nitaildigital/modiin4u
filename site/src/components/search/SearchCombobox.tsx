@@ -141,7 +141,7 @@ export function SearchCombobox({ lang, placeholder, initial = '', className, bar
         {query && (
           <button type="button" aria-label={t('ניקוי', 'Clear')} className="me-1 flex size-10 shrink-0 items-center justify-center text-[#6D6D6D] hover:text-ink"
             onClick={() => { setQuery(''); setOpen(true); input.current?.focus(); }}>
-            <CloseCircle size={20} color="currentColor" />
+            <CloseCircle aria-hidden size={20} color="currentColor" />
           </button>
         )}
         {/* The bar's own button has its own work: the list gets out of its way. */}

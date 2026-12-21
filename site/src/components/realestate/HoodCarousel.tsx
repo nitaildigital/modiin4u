@@ -40,7 +40,7 @@ export function HoodCarousel({ hoods, lang }: { hoods: HoodCard[]; lang: 'he' | 
               className="block h-[248px] w-[calc((100%-48px)/4)] shrink-0 snap-start overflow-hidden rounded-xl border border-line bg-white min-[1099px]:w-[calc((100%-64px)/5)] min-[1538px]:w-[calc((100%-80px)/6)]">
               {h.image
                 ? <img src={photo(h.image, 300)} alt={h.name} loading="lazy" className="h-[150px] w-full object-cover" />
-                : <span className="flex h-[150px] items-center justify-center bg-[linear-gradient(135deg,#0058B5,#010A36)] text-white/30"><Buildings2 size={36} color="currentColor" variant="Bold" /></span>}
+                : <span className="flex h-[150px] items-center justify-center bg-[linear-gradient(135deg,#0058B5,#010A36)] text-white/30"><Buildings2 aria-hidden size={36} color="currentColor" variant="Bold" /></span>}
               <span className="block p-3">
                 <span dir="auto" className={`block truncate font-nunito text-lg font-semibold leading-[22px] text-navy ${lang === 'he' ? 'text-right' : 'text-left'}`}>{h.name}</span>
                 <span className="mt-1 block truncate text-sm leading-[17px] text-gray-text">{t('שכונה, מודיעין', 'Neighborhood, Modiin')}</span>

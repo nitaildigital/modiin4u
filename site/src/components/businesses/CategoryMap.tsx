@@ -35,21 +35,21 @@ export function CategoryMap({ cards, title, lang }: { cards: BizCard[]; title: s
     <>
       <button type="button" onClick={show}
         className="m4u-float fixed bottom-[calc(var(--tabbar)+12px)] left-1/2 z-30 flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-[#1C1C1E] px-6 text-sm font-semibold text-white shadow-[0_8px_28px_rgba(15,22,30,0.24)] desk:hidden">
-        <Map1 size={18} color="currentColor" />{t('מפה', 'Map')}
+        <Map1 aria-hidden size={18} color="currentColor" />{t('מפה', 'Map')}
       </button>
       {open && (
         <div role="dialog" aria-modal="true" aria-label={t(`${title} על המפה`, `${title} on the map`)} className="fixed inset-0 z-50 flex flex-col bg-white desk:hidden">
           <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line ps-4 pe-1.5 pt-[env(safe-area-inset-top)] box-content">
             <p className="min-w-0 flex-1 truncate text-base font-semibold text-ink">{title}</p>
             <span className="text-sm text-gray-text">{pins.length}</span>
-            <button type="button" onClick={close} autoFocus aria-label={t('סגירת המפה', 'Close the map')} className="grid size-11 place-items-center text-[#3D3D3D]"><CloseCircle size={24} color="currentColor" /></button>
+            <button type="button" onClick={close} autoFocus aria-label={t('סגירת המפה', 'Close the map')} className="grid size-11 place-items-center text-[#3D3D3D]"><CloseCircle aria-hidden size={24} color="currentColor" /></button>
           </div>
           <div className="relative min-h-0 flex-1">
             <MapView pins={pins} lang={lang} zoom={13} zoomButtons={false} selectedId={picked} onPick={(p) => setPicked(p.id)} onMapClick={() => setPicked(null)} />
             {card && (
               <Link href={card.href} className="absolute inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-[430px] items-center gap-3 rounded-xl border border-line bg-white p-3 shadow-[0_8px_28px_rgba(15,22,30,0.18)]">
                 <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-section">
-                  {card.photo ? <img src={card.photo} alt="" className="size-full object-cover" /> : <Shop size={26} color="#123A72" />}
+                  {card.photo ? <img src={card.photo} alt="" className="size-full object-cover" /> : <Shop aria-hidden size={26} color="#123A72" />}
                 </span>
                 <span className={`min-w-0 flex-1 ${lang === 'he' ? 'text-right' : 'text-left'}`}>
                   <span dir="auto" className="block truncate text-base font-semibold text-navy">{card.name}</span>

@@ -8,7 +8,7 @@ export function SearchTab({ lang, className }: { lang: Lang; className: string }
   return (
     <SearchOverlay lang={lang} placeholder={lang === 'he' ? 'חיפוש במודיעין...' : 'Search in Modiin…'}
       triggerClassName={className} triggerLabel={lang === 'he' ? 'חיפוש' : 'Search'}>
-      <SearchNormal1 size={26} color="currentColor" />
+      <SearchNormal1 aria-hidden size={26} color="currentColor" />
     </SearchOverlay>
   );
 }

@@ -80,7 +80,7 @@ export function ListMap({ lang, items, facets = [], sorts = [], heading, sub, li
 
   const empty = (
     <div className="flex flex-col items-center justify-center p-8 text-center">
-      <SearchStatus size={44} color="rgba(109,109,109,0.5)" />
+      <SearchStatus aria-hidden size={44} color="rgba(109,109,109,0.5)" />
       <p className="mt-4 font-nunito text-lg font-semibold text-navy">{filtering ? t('אין תוצאות שתואמות את החיפוש', 'Nothing matches your search') : emptyTitle}</p>
       <p className="mt-2 text-sm text-gray-text">{filtering ? t('נסו להסיר סינון או לחפש משהו אחר.', 'Try clearing a filter or searching for something else.') : emptyBody}</p>
     </div>
@@ -88,10 +88,10 @@ export function ListMap({ lang, items, facets = [], sorts = [], heading, sub, li
 
   const searchBox = (cls: string) => (
     <label className={`flex items-center gap-2 rounded-full border border-line bg-white px-4 ${cls}`}>
-      <SearchNormal1 size={18} color="#6D6D6D" />
+      <SearchNormal1 aria-hidden size={18} color="#6D6D6D" />
       <input value={q} onChange={(e) => { setQ(e.target.value); setSelected(null); }} placeholder={placeholder} aria-label={placeholder}
         className="min-w-0 flex-1 bg-transparent text-sm text-navy outline-none placeholder:text-[#6D6D6D]" />
-      {q && <button type="button" onClick={() => setQ('')} aria-label={t('ניקוי', 'Clear')}><CloseCircle size={18} color="#6D6D6D" /></button>}
+      {q && <button type="button" onClick={() => setQ('')} aria-label={t('ניקוי', 'Clear')}><CloseCircle aria-hidden size={18} color="#6D6D6D" /></button>}
     </label>
   );
 
@@ -123,7 +123,7 @@ export function ListMap({ lang, items, facets = [], sorts = [], heading, sub, li
   const card = chosen && (
     <div className="absolute inset-x-3 bottom-3 z-[600] mx-auto max-w-[420px] rounded-2xl bg-white p-3 shadow-[0_8px_30px_rgba(0,0,0,0.18)]">
       <button type="button" onClick={() => setSelected(null)} aria-label={t('סגירה', 'Close')} className="absolute end-2 top-2 z-10 rounded-full bg-white">
-        <CloseCircle size={26} color="#123A72" />
+        <CloseCircle aria-hidden size={26} color="#123A72" />
       </button>
       {chosen.card}
       <Link href={chosen.href} className="mt-3 flex h-11 items-center justify-center rounded-full bg-midblue text-sm font-medium text-white">
@@ -154,7 +154,7 @@ export function ListMap({ lang, items, facets = [], sorts = [], heading, sub, li
           </div>
           {sortBox}
           <Link href={listHref} className="flex h-[42px] shrink-0 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm text-midblue">
-            <RowVertical size={18} color="currentColor" />{t('תצוגת רשימה', 'List View')}
+            <RowVertical aria-hidden size={18} color="currentColor" />{t('תצוגת רשימה', 'List View')}
           </Link>
         </div>
         {facets.length === 0 && <div className="px-6 pt-5">{searchBox('h-[44px]')}</div>}
@@ -180,7 +180,7 @@ export function ListMap({ lang, items, facets = [], sorts = [], heading, sub, li
           {searchBox('h-12 flex-1 shadow-md')}
           {(facets.length > 0 || sorts.length > 1) && (
             <button type="button" onClick={() => setSheet(true)} aria-label={t('סינון', 'Filter')} className="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-white shadow-md">
-              <Filter size={22} color="#0F161E" />
+              <Filter aria-hidden size={22} color="#0F161E" />
               {filterCount > 0 && <span className="absolute end-1 top-1 size-2.5 rounded-full bg-turquoise" />}
             </button>
           )}
@@ -192,7 +192,7 @@ export function ListMap({ lang, items, facets = [], sorts = [], heading, sub, li
         {card}
         {!chosen && (
           <Link href={listHref} className="absolute bottom-4 left-1/2 z-[600] flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-ink shadow-md desk:hidden">
-            <RowVertical size={18} color="currentColor" />{t('תצוגת רשימה', 'List View')}
+            <RowVertical aria-hidden size={18} color="currentColor" />{t('תצוגת רשימה', 'List View')}
           </Link>
         )}
       </div>

@@ -38,7 +38,7 @@ function LotCard({ lot, lang, selected, cardRef }: { lot: ParkingLot; lang: Lang
       <div className="flex items-start gap-3">
         {lot.image_url
           ? <img src={lot.image_url} alt="" className="size-12 shrink-0 rounded-xl object-cover" loading="lazy" />
-          : <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#123A7214,#123A720A)]"><Car size={22} color="#123A72" /></span>}
+          : <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#123A7214,#123A720A)]"><Car aria-hidden size={22} color="#123A72" /></span>}
         <div className="min-w-0 flex-1">
           <Link href={`/parking/${lot.id}/`} className="block text-base font-semibold leading-[1.3] text-[#1C1C1E] after:absolute after:inset-0 after:content-['']">
             <span dir="auto" className={`block ${side}`}>{lotName(lot, lang)}</span>
@@ -49,9 +49,9 @@ function LotCard({ lot, lang, selected, cardRef }: { lot: ParkingLot; lang: Lang
       </div>
       {(lot.hours || lot.price_note || lot.capacity != null) && (
         <div className="mt-3">
-          {lot.hours && line(<Clock size={15} color="#6D6D6D" />, lot.hours)}
-          {lot.price_note && line(<Ticket size={15} color="#6D6D6D" />, lot.price_note)}
-          {lot.capacity != null && line(<Car size={15} color="#6D6D6D" />, t(`${lot.capacity} מקומות חניה`, `${lot.capacity} spaces`))}
+          {lot.hours && line(<Clock aria-hidden size={15} color="#6D6D6D" />, lot.hours)}
+          {lot.price_note && line(<Ticket aria-hidden size={15} color="#6D6D6D" />, lot.price_note)}
+          {lot.capacity != null && line(<Car aria-hidden size={15} color="#6D6D6D" />, t(`${lot.capacity} מקומות חניה`, `${lot.capacity} spaces`))}
         </div>
       )}
       {lot.notes && <p dir="auto" className={`mt-2 text-[13px] leading-[1.35] text-gray-text ${side}`}>{lot.notes}</p>}

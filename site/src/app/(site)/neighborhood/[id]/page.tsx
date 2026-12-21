@@ -144,7 +144,7 @@ export default async function NeighborhoodPage({ params }: Props) {
             </Link>
             <h1 dir="auto" className={`pt-6 font-nunito text-[28px] font-semibold text-black desk:mt-10 desk:pt-0 desk:text-[36px] desk:leading-[44px] desk:text-navy ${align}`}>{h1For(path, name)}</h1>
             <p className="mt-3 flex items-center gap-2 text-sm text-[#6D6D6D] desk:mt-4 desk:text-black">
-              <Location size={16} color="#888888" className="desk:hidden" />
+              <Location aria-hidden size={16} color="#888888" className="desk:hidden" />
               <span className="hidden size-4 items-center justify-center desk:flex"><img src={`${A}/detail_pin.svg`} alt="" width={12} height={16} /></span>
               <span className="desk:hidden">{t('מודיעין מכבים רעות', "Modi'in-Maccabim-Re'ut")}</span>
               <span className="hidden desk:inline">{t('מודיעין', 'Modiin')}</span>

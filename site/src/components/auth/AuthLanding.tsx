@@ -86,7 +86,7 @@ export function AuthLanding({ lang }: { lang: Lang }) {
 
   const circle = (ok: boolean) => (
     <span className="flex size-[88px] items-center justify-center rounded-full" style={{ background: ok ? '#2ECC711F' : '#E74C3C1A' }}>
-      {ok ? <TickCircle size={44} color="#2ECC71" /> : <Warning2 size={44} color="#E74C3C" />}
+      {ok ? <TickCircle aria-hidden size={44} color="#2ECC71" /> : <Warning2 aria-hidden size={44} color="#E74C3C" />}
     </span>
   );
 
@@ -162,7 +162,7 @@ function ResetForm({ lang, client, done, onDone }: { lang: Lang; client: Supabas
           className="h-[50px] w-full rounded-[10px] border border-[#C6C6C6] bg-white pe-12 ps-4 text-sm font-medium text-[#1F1F1F] outline-none placeholder:text-[#6D6D6D] focus:border-[1.5px] focus:border-midblue" />
         <button type="button" onClick={() => setShow(!show)} aria-label={show ? t('הסתרת הסיסמה', 'Hide password') : t('הצגת הסיסמה', 'Show password')}
           className="absolute end-3 top-1/2 -translate-y-1/2 p-1">
-          {show ? <Eye size={20} color="#6D6D6D" /> : <EyeSlash size={20} color="#6D6D6D" />}
+          {show ? <Eye aria-hidden size={20} color="#6D6D6D" /> : <EyeSlash aria-hidden size={20} color="#6D6D6D" />}
         </button>
       </div>
     </div>
@@ -172,7 +172,7 @@ function ResetForm({ lang, client, done, onDone }: { lang: Lang; client: Supabas
     <div className="mx-auto max-w-[520px] py-10 desk:py-14">
       <div className="rounded-[20px] border border-line bg-white p-6 shadow-[0_6px_24px_rgba(0,0,0,0.06)] desk:p-10">
         <span className="flex size-[72px] items-center justify-center rounded-full bg-midblue/[0.08]">
-          {done ? <TickCircle size={32} color="#2ECC71" /> : <Lock1 size={32} color="#123A72" />}
+          {done ? <TickCircle aria-hidden size={32} color="#2ECC71" /> : <Lock1 aria-hidden size={32} color="#123A72" />}
         </span>
         <h1 className="mt-6 font-nunito text-[32px] font-semibold leading-[1.2] text-[#1C1C1E]">
           {done ? t('הסיסמה שלכם שונתה.', 'Your password has been changed.') : t('סיסמה חדשה', 'New Password')}

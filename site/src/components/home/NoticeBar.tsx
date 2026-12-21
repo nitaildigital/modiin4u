@@ -40,7 +40,7 @@ export function NoticeBar({ notice, variant, details, close }: { notice: HomeNot
 
   return (
     <div className="mx-4 mt-4 flex items-start rounded-lg border border-[#FFD89A] bg-[#FEF5E1] py-3 ps-3.5 pe-1.5">
-      <Notification size={18} color="#DC7600" className="mt-0.5 shrink-0" />
+      <Notification aria-hidden size={18} color="#DC7600" className="mt-0.5 shrink-0" />
       <div className="ms-2.5 min-w-0 flex-1 text-[13px] leading-[1.4] text-black">
         <p>
           {notice.label && <span className="font-semibold">{notice.message ? label + ' ' : notice.label}</span>}

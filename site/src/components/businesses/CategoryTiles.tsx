@@ -14,18 +14,18 @@ const PALETTE: [string, string][] = [
 function Icon({ slug }: { slug: string }) {
   const p = { size: 48, color: 'currentColor', variant: 'Bold' as const };
   switch (slug) {
-    case 'restaurants': case 'meat': case 'fish': case 'mediterranean': case 'asian': return <Reserve {...p} />;
-    case 'pizza': return <Cake {...p} />;
-    case 'cafe-bakery': return <Coffee {...p} />;
-    case 'beauty': return <Brush {...p} />;
-    case 'sports-fitness': return <Weight {...p} />;
-    case 'automotive': return <Car {...p} />;
-    case 'education': return <Book1 {...p} />;
-    case 'health': return <Health {...p} />;
-    case 'shopping': return <Bag2 {...p} />;
-    case 'entertainment': return <Ticket {...p} />;
-    case 'services': return <Setting2 {...p} />;
-    default: return <Shop {...p} />;
+    case 'restaurants': case 'meat': case 'fish': case 'mediterranean': case 'asian': return <Reserve aria-hidden {...p} />;
+    case 'pizza': return <Cake aria-hidden {...p} />;
+    case 'cafe-bakery': return <Coffee aria-hidden {...p} />;
+    case 'beauty': return <Brush aria-hidden {...p} />;
+    case 'sports-fitness': return <Weight aria-hidden {...p} />;
+    case 'automotive': return <Car aria-hidden {...p} />;
+    case 'education': return <Book1 aria-hidden {...p} />;
+    case 'health': return <Health aria-hidden {...p} />;
+    case 'shopping': return <Bag2 aria-hidden {...p} />;
+    case 'entertainment': return <Ticket aria-hidden {...p} />;
+    case 'services': return <Setting2 aria-hidden {...p} />;
+    default: return <Shop aria-hidden {...p} />;
   }
 }
 
@@ -42,7 +42,7 @@ export function CategoryTiles({ main, all, lang }: { main: Tile[]; all: Tile[]; 
         <h2 className="flex-1 font-nunito text-[28px] font-semibold leading-[34px] text-midblue">{t('עיון לפי קטגוריה', 'Browse by Category')}</h2>
         {all.length > 8 && (
           <button type="button" onClick={() => setOpen(!open)} className="flex items-center gap-1.5 text-sm font-medium text-midblue">
-            {open ? <ArrowUp2 size={18} color="currentColor" /> : <ArrowDown size={18} color="currentColor" />}
+            {open ? <ArrowUp2 aria-hidden size={18} color="currentColor" /> : <ArrowDown aria-hidden size={18} color="currentColor" />}
             {open ? t('הצג פחות', 'Show fewer') : t(`כל ${all.length} הקטגוריות`, `All ${all.length} categories`)}
           </button>
         )}

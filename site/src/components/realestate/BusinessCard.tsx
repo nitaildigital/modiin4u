@@ -31,7 +31,7 @@ export function BusinessCard({ b, lang, large = false }: { b: HoodBusiness; lang
       className={`relative block h-full overflow-hidden rounded-xl border border-line bg-white transition-colors hover:border-[#CFCFCF]`}>
       {image
         ? <img src={photo(image, 310)} alt={name} loading="lazy" className={`w-full object-cover ${large ? 'h-[200px]' : 'h-[150px]'}`} />
-        : <span className={`flex w-full items-center justify-center bg-[linear-gradient(135deg,#0058B5,#010A36)] text-white/30 ${large ? 'h-[200px]' : 'h-[150px]'}`}><Shop size={36} color="currentColor" /></span>}
+        : <span className={`flex w-full items-center justify-center bg-[linear-gradient(135deg,#0058B5,#010A36)] text-white/30 ${large ? 'h-[200px]' : 'h-[150px]'}`}><Shop aria-hidden size={36} color="currentColor" /></span>}
       {isPromoted(b) && <SponsoredPill lang={lang} className="absolute start-3 top-3" />}
       {b.open_on_shabbat && <ShabbatPill lang={lang} className={`absolute start-3 ${large ? 'top-[161px]' : 'top-[111px]'}`} />}
       {large && badge && (

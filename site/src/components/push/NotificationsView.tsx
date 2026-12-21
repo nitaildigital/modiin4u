@@ -57,7 +57,7 @@ export function NotificationsView({ lang }: { lang: 'he' | 'en' }) {
 
         {allowed !== null && allowed !== 'granted' && (
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-turquoise/10 py-3 pe-2 ps-4">
-            <Notification size={24} color="#17A9D0" />
+            <Notification aria-hidden size={24} color="#17A9D0" />
             <p className="min-w-0 flex-1 text-sm">
               {allowed === 'unsupported'
                 ? t('הדפדפן הזה לא מקבל התראות. באייפון: הוסיפו את האתר למסך הבית, או הורידו את האפליקציה.', 'This browser cannot receive notifications. On an iPhone, add the site to your home screen, or get the app.')
@@ -84,7 +84,7 @@ export function NotificationsView({ lang }: { lang: 'he' | 'en' }) {
             ) : <div className="h-40 animate-pulse rounded-xl bg-surface" />
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center py-16 text-center">
-              <span className="flex size-16 items-center justify-center rounded-full bg-surface"><Notification size={28} color="#6D6D6D" /></span>
+              <span className="flex size-16 items-center justify-center rounded-full bg-surface"><Notification aria-hidden size={28} color="#6D6D6D" /></span>
               <p className="mt-4 font-nunito text-lg font-semibold text-[#1C1C1E]">{t('אין התראות', 'No notifications')}</p>
               <p className="mt-2 text-sm text-gray-text">{t('כשיהיו עדכונים עבורכם, הם יופיעו כאן.', 'When there are updates for you, they will appear here.')}</p>
             </div>
@@ -97,7 +97,7 @@ export function NotificationsView({ lang }: { lang: 'he' | 'en' }) {
                   <span className="flex gap-3 p-4">
                     {i.image_url
                       ? <img src={ownPhoto(i.image_url, 200) ?? i.image_url} alt="" loading="lazy" className="size-14 shrink-0 rounded-lg object-cover" />
-                      : <span className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-surface"><Notification size={22} color="#123A72" /></span>}
+                      : <span className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-surface"><Notification aria-hidden size={22} color="#123A72" /></span>}
                     <span className="min-w-0 flex-1">
                       <span className="flex items-start justify-between gap-3">
                         <span dir="auto" className={`text-[15px] text-[#1C1C1E] ${unread ? 'font-semibold' : 'font-medium'}`}>{title}</span>

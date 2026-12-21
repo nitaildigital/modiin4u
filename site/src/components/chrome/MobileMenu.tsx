@@ -20,7 +20,7 @@ export function MobileMenu({ lang, menus, items }: { lang: Lang; menus: Menus; i
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={t('תפריט', 'Menu')} className="p-2 text-ink">
-        <HambergerMenu size={26} color="currentColor" />
+        <HambergerMenu aria-hidden size={26} color="currentColor" />
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal>
@@ -29,7 +29,7 @@ export function MobileMenu({ lang, menus, items }: { lang: Lang; menus: Menus; i
           <div className="h-full w-[86%] max-w-sm overflow-y-auto bg-white p-5 pb-[calc(24px+env(safe-area-inset-bottom))]">
             <div className="mb-5 flex items-center justify-between">
               <LangToggle lang={lang} />
-              <button type="button" onClick={() => setOpen(false)} aria-label={t('סגירה', 'Close')}><CloseCircle size={28} color="#123A72" /></button>
+              <button type="button" onClick={() => setOpen(false)} aria-label={t('סגירה', 'Close')}><CloseCircle aria-hidden size={28} color="#123A72" /></button>
             </div>
             <ul className="mb-6 flex flex-col gap-4">
               {items.map((i) => (

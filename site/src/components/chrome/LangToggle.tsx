@@ -18,7 +18,7 @@ export function LangToggle({ lang }: { lang: Lang }) {
       className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] font-medium text-midblue hover:bg-black/[.03]"
       aria-label={lang === 'he' ? 'Switch to English' : 'מעבר לעברית'}
     >
-      <Global size={16} color="currentColor" />
+      <Global aria-hidden size={16} color="currentColor" />
       {lang === 'he' ? 'EN' : 'עב'}
     </button>
   );

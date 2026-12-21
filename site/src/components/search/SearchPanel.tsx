@@ -126,7 +126,7 @@ export function SearchPanel({ found, model, lang, listId, active, setActive, onP
     if (o.type === 'category') {
       return (
         <Link key={o.key} href={o.href} prefetch={false} {...option(o)} className={`flex min-h-14 items-center gap-3 px-4 py-2 desk:min-h-[50px] desk:py-1 ${lit(o)}`}>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-midblue/[.08] text-midblue"><Category size={20} color="currentColor" /></span>
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-midblue/[.08] text-midblue"><Category aria-hidden size={20} color="currentColor" /></span>
           <span dir="auto" className={`min-w-0 flex-1 truncate ${align} text-[15px] font-medium text-ink`}><Marked text={o.c.name} query={shown!.q} /></span>
           {pending === o.key ? <Spinner className="text-midblue" /> : <span className="shrink-0 text-xs text-gray-meta">{count(o.c.count)}</span>}
         </Link>
@@ -214,7 +214,7 @@ export function SearchPanel({ found, model, lang, listId, active, setActive, onP
         {all && all.type === 'all' && (
           <Link href={all.href} prefetch={false} {...option(all)}
             className={`flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-midblue px-4 text-sm font-medium text-white ${active === model.options.indexOf(all) ? 'ring-4 ring-turquoise/60' : ''}`}>
-            {pending === all.key ? <Spinner /> : <SearchNormal1 size={18} color="currentColor" className="shrink-0" />}
+            {pending === all.key ? <Spinner /> : <SearchNormal1 aria-hidden size={18} color="currentColor" className="shrink-0" />}
             <span className="truncate">
               {all.total === null ? t('חיפוש', 'Search') : all.total === 1 ? t('לתוצאה', 'See 1 result') : t(`לכל ${all.total} התוצאות`, `All ${all.total} results`)}
             </span>

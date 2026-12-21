@@ -42,7 +42,7 @@ export function DirectoryResults({ items, lang }: { items: BizCard[]; lang: 'he'
 
       {count === 0 ? (
         <div className="mt-3 flex h-80 flex-col items-center justify-center rounded-xl border border-line px-4 text-center desk:mt-8">
-          <Shop size={44} color="#5F5E5A80" />
+          <Shop aria-hidden size={44} color="#5F5E5A80" />
           <p className="mt-4 text-lg font-semibold text-[#1C1C1E]">{t('לא נמצאו עסקים שתואמים לסינון', 'No businesses match this filter')}</p>
           <p className="mt-2 text-sm text-gray-text">{t('נסו סינון אחר.', 'Try a different filter.')}</p>
           <button type="button" onClick={() => setFilter(-1)} className="mt-5 rounded-full bg-midblue px-7 py-3 text-sm font-medium text-white">{t('איפוס סינון', 'Reset filters')}</button>

@@ -36,7 +36,7 @@ export function PlacesList({ places, lang }: { places: MunicipalPlace[]; lang: L
     <div>
       {places.length > 8 && (
         <label className="mb-3 flex h-11 items-center gap-2 rounded-full border border-line px-4 desk:h-12">
-          <SearchNormal1 size={18} color="#6D6D6D" />
+          <SearchNormal1 aria-hidden size={18} color="#6D6D6D" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('חיפוש לפי שם או כתובת', 'Search by name or address')}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#6D6D6D]" />
         </label>
@@ -64,7 +64,7 @@ export function PlacesList({ places, lang }: { places: MunicipalPlace[]; lang: L
                       {p.phone && (
                         <>
                           <span dir="ltr" className="text-[26px] font-bold text-[#C62828]">{p.phone}</span>
-                          <Round href={tel(p.phone)} label={t('התקשרות', 'Call')} filled color="#C62828"><Call size={18} color="#fff" variant="Bold" /></Round>
+                          <Round href={tel(p.phone)} label={t('התקשרות', 'Call')} filled color="#C62828"><Call aria-hidden size={18} color="#fff" variant="Bold" /></Round>
                         </>
                       )}
                     </li>
@@ -78,8 +78,8 @@ export function PlacesList({ places, lang }: { places: MunicipalPlace[]; lang: L
                       {p.notes && <span className="mt-1 block text-[13px] leading-[1.35] text-[#6D6D6D] desk:text-[15px]">{p.notes}</span>}
                       {p.phone && <span dir="ltr" className="mt-1 block text-[13px] text-[#6D6D6D] rtl:text-right desk:text-[15px]">{p.phone}</span>}
                     </span>
-                    {p.phone && <Round href={tel(p.phone)} label={t('התקשרות', 'Call')}><Call size={18} color="#17A9D0" /></Round>}
-                    {nav && <Round href={nav} label={t('ניווט', 'Get Directions')}><Routing2 size={18} color="#17A9D0" /></Round>}
+                    {p.phone && <Round href={tel(p.phone)} label={t('התקשרות', 'Call')}><Call aria-hidden size={18} color="#17A9D0" /></Round>}
+                    {nav && <Round href={nav} label={t('ניווט', 'Get Directions')}><Routing2 aria-hidden size={18} color="#17A9D0" /></Round>}
                   </li>
                 );
               })}

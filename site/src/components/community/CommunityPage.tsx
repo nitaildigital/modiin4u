@@ -20,7 +20,7 @@ function LinkCard({ facebook, title, body, cta, url }: { facebook: boolean; titl
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full desk:size-12" style={{ background: accent + '1A' }}>
           {facebook
             ? <span className="block size-[18px] desk:size-[22px]" style={{ background: accent, mask: 'url(/web/news/share_facebook.svg) center / contain no-repeat', WebkitMask: 'url(/web/news/share_facebook.svg) center / contain no-repeat' }} />
-            : <Send2 size={22} color={accent} />}
+            : <Send2 aria-hidden size={22} color={accent} />}
         </span>
         <h2 className="text-base font-semibold text-[#1F1F1F] desk:text-lg">{title}</h2>
       </div>

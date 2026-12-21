@@ -15,7 +15,7 @@ export function ListingPhoto({ url, width, alt, className = '', iconSize = 48 }:
   if (!url) {
     return (
       <span className={`flex items-center justify-center bg-[linear-gradient(135deg,#0058B5,#010A36)] text-white/30 ${className}`}>
-        <Home2 size={iconSize} color="currentColor" variant="Bold" />
+        <Home2 aria-hidden size={iconSize} color="currentColor" variant="Bold" />
       </span>
     );
   }

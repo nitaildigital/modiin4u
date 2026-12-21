@@ -27,7 +27,7 @@ export function PhoneSearch({ lang, placeholder, ask }: { lang: 'he' | 'en'; pla
     <div className="mx-4 flex h-12 items-center rounded-[50px] bg-white">
       <SearchOverlay lang={lang} placeholder={placeholder}
         triggerClassName="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-s-[50px] ps-4 text-start text-[#6D6D6D]">
-        <SearchNormal1 size={18} color="currentColor" className="shrink-0" />
+        <SearchNormal1 aria-hidden size={18} color="currentColor" className="shrink-0" />
         <span className="truncate text-sm">{placeholder}</span>
       </SearchOverlay>
       <AskButton label={ask}

@@ -21,16 +21,16 @@ export function Directions({ waze, google, lang, variant = 'outline' }: { waze: 
   return (
     <div ref={box} className={`relative z-10 ${variant === 'filled' ? 'flex-1' : 'inline-block'}`}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={button}>
-        <Routing2 size={variant === 'filled' ? 18 : 16} color="currentColor" />{t('ניווט', 'Get Directions')}
+        <Routing2 aria-hidden size={variant === 'filled' ? 18 : 16} color="currentColor" />{t('ניווט', 'Get Directions')}
       </button>
       {open && (
         <div className="absolute start-0 top-full z-20 mt-2 w-56 rounded-2xl bg-white py-2 shadow-[0_8px_30px_rgba(0,0,0,0.15)]">
           <p className="px-5 pb-1 pt-2 text-base font-semibold text-[#1C1C1E]">{t('ניווט עם', 'Navigate with')}</p>
           <a href={waze} target="_blank" rel="noopener" className="flex items-center gap-4 px-5 py-3 text-[15px] font-medium hover:bg-section">
-            <Routing2 size={22} color="#123A72" />Waze
+            <Routing2 aria-hidden size={22} color="#123A72" />Waze
           </a>
           <a href={google} target="_blank" rel="noopener" className="flex items-center gap-4 px-5 py-3 text-[15px] font-medium hover:bg-section">
-            <Map1 size={22} color="#123A72" />Google Maps
+            <Map1 aria-hidden size={22} color="#123A72" />Google Maps
           </a>
         </div>
       )}

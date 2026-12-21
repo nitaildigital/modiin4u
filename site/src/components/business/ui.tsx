@@ -71,7 +71,7 @@ export function BackButton({ fallback, label }: { fallback: string; label: strin
     <button type="button" aria-label={label}
       onClick={() => { if (window.history.length > 1 && document.referrer.startsWith(location.origin)) history.back(); else location.href = fallback; }}
       className="flex size-11 items-center justify-center rounded-full bg-white text-[#3D3D3D]">
-      <ArrowLeft size={20} color="currentColor" className="rtl:-scale-x-100" />
+      <ArrowLeft aria-hidden size={20} color="currentColor" className="rtl:-scale-x-100" />
     </button>
   );
 }
@@ -238,14 +238,14 @@ export function CallMenu({ phone, children, he }: { phone: string; children: Rea
         <>
           {tel && (
             <a href={`tel:${tel}`} className={itemCls} onClick={close}>
-              <Call size={20} color="#123A72" /><span dir="ltr">{phone}</span>
+              <Call aria-hidden size={20} color="#123A72" /><span dir="ltr">{phone}</span>
             </a>
           )}
           <button type="button" className={itemCls} onClick={async () => {
             close();
             toast((await copy(phone)) ? t('המספר הועתק', 'Number copied') : `${t('מספר', 'Number')}: ${phone}`);
           }}>
-            <Copy size={20} color="#123A72" />{t('העתקת המספר', 'Copy number')}
+            <Copy aria-hidden size={20} color="#123A72" />{t('העתקת המספר', 'Copy number')}
           </button>
         </>
       )}
@@ -284,7 +284,7 @@ export function ShareMenu({ title, he, children, nativeFirst = false, className 
             <button type="button" className={itemCls} onClick={async () => {
               close();
               toast((await copy(link())) ? t('הקישור הועתק', 'Link copied') : link());
-            }}><Link2 size={22} color="#123A72" />{t('העתקת קישור', 'Copy link')}</button>
+            }}><Link2 aria-hidden size={22} color="#123A72" />{t('העתקת קישור', 'Copy link')}</button>
           </>
         );
       }}

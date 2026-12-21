@@ -48,9 +48,9 @@ export default async function StepsPage() {
             {challenge.description && <p className="mt-3 whitespace-pre-line text-sm leading-[1.6] text-white/85 desk:text-base">{challenge.description}</p>}
             <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm">
               {challenge.goal != null && challenge.goal > 0 && (
-                <span className="flex items-center gap-2"><Award size={18} color="#FAC775" />{t(`יעד: ${thousands(challenge.goal)} צעדים`, `Goal: ${thousands(challenge.goal)} steps`)}</span>
+                <span className="flex items-center gap-2"><Award aria-hidden size={18} color="#FAC775" />{t(`יעד: ${thousands(challenge.goal)} צעדים`, `Goal: ${thousands(challenge.goal)} steps`)}</span>
               )}
-              <span className="flex items-center gap-2"><Calendar size={18} color="#FAC775" />{t(`עד ${formatDate(challenge.end_at, lang)}`, `Until ${formatDate(challenge.end_at, lang)}`)}</span>
+              <span className="flex items-center gap-2"><Calendar aria-hidden size={18} color="#FAC775" />{t(`עד ${formatDate(challenge.end_at, lang)}`, `Until ${formatDate(challenge.end_at, lang)}`)}</span>
             </div>
             {prize && <p className="mt-4 rounded-xl bg-white/10 px-4 py-3 text-sm">🏆 {t('הפרס: ', 'Prize: ')}{prize}</p>}
           </section>
@@ -66,7 +66,7 @@ export default async function StepsPage() {
         {inline[0] && <div className="mt-8 [&_img]:w-full [&_img]:rounded-xl"><BannerImage banner={inline[0]} /></div>}
 
         <section className="mt-8 flex flex-col items-center rounded-2xl border border-line px-6 py-10 text-center">
-          <span className="flex size-16 items-center justify-center rounded-full bg-surface"><Mobile size={30} color="#123A72" /></span>
+          <span className="flex size-16 items-center justify-center rounded-full bg-surface"><Mobile aria-hidden size={30} color="#123A72" /></span>
           <p className="mt-4 font-nunito text-xl font-semibold text-navy">{t('מד הצעדים נמצא באפליקציה', 'The step counter is in the app')}</p>
           <p className="mt-2 max-w-[460px] text-sm text-gray-text">
             {t('ספירת הצעדים, הקבוצות והטבלאות נמצאים באפליקציית מודיעין בשבילך.', 'Counting your steps, the groups and the leaderboards are in the Modiin4u app.')}

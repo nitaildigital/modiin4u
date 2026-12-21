@@ -38,7 +38,7 @@ export function PhoneFilters({ s, hoods, lang }: { s: Search; hoods: { id: strin
     <>
       <button type="button" onClick={show} aria-haspopup="dialog"
         className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${count ? 'border-midblue bg-[#E8EEF7] text-midblue' : 'border-line bg-white text-black'}`}>
-        <Setting4 size={18} color="currentColor" />{t('סינון', 'Filter')}{count > 0 && ` (${count})`}
+        <Setting4 aria-hidden size={18} color="currentColor" />{t('סינון', 'Filter')}{count > 0 && ` (${count})`}
       </button>
       {open && (
         <div className="fixed inset-0 z-50 bg-black/40" onClick={close}>
@@ -46,7 +46,7 @@ export function PhoneFilters({ s, hoods, lang }: { s: Search; hoods: { id: strin
             className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-[20px] bg-white">
             <div className="flex items-center justify-between px-4 pt-3">
               <p className="text-base font-semibold text-black">{t('סינון ומיון', 'Filter and sort')}</p>
-              <button type="button" onClick={close} aria-label={t('סגירה', 'Close')} className="grid size-11 place-items-center text-[#6D6D6D]"><CloseCircle size={24} color="currentColor" /></button>
+              <button type="button" onClick={close} aria-label={t('סגירה', 'Close')} className="grid size-11 place-items-center text-[#6D6D6D]"><CloseCircle aria-hidden size={24} color="currentColor" /></button>
             </div>
             <div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-4 pb-4 pt-2">
               <fieldset>
