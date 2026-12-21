@@ -18,6 +18,7 @@ import { NearRow } from '@/components/near/NearRow';
 import { NearButton } from '@/components/near/NearButton';
 import { homeCommunity } from '@/lib/data/home';
 import { CommunityBlock } from './CommunityBlock';
+import { eventPath } from '@/lib/routes';
 
 /** A section's title in Mid blue, its line of copy under it, and anything
  *  that belongs at the far end of the heading. */
@@ -99,7 +100,7 @@ export async function DesktopHome({ lang }: { lang: Lang }) {
     {
       id: 'events', label: t('אירועים', 'Events'),
       pins: events.filter((e) => e.latitude && e.longitude).map((e) => ({
-        id: 'e' + e.id, lat: e.latitude!, lng: e.longitude!, href: href(`/event/${e.id}/`), label: e.title, ...pin('events'),
+        id: 'e' + e.id, lat: e.latitude!, lng: e.longitude!, href: href(eventPath(e)), label: e.title, ...pin('events'),
       })),
     },
     {

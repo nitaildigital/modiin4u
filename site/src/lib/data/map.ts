@@ -5,6 +5,7 @@ import { parkingLots, lotName } from './municipal';
 import { LAYER_LOOK, type CityPin } from './map-shared';
 import { searchFields } from '@/lib/search-text';
 import { upcomingEvents } from './events';
+import { eventPath } from '@/lib/routes';
 
 export * from './map-shared';
 
@@ -163,7 +164,7 @@ export async function cityPins(lang: Lang): Promise<CityPin[]> {
           ...(time ? [[t('שעה', 'Time'), time] as [string, string]] : []),
           ...(price ? [[t('מחיר', 'Price'), price] as [string, string]] : []),
         ],
-        route: href(`/event/${e.id}/`),
+        route: href(eventPath(e)),
       },
     });
   }

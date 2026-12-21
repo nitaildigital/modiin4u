@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/config';
 import { href, wpPage, wpPaths } from '@/lib/seo';
 import { db } from '@/lib/supabase';
-import { categoryPath } from '@/lib/routes';
+import { categoryPath, eventPath } from '@/lib/routes';
 import { redirectKey } from '@/lib/redirects';
 import { recommendations } from '@/lib/data/recommendations';
 
@@ -51,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     allRows((a, b) => db.from('businesses').select('slug, updated_at, noindex').eq('status', 'active').order('id').range(a, b)),
     // Events still to come (or undated), from yesterday in Israel so one
     // running today is kept: a past one stays a page, but is not offered.
-    allRows((a, b) => db.from('events').select('id, updated_at, noindex').eq('status', 'published')
+    allRows((a, b) => db.from('events').select('id, slug, updated_at, noindex').eq('status', 'published')
       .or(`start_date.gte.${yesterday()},end_date.gte.${yesterday()},start_date.is.null`).order('id').range(a, b)),
     db.from('neighborhoods').select('id, updated_at').eq('is_active', true),
     db.from('categories').select('id, slug, scope, updated_at').eq('is_active', true).in('scope', ['business', 'article']),
@@ -80,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (posts.length) out.set('/recommendations/', posts[0].approved_at ?? undefined);
   for (const a of arts) if (a.slug && !a.noindex) out.set(`/news/${a.slug}/`, a.updated_at ?? a.published_at);
   for (const b of biz) if (b.slug && !b.noindex) out.set(`/business/${b.slug}/`, b.updated_at);
-  for (const e of evs) if (!e.noindex) out.set(`/event/${e.id}/`, e.updated_at);
+  for (const e of evs) if (!e.noindex) out.set(eventPath(e), e.updated_at);
   for (const n of hoods.data ?? []) out.set(`/neighborhood/${n.id}/`, n.updated_at);
   for (const j of jobs.data ?? []) out.set(`/jobs/${j.id}/`, j.updated_at);
   for (const l of listings) out.set(`/listing/${l.id}/`, l.updated_at);

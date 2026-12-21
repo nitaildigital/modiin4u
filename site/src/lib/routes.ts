@@ -39,6 +39,12 @@ export const CATEGORY_MOVES: Record<string, string> = {
   renovations: '/professionals-cat/שיפוצניק/',
 };
 
+/** An event's page, by its slug (the client, 21 Dec); the id for a row that
+ *  has none, which the page itself sends on to the slug. */
+export function eventPath(e: { id: string; slug?: string | null }): string {
+  return `/event/${e.slug?.trim() || e.id}/`;
+}
+
 /** A business category's page: WordPress's address where it had one. */
 export function categoryPath(slug: string): string {
   return CATEGORY_MOVES[slug] ?? `/business-cat/${slug}/`;

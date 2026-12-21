@@ -18,6 +18,7 @@ import { NearRow } from '@/components/near/NearRow';
 import { NearButton } from '@/components/near/NearButton';
 import { homeCommunity } from '@/lib/data/home';
 import { CommunityBlock } from './CommunityBlock';
+import { eventPath } from '@/lib/routes';
 
 // How many cards a phone row carries. The app's rows scroll through every
 // restaurant and every article; a page has to send what it shows, so the
@@ -106,7 +107,7 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
                     <span className="absolute bottom-2 left-2 flex items-center gap-1.5">
                       {kosherLabel(b.kosher_level) && (
                         <span className="flex items-center gap-1 rounded-[50px] bg-[#0033AC] px-2 py-1.5 text-[10px] font-medium leading-none text-white">
-                          <Verify size={12} color="#fff" variant="Bold" />{t('כשר', 'Kosher')}
+                          <Verify aria-hidden size={12} color="#fff" variant="Bold" />{t('כשר', 'Kosher')}
                         </span>
                       )}
                       {deal ? <DealPill label={dealTag(deal, lang)} size="sm" /> : b.open_on_shabbat && <ShabbatPill lang={lang} size="sm" />}
@@ -114,14 +115,14 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
                   </span>
                   <span dir="auto" className="mt-2.5 block truncate text-start font-nunito text-base font-semibold text-navy">{bizName(b, lang)}</span>
                   <span className="mt-2 flex items-center gap-1.5 text-xs text-[#6D6D6D]">
-                    <Location size={14} color="#6D6D6D" className="shrink-0" />
+                    <Location aria-hidden size={14} color="#6D6D6D" className="shrink-0" />
                     <span className="truncate">{address}</span>
                   </span>
                   <span className="mt-2 flex items-center justify-between gap-2 text-xs">
                     <LiveStatus hours={spansOf(b)} lang={lang} className="min-h-[15px] shrink-0" />
                     {(b.review_count ?? 0) > 0 && (
                         <span className="flex shrink-0 items-center gap-1.5">
-                          <Star1 size={14} color="#FFC107" variant="Bold" />
+                          <Star1 aria-hidden size={14} color="#FFC107" variant="Bold" />
                           <span className="font-medium text-black">{(b.rating ?? 0).toFixed(1)}</span>
                           <span className="text-[#6D6D6D]">({b.review_count})</span>
                         </span>
@@ -165,7 +166,7 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
               const { month, day } = dayBadge(e.start_date, lang);
               const price = e.is_free ? t('חינם', 'Free') : eventPrice(e);
               return (
-                <Link prefetch={false} key={e.id} href={href(`/event/${e.id}/`)} className="w-[270px] shrink-0 snap-start rounded-xl border border-line bg-white p-2">
+                <Link prefetch={false} key={e.id} href={href(eventPath(e))} className="w-[270px] shrink-0 snap-start rounded-xl border border-line bg-white p-2">
                   <span className="relative block h-[140px] overflow-hidden rounded-lg" style={img ? undefined : { background: tintOf(e.id) }}>
                     {img && <img src={ownPhoto(img, 600) ?? img} alt={e.title} loading="lazy" className="size-full object-cover" />}
                     {day && (
@@ -180,11 +181,11 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
                   <span className="mt-2 flex items-start gap-2">
                     <span className="min-w-0 flex-1 text-xs text-[#6D6D6D]">
                       <span className="flex items-center gap-1.5">
-                        <Location size={14} color="#6D6D6D" className="shrink-0" />
+                        <Location aria-hidden size={14} color="#6D6D6D" className="shrink-0" />
                         <span className="truncate">{e.venue_name || e.address}</span>
                       </span>
                       <span className="mt-2 flex items-center gap-1.5">
-                        <Clock size={14} color="#6D6D6D" className="shrink-0" />
+                        <Clock aria-hidden size={14} color="#6D6D6D" className="shrink-0" />
                         {eventTime(e) ?? ''}
                       </span>
                     </span>
@@ -212,7 +213,7 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
                   <Link prefetch={false} href={href(`/listing/${l.id}/`)} className="flex items-start gap-3 py-3">
                     {l.cover_url
                       ? <img src={ownPhoto(l.cover_url, 200) ?? l.cover_url} alt={l.title} loading="lazy" className="h-20 w-[95px] shrink-0 rounded-md object-cover" />
-                      : <span className="flex h-20 w-[95px] shrink-0 items-center justify-center rounded-md bg-[#E0E8F0]"><House2 size={28} color="#9AA0A6" variant="Bold" /></span>}
+                      : <span className="flex h-20 w-[95px] shrink-0 items-center justify-center rounded-md bg-[#E0E8F0]"><House2 aria-hidden size={28} color="#9AA0A6" variant="Bold" /></span>}
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">
                         <span className="font-nunito text-base font-semibold text-navy">
@@ -222,13 +223,13 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
                       </span>
                       {address && (
                         <span className="mt-[9px] flex items-center gap-1.5 text-xs text-[#6D6D6D]">
-                          <Location size={14} color="#6D6D6D" className="shrink-0" /><span className="truncate">{address}</span>
+                          <Location aria-hidden size={14} color="#6D6D6D" className="shrink-0" /><span className="truncate">{address}</span>
                         </span>
                       )}
                       {(l.sqm != null || l.rooms != null) && (
                         <span className="mt-[9px] flex items-center text-xs text-[#6D6D6D]">
-                          {l.sqm != null && <span className="me-[31px] flex items-center gap-2"><Maximize4 size={14} color="#6D6D6D" />{l.sqm} {t('מ״ר', 'm²')}</span>}
-                          {l.rooms != null && <span className="flex items-center gap-2"><House2 size={14} color="#6D6D6D" />{roomsText(l.rooms)} {t('חדרים', 'Rooms')}</span>}
+                          {l.sqm != null && <span className="me-[31px] flex items-center gap-2"><Maximize4 aria-hidden size={14} color="#6D6D6D" />{l.sqm} {t('מ״ר', 'm²')}</span>}
+                          {l.rooms != null && <span className="flex items-center gap-2"><House2 aria-hidden size={14} color="#6D6D6D" />{roomsText(l.rooms)} {t('חדרים', 'Rooms')}</span>}
                         </span>
                       )}
                     </span>
@@ -255,7 +256,7 @@ export async function PhoneHome({ lang }: { lang: Lang }) {
                 </span>
                 <span dir="rtl" className="mt-3 line-clamp-2 text-right text-base font-medium leading-[1.19] text-black">{a.title}</span>
                 <span className="mt-3 flex items-center gap-2 text-sm text-[#6D6D6D]">
-                  <Calendar1 size={16} color="#888888" className="shrink-0" />
+                  <Calendar1 aria-hidden size={16} color="#888888" className="shrink-0" />
                   <time dateTime={a.published_at ?? undefined}>{phoneDateLine(a.published_at, lang)}</time>
                 </span>
               </Link>

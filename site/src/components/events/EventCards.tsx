@@ -5,6 +5,7 @@ import { href } from '@/lib/seo';
 import type { EventCard } from '@/lib/data/events';
 import { Photo } from './Photo';
 import { dayOfMonth, eventPrice, interested, shortMonth, startTime, venue } from './labels';
+import { eventPath } from '@/lib/routes';
 
 /** The white date badge on a photo: "OCT" over "08". */
 export function DateBadge({ date, lang, className = '' }: { date: string; lang: Lang; className?: string }) {
@@ -28,7 +29,7 @@ function Meta({ icon, text, ltr = false, online = false }: { icon: string; text:
   return (
     <span className="flex min-w-0 items-center gap-2">
       <span className="flex size-4 shrink-0 items-center justify-center">
-        {online ? <Global size={16} color="#17A9D0" variant="Bold" /> : <img src={icon} alt="" />}
+        {online ? <Global aria-hidden size={16} color="#17A9D0" variant="Bold" /> : <img src={icon} alt="" />}
       </span>
       <span dir={ltr ? 'ltr' : undefined} className="truncate text-sm leading-[17px] text-gray-text">{text}</span>
     </span>
@@ -44,7 +45,7 @@ export function WebEventCard({ event: e, lang, category }: { event: EventCard; l
   const place = venue(e, lang);
   const price = eventPrice(e, lang);
   return (
-    <Link prefetch={false} href={href(`/event/${e.id}/`)}
+    <Link prefetch={false} href={href(eventPath(e))}
       className="flex h-[364px] flex-col overflow-hidden rounded-xl border border-line bg-white transition hover:border-midblue hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
       <div className="relative h-[200px] shrink-0">
         <Photo url={e.image} alt={e.title} className="size-full" icon={Calendar1} iconSize={34} />
@@ -76,7 +77,7 @@ export function MEventCard({ event: e, lang, category }: { event: EventCard; lan
   const place = venue(e, lang);
   const price = eventPrice(e, lang);
   return (
-    <Link prefetch={false} href={href(`/event/${e.id}/`)} className="block">
+    <Link prefetch={false} href={href(eventPath(e))} className="block">
       <div className="relative h-[200px]">
         <Photo url={e.image} alt={e.title} className="size-full rounded-xl" icon={Calendar1} iconSize={40} />
         {e.start_date && (

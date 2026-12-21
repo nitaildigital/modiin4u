@@ -7,6 +7,7 @@ import { ListMap, type Facet, type ListMapItem } from '@/components/map/ListMap'
 import { Photo } from '@/components/events/Photo';
 import { address, categoryLabel, dayOfMonth, eventPrice, shortMonth, timeRange } from '@/components/events/labels';
 import { searchFields } from '@/lib/search-text';
+import { eventPath } from '@/lib/routes';
 
 export async function generateMetadata(): Promise<Metadata> {
   // The events list on a map: the list's own page is the one to index.
@@ -56,7 +57,7 @@ export default async function EventsMapPage({ searchParams }: { searchParams: Pr
   const items: ListMapItem[] = events.map((e) => {
     const onMap = !e.is_online && e.latitude != null && e.longitude != null;
     return {
-      id: e.id, href: href(`/event/${e.id}/`), title: e.title,
+      id: e.id, href: href(eventPath(e)), title: e.title,
       lat: onMap ? e.latitude : null, lng: onMap ? e.longitude : null,
       icon: '/web/events/map_pin.svg', size: [40, 43],
       text: searchFields(e.title, e.venue_name, e.address),

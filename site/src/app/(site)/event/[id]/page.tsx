@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft, Calendar1, CalendarAdd, Clock, Location, People, Shop } from 'iconsax-react';
 import { getLang, tr, type Lang } from '@/lib/i18n';
 import { slugParam } from '@/lib/params';
 import { pageMetadata, h1For, plain, breadcrumb, href, SITE_NAME, SUFFIX } from '@/lib/seo';
 import { SITE_URL } from '@/lib/config';
+import { eventPath } from '@/lib/routes';
+import { looksLikeHtml, safeHtml, withoutUrl } from '@/lib/event-html';
+import { TicketButton } from '@/components/events/TicketButton';
 import {
-  eventById, eventCategoryLinks, eventOrganizer, hasCoordinates, israelIso, upcomingEvents,
+  eventByKey, eventCategoryLinks, eventOrganizer, hasCoordinates, israelIso, upcomingEvents,
   type EventDetail,
 } from '@/lib/data/events';
 import { JsonLd } from '@/components/JsonLd';
@@ -23,11 +26,10 @@ import {
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const id = slugParam((await params).id);
-  const e = await eventById(id);
+  const e = await eventByKey(slugParam((await params).id));
   if (!e) return {};
   return pageMetadata({
-    path: `/event/${id}/`,
+    path: eventPath(e),
     title: e.seo_title || (e.title + SUFFIX),
     description: e.meta_description || plain(e.short_description || e.full_description, 160),
     image: e.og_image || e.image,
@@ -88,17 +90,34 @@ function calendarUrl(e: EventDetail, details: string): string | null {
  *  with Share and Add to calendar; and other upcoming events. Going needs an
  *  account, which is the app's, so the site has no RSVP. */
 export default async function EventPage({ params }: Props) {
-  const id = slugParam((await params).id);
-  const e = await eventById(id);
+  const key = slugParam((await params).id);
+  const e = await eventByKey(key);
   if (!e) notFound();
+  // The address it had before the slugs, or a slug it no longer has: on to
+  // the one it has now.
+  const path = eventPath(e);
+  if (key !== e.slug && e.slug) permanentRedirect(href(path));
   const lang = await getLang();
   const t = tr(lang);
-  const path = `/event/${id}/`;
   const url = SITE_URL + href(path);
   const [links, upcoming, organizer] = await Promise.all([eventCategoryLinks(), upcomingEvents(), eventOrganizer(e.business_id, lang)]);
   const mine = links[e.id] ?? [];
   const category = mine[0];
-  const about = parseDescription(e.full_description?.trim() ? e.full_description : e.short_description);
+  const ticket = /^https?:\/\//i.test(e.ticket_url?.trim() ?? '') ? e.ticket_url!.trim() : null;
+  // The ticket link is the button's; pasted again at the end of the text it
+  // would be there twice.
+  const text = withoutUrl(e.full_description?.trim() ? e.full_description : e.short_description, ticket);
+  // A description the editor wrote with HTML is printed as that, cleaned
+  // (safeHtml); a plain one as it always was.
+  const richText = looksLikeHtml(text) ? safeHtml(text!) : null;
+  const about = parseDescription(richText ? null : text);
+  const price = eventPrice(e, lang, false);
+  const ticketLabel = e.is_sold_out ? t('אזלו הכרטיסים', 'Sold out')
+    : e.is_free ? t('להרשמה', 'Register')
+    : t('לרכישת כרטיסים', 'Buy tickets') + (price ? ` · ${price}` : '');
+  const ticketButton = (placement: string, className?: string) => ticket && (
+    <TicketButton url={ticket} label={ticketLabel} soldOut={e.is_sold_out} eventId={e.id} slug={e.slug} placement={placement} className={className} />
+  );
   const time = timeRange(e, lang);
   const directions = directionsUrl(e);
   const calendar = calendarUrl(e, url);
@@ -114,12 +133,12 @@ export default async function EventPage({ params }: Props) {
     return c ? categoryLabel(c, lang) : null;
   };
 
-  const desc = plain(about.paragraphs.join('\n') || e.short_description, 500);
+  const desc = plain(richText ?? (about.paragraphs.join('\n') || e.short_description), 500);
   const endIso = e.end_date || e.end_time ? israelIso(e.end_date ?? e.start_date!, e.is_all_day ? null : e.end_time) : null;
-  const offerPrice = e.is_free ? 0 : e.price ? Number(e.price) : null;
+  const offerPrice = e.is_free ? 0 : e.price ? Number(e.price.replace(/[^\d.]/g, '')) || null : null;
 
   return (
-    <article>
+    <article className={ticket ? 'pb-24 desk:pb-0' : undefined}>
       <JsonLd data={[
         {
           '@context': 'https://schema.org', '@type': 'Event', name: e.title, url,
@@ -136,10 +155,14 @@ export default async function EventPage({ params }: Props) {
             },
           ...(image ? { image: [image] } : {}),
           ...(desc ? { description: desc } : {}),
-          ...(offerPrice != null && Number.isFinite(offerPrice) ? {
+          // Google reads the offer for event results: the ticket page, the
+          // price where there is one, whether any are left, and from when.
+          ...(ticket ? {
             offers: {
-              '@type': 'Offer', price: offerPrice, priceCurrency: 'ILS', url: e.ticket_url || url,
+              '@type': 'Offer', url: ticket,
+              ...(offerPrice != null && Number.isFinite(offerPrice) ? { price: offerPrice, priceCurrency: 'ILS' } : {}),
               availability: e.is_sold_out ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+              ...(e.published_at ? { validFrom: e.published_at } : {}),
             },
           } : {}),
           ...(organizer ? { organizer: { '@type': 'Organization', name: organizer.name, url: SITE_URL + href(`/business/${organizer.slug}/`) } } : {}),
@@ -158,12 +181,12 @@ export default async function EventPage({ params }: Props) {
         {/* The phone's round buttons on the photograph. The heart beside
             them saves to an account, which is the app's. */}
         <Link href="/events/" aria-label={t('חזרה', 'Back')} className="absolute start-3 top-[7px] flex size-10 items-center justify-center rounded-full bg-white text-[#3D3D3D] desk:hidden">
-          <span className="rtl:-scale-x-100"><ArrowLeft size={20} color="currentColor" /></span>
+          <span className="rtl:-scale-x-100"><ArrowLeft aria-hidden size={20} color="currentColor" /></span>
         </Link>
         {calendar && (
           <a href={calendar} target="_blank" rel="noopener" aria-label={t('הוספה ליומן', 'Add to calendar')}
             className="absolute end-[124px] top-[7px] flex size-10 items-center justify-center rounded-full bg-white desk:hidden">
-            <CalendarAdd size={20} color="#3D3D3D" />
+            <CalendarAdd aria-hidden size={20} color="#3D3D3D" />
           </a>
         )}
         <div className="absolute end-[68px] top-[7px] desk:hidden">
@@ -196,16 +219,17 @@ export default async function EventPage({ params }: Props) {
                 {address(e, lang) && <HeroMeta icon="/web/events/pin16.svg" text={address(e, lang)!} />}
                 {/* The real count, only once there is one. */}
                 {e.rsvp_count > 0 && <HeroMeta icon="/web/events/people16.svg" text={peopleInterested(e.rsvp_count, lang)} />}
+                {ticketButton('hero', 'mt-2 !w-auto self-start')}
               </div>
 
               {/* The phone's: time, the venue with its address, interest, price. */}
               <div className="desk:hidden">
-                {time && <PhoneMeta icon={<Clock size={16} color="#888888" />}>{time}</PhoneMeta>}
+                {time && <PhoneMeta icon={<Clock aria-hidden size={16} color="#888888" />}>{time}</PhoneMeta>}
                 {[e.venue_name?.trim(), e.address?.trim()].filter(Boolean).length > 0 && (
-                  <PhoneMeta icon={<Location size={16} color="#888888" />}>{[e.venue_name?.trim(), e.address?.trim()].filter(Boolean).join(', ')}</PhoneMeta>
+                  <PhoneMeta icon={<Location aria-hidden size={16} color="#888888" />}>{[e.venue_name?.trim(), e.address?.trim()].filter(Boolean).join(', ')}</PhoneMeta>
                 )}
                 {e.rsvp_count > 0 && (
-                  <PhoneMeta icon={<People size={16} color="#888888" />}>
+                  <PhoneMeta icon={<People aria-hidden size={16} color="#888888" />}>
                     <span className="text-black">{e.rsvp_count}</span>{e.rsvp_count === 1 ? t(' מתעניין', ' person interested') : t(' מתעניינים', ' people interested')}
                   </PhoneMeta>
                 )}
@@ -246,7 +270,14 @@ export default async function EventPage({ params }: Props) {
             </section>
           )}
 
-          {about.paragraphs.length > 0 && (
+          {richText && (
+            <section className="mx-4 mt-8 desk:mx-0 desk:mb-14 desk:mt-0">
+              <SectionTitle>{t('על האירוע', 'About This Event')}</SectionTitle>
+              <div className="mt-3 max-w-[896px] text-sm leading-[1.6] text-[#3D3D3D] desk:mt-6 desk:text-base [&_a]:text-midblue [&_a]:underline [&_ol]:list-decimal [&_ol]:ps-6 [&_p+p]:mt-4 [&_p+ul]:mt-4 [&_p+ol]:mt-4 [&_ul]:list-disc [&_ul]:ps-6"
+                dangerouslySetInnerHTML={{ __html: richText }} />
+            </section>
+          )}
+          {!richText && about.paragraphs.length > 0 && (
             <section className="mx-4 mt-8 desk:mx-0 desk:mb-14 desk:mt-0">
               <SectionTitle>{t('על האירוע', 'About This Event')}</SectionTitle>
               {about.paragraphs.map((p, i) => (
@@ -299,7 +330,8 @@ export default async function EventPage({ params }: Props) {
           {time && <CardMeta icon="/web/events/clock16.svg" text={time} ltr />}
           {address(e, lang) && <CardMeta icon="/web/events/pin16.svg" text={address(e, lang)!} />}
           {e.rsvp_count > 0 && <CardMeta icon="/web/events/people16.svg" text={peopleInterested(e.rsvp_count, lang)} />}
-          <div className="mt-6">
+          {ticket && <div className="mt-6">{ticketButton('card')}</div>}
+          <div className={ticket ? 'mt-3' : 'mt-6'}>
             <ShareMenu url={url} title={e.title} message={shareMessage} lang={lang}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-[60px] border border-midblue bg-white px-6 text-base font-medium leading-6 text-midblue">
               <img src="/web/events/share20.svg" alt="" className="size-5" />{t('שיתוף', 'Share')}
@@ -352,6 +384,12 @@ export default async function EventPage({ params }: Props) {
         </>
       )}
       {related.length === 0 && <div className="hidden h-[159px] desk:block" />}
+      {/* The phone's: the button stays at the foot while the page is read. */}
+      {ticket && (
+        <div className="fixed inset-x-3.5 bottom-[calc(var(--tabbar)+10px)] z-30 mx-auto max-w-[480px] desk:hidden">
+          {ticketButton('sticky', 'shadow-[0_8px_28px_rgba(15,22,30,0.2)]')}
+        </div>
+      )}
     </article>
   );
 }

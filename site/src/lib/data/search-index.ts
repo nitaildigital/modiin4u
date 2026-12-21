@@ -39,7 +39,7 @@ export type BusinessRow = {
   cover_url: string | null; og_image_url: string | null; promoted_until: string | null; neighborhoods: Hood;
 };
 export type EventRow = {
-  id: string; title: string; short_description: string | null; venue_name: string | null; start_date: string | null;
+  id: string; slug: string | null; title: string; short_description: string | null; venue_name: string | null; start_date: string | null;
   start_time: string | null; end_date: string | null; is_all_day: boolean | null; image_url: string | null; og_image: string | null;
 };
 export type DealRow = {
@@ -89,7 +89,7 @@ async function load(): Promise<SearchIndex> {
     all<{ entity_id: string; category_id: string }>('category links', (a, b) => reader.from('entity_categories')
       .select('entity_id,category_id').eq('entity_type', 'business').order('entity_id').order('category_id').range(a, b)),
     all<EventRow>('events', (a, b) => reader.from('events')
-      .select('id,title,short_description,venue_name,start_date,start_time,end_date,is_all_day,image_url,og_image')
+      .select('id,slug,title,short_description,venue_name,start_date,start_time,end_date,is_all_day,image_url,og_image')
       .eq('status', 'published').order('start_date', { ascending: true }).order('id').range(a, b)),
     // The live deals, as the deals pages list them (activeOffersProvider).
     reader.from('offers').select('id,name,description,image_url,end_at,promoted_until,businesses(name,name_en)')

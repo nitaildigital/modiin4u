@@ -6,6 +6,7 @@ import type { Lang } from '../i18n';
 /** One event as the cards, rows and pins draw it (lib/features/events/models/event.dart). */
 export type EventCard = {
   id: string;
+  slug: string;
   title: string;
   /** `image_url`, else `og_image`, as Event.fromJson reads it. */
   image: string | null;
@@ -51,8 +52,8 @@ export type EventDetail = EventCard & {
 
 export type EventCategory = { id: string; name: string; name_en: string | null; slug: string; image_url: string | null };
 
-const CARD = 'id,title,image_url,og_image,start_date,start_time,end_time,is_all_day,venue_name,address,latitude,longitude,is_online,is_free,price,rsvp_count,published_at';
-const DETAIL = CARD + ',slug,status,short_description,full_description,end_date,waze_url,online_url,ticket_url,is_sold_out,business_id,seo_title,meta_description,meta_keywords,og_title,og_description,noindex,canonical_url,updated_at';
+const CARD = 'id,slug,title,image_url,og_image,start_date,start_time,end_time,is_all_day,venue_name,address,latitude,longitude,is_online,is_free,price,rsvp_count,published_at';
+const DETAIL = CARD + ',status,short_description,full_description,end_date,waze_url,online_url,ticket_url,is_sold_out,business_id,seo_title,meta_description,meta_keywords,og_title,og_description,noindex,canonical_url,updated_at';
 
 type Row = Record<string, unknown>;
 
@@ -106,6 +107,7 @@ function toCard(r: Row): EventCard {
   const num = (v: unknown) => (typeof v === 'number' ? v : v == null ? null : Number(v));
   return {
     id: r.id as string,
+    slug: (r.slug as string) ?? '',
     title: (r.title as string) ?? '',
     image: str(r.image_url) || str(r.og_image),
     start_date: start,
@@ -151,16 +153,16 @@ function israelDaysAgo(days: number): string {
     .format(new Date(Date.now() - days * 86_400_000));
 }
 
-/** One event by its id, whatever its date — as the app opens it. The
+/** One event by its slug, or by its id (the address it had before the slugs,
+ *  which the page sends on), whatever its date — as the app opens it. The
  *  database's own rules decide which statuses a visitor may read. */
-export const eventById = cache(async (id: string): Promise<EventDetail | null> => {
-  if (!isUuid(id)) return null;
-  const { data } = await db.from('events').select(DETAIL).eq('id', id).maybeSingle();
+export const eventByKey = cache(async (key: string): Promise<EventDetail | null> => {
+  if (!key.trim()) return null;
+  const { data } = await db.from('events').select(DETAIL).eq(isUuid(key) ? 'id' : 'slug', key).maybeSingle();
   if (!data) return null;
   const r = data as unknown as Row;
   return {
     ...toCard(r),
-    slug: (r.slug as string) ?? '',
     status: (r.status as string) ?? '',
     short_description: str(r.short_description),
     full_description: str(r.full_description),

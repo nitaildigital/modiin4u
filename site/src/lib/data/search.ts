@@ -1,6 +1,6 @@
 import type { Lang } from '../i18n';
 import { href, plain } from '../seo';
-import { categoryPath } from '../routes';
+import { categoryPath, eventPath } from '../routes';
 import { categoryScore, longEnough, queryWords, score } from '../search-match';
 import { searchIndex, type Indexed, type IndexedCategory, type SearchIndex } from './search-index';
 
@@ -105,7 +105,7 @@ function find(index: SearchIndex, words: string[], lang: Lang) {
       return {
         kind: 'event', title: e.title,
         subtitle: join([e.venue_name, !e.is_all_day && m ? `${m[1]}:${m[2]}` : null]),
-        href: href(`/event/${e.id}/`), image: e.image_url || e.og_image,
+        href: href(eventPath(e)), image: e.image_url || e.og_image,
       };
     });
 
