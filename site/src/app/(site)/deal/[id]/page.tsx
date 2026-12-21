@@ -13,6 +13,7 @@ import { Photo } from '@/components/events/Photo';
 import { ShareMenu } from '@/components/events/ShareMenu';
 import { LogoRing, MDealMiniCard } from '@/components/deals/DealCards';
 import { PhotoGallery } from '@/components/deals/PhotoGallery';
+import { RedeemButton } from '@/components/deals/RedeemButton';
 import { businessName, dealBadge, isHebrew, neighborhood, residentsOnly, timeLeftLabel } from '@/components/deals/labels';
 
 type Props = { params: Promise<{ id: string }> };
@@ -38,6 +39,13 @@ function longDate(iso: string, lang: Lang): string {
   return lang === 'he' ? `${d} ב${MONTHS_HE[m - 1]} ${y}` : `${MONTHS_EN[m - 1]} ${d}, ${y}`;
 }
 
+/** "27.12.2026, 23:00", on Israel's clock: when a deal ends, as the pop-up says. */
+function untilStamp(iso: string): string {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('day')}.${get('month')}.${get('year')}, ${get('hour')}:${get('minute')}`;
+}
+
 /** "1 באוקטובר 2026" as the phone prints it. */
 function phoneDate(iso: string, lang: Lang): string {
   const [y, m, d] = new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }).split('-').map(Number);
@@ -47,8 +55,9 @@ function phoneDate(iso: string, lang: Lang): string {
 const DESK_WRAP = 'desk:mx-auto desk:max-w-[calc(1600px_+_2*clamp(16px,4.5vw,80px))] desk:px-[clamp(16px,4.5vw,80px)]';
 
 /** One deal (web_deal_detail_screen.dart above 1100, deal_detail_screen.dart
- *  below). Claiming takes an account, and accounts belong to the app, so the
- *  page says where to claim it instead of a button the site could not honour;
+ *  below). Claiming for good takes an account, and accounts belong to the app,
+ *  so the page says where to claim it — and, until the app is live (the client,
+ *  21 Dec), lets a resident take the deal here with a button (RedeemButton);
  *  the code is not printed — it is what a claim hands over. A deal past its
  *  end date still opens, and says it has ended. */
 export default async function DealPage({ params }: Props) {
@@ -80,6 +89,26 @@ export default async function DealPage({ params }: Props) {
     ...(d.terms ?? '').split('\n').map((l) => l.replace(/^\s*[-•*·]\s*/, '').trim()).filter(Boolean),
   ];
   const dir = (s: string) => (isHebrew(s) ? 'rtl' : 'ltr');
+  // The button to take the deal on the website (the client, 21 Dec), while
+  // it runs; "ההטבה הסתיימה" once it has ended; nothing before it starts.
+  const started = !d.start_at || Date.parse(d.start_at) <= Date.now();
+  const redeem = (started || ended) && (
+    <RedeemButton offerId={d.id} ended={ended}
+      info={{
+        business: biz, logo, title: d.name, until: d.end_at ? untilStamp(d.end_at) : null,
+        terms: (d.terms ?? '').split('\n').map((l) => l.replace(/^\s*[-•*·]\s*/, '').trim()).filter(Boolean),
+      }}
+      words={{
+        button: t('למימוש ההטבה', 'Redeem this deal'), ended: t('ההטבה הסתיימה', 'This deal has ended'), close: t('סגירה', 'Close'),
+        copy: t('העתקה', 'Copy'), copied: t('הועתק ✓', 'Copied ✓'), code: t('קוד קופון', 'Coupon code'),
+        validUntil: t('בתוקף עד', 'Valid until'), terms: t('תנאים והגבלות', 'Terms & Conditions'),
+        useCode: t('הציגו את הקוד בעסק או השתמשו בו בהזמנה', 'Show the code at the business or use it when you order'),
+        showScreen: t('הציגו מסך זה בעסק', 'Show this screen at the business'),
+        failed: t('לא ניתן היה לטעון את ההטבה. נסו שוב.', 'The deal could not be loaded. Try again.'),
+        closedNow: t('ההטבה אינה זמינה כרגע', 'This deal is not available now'),
+        loading: t('טוען…', 'Loading…'),
+      }} />
+  );
   const align = lang === 'he' ? 'text-right' : 'text-left';
 
   return (
@@ -242,8 +271,9 @@ export default async function DealPage({ params }: Props) {
                 {place && <DeskFact icon={<Location aria-hidden size={20} color="#123A72" />} label={t('מיקום', 'Location')} value={place} align={align} />}
               </div>
             )}
+            {redeem && <div className="mt-7">{redeem}</div>}
             {!ended && (
-              <div className="mt-7 flex items-start gap-3 rounded-xl bg-[#EEF3FB] p-4">
+              <div className="mt-4 flex items-start gap-3 rounded-xl bg-[#EEF3FB] p-4">
                 <Mobile aria-hidden size={22} color="#123A72" className="shrink-0" />
                 <span>
                   <span className="block text-[15px] font-semibold text-midblue">{t('מממשים באפליקציית מודיעין בשבילך', 'Claim it in the Modiin4u app')}</span>
@@ -285,7 +315,7 @@ export default async function DealPage({ params }: Props) {
         )}
         <div className="order-6 h-6 desk:hidden" />
 
-        <PhoneBar d={d} lang={lang} ended={ended} />
+        <PhoneBar d={d} lang={lang} ended={ended} redeem={redeem} />
       </div>
       <div className="hidden h-[120px] desk:block" />
     </article>
@@ -294,13 +324,14 @@ export default async function DealPage({ params }: Props) {
 
 /** The phone's bar at the foot of the screen: where to claim it (the app),
  *  and directions and a call where the business has an address and a phone. */
-function PhoneBar({ d, lang, ended }: { d: Deal; lang: Lang; ended: boolean }) {
+function PhoneBar({ d, lang, ended, redeem }: { d: Deal; lang: Lang; ended: boolean; redeem: React.ReactNode }) {
   const t = tr(lang);
   const address = d.business?.address;
   const phone = telNumber(d.business?.phone);
-  if (!address && !phone && ended) return null;
+  if (!address && !phone && !redeem) return null;
   return (
     <div className="sticky bottom-[calc(var(--tabbar)+10px)] z-30 order-7 border-t border-line bg-white px-4 py-3 desk:hidden">
+      {redeem && <div className="mb-3">{redeem}</div>}
       {!ended && <p className="mb-3 text-center text-sm text-gray-text">{t('למימוש — באפליקציית מודיעין בשבילך', 'Claim it in the Modiin4u app')}</p>}
       {(address || phone) && (
         <div className="flex gap-[11px]">

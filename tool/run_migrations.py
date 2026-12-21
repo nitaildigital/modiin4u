@@ -87,7 +87,7 @@ def main() -> None:
     apply = "--apply" in sys.argv
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
 
-    files = sorted(glob.glob("supabase/migrations/000*.sql"))
+    files = sorted(glob.glob("supabase/migrations/0*.sql"))
     # 00001–00013 built the schema that is already deployed.
     pending = [f for f in files if os.path.basename(f)[:5] >= "00014"]
     if only:
