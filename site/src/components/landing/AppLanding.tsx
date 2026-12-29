@@ -103,7 +103,7 @@ export function AppLanding({ lang, ios, android }: { lang: Lang; ios: string | n
 
       <header className={`${column} relative flex h-[72px] items-center justify-between gap-3 pt-4 desk:h-[84px] desk:pt-7`}>
         <Link href="/" aria-label="מודיעין בשבילך" className="shrink-0">
-          <img src={`${A}/logo.svg`} alt="" width={106} height={56} className="h-10 w-auto desk:h-14" />
+          <img src="/brand/logo.png" alt="" width={109} height={56} className="h-10 w-auto desk:h-14" />
         </Link>
         <nav className="hidden items-center gap-2 desk:flex" aria-label={t('ראשי', 'Main')}>
           {nav.map(([label, href]) => (
