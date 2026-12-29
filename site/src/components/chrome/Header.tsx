@@ -11,11 +11,8 @@ import { HeaderMessages } from '@/components/messages/HeaderMessages';
 function Logo({ className = '' }: { className?: string }) {
   return (
     <Link href="/" aria-label="מודיעין בשבילך" className={`shrink-0 ${className}`}>
-      {/* The white logo, drawn in the brand's mid blue. */}
-      <span
-        className="block h-12 w-[90px] bg-midblue"
-        style={{ mask: 'url(/brand/logo_white.svg) center / contain no-repeat', WebkitMask: 'url(/brand/logo_white.svg) center / contain no-repeat' }}
-      />
+      {/* The full-colour logo (Dec 2026); its dark outline holds on white. */}
+      <img src="/brand/logo.png" alt="" width={109} height={56} className="block h-14 w-auto" />
     </Link>
   );
 }

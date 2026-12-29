@@ -169,7 +169,7 @@ export async function Footer({ lang }: { lang: Lang }) {
             <div className="mt-4 flex flex-wrap gap-3" dir="ltr">{badges}</div>
           </div>
           <div className="mt-8 border-t border-white/15 pt-6">
-            <span className="block h-[52px] w-[100px] bg-white" style={{ mask: 'url(/brand/logo_white.svg) center / contain no-repeat', WebkitMask: 'url(/brand/logo_white.svg) center / contain no-repeat' }} />
+            <img src="/brand/logo.png" alt="מודיעין בשבילך" width={101} height={52} className="block h-[52px] w-auto" />
             <p className="mt-4 text-xs leading-[1.5] text-white/90">{about}</p>
             <Link prefetch={false} href="/about/" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-turquoise">
               {t('קראו עוד', 'Read more')}
@@ -215,7 +215,7 @@ export async function Footer({ lang }: { lang: Lang }) {
           <Column title={t('קטגוריות פופולריות', 'Popular Categories')} more={viewAll} links={popularLinks} />
 
           <div className="flex w-[328px] max-w-full flex-col items-end text-end">
-            <span className="block h-[88px] w-[164px] bg-white" style={{ mask: 'url(/brand/logo_white.svg) center / contain no-repeat', WebkitMask: 'url(/brand/logo_white.svg) center / contain no-repeat' }} />
+            <img src="/brand/logo.png" alt="מודיעין בשבילך" width={171} height={88} className="block h-[88px] w-auto" />
             <p className="mt-6 text-sm font-medium">{t('מודיעין בשבילך', 'Modiin for You')}</p>
             <p className="mt-4 text-xs leading-[1.4]">{about}</p>
             <Link prefetch={false} href="/about/" className="mt-6 flex items-center gap-2 text-sm font-medium text-turquoise">
